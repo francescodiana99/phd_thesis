@@ -2203,7 +2203,7 @@ $10$
 
 The experiments show that the server can substantially reduce the effectiveness of the considered parameter-based detection metrics. However, the results do not establish that VGIA is undetectable. They demonstrate the limitations of specific statistical tests under the evaluated attack configurations and motivate the investigation of more comprehensive client-side verification mechanisms.
 
-\section{VGIA vs CTP}
+\section{ Comparative Analysis of CTP and VGIA}
 The VGIA attack introduced in this Chapter builds upon the geometric reconstruction strategy developed for CTP in Chapter~\ref{chap:ctp}. Although both attacks exploit parallel hyperplanes to isolate individual samples from aggregated gradients, they differ in how they determine whether a reconstruction is correct and how they allocate their search budget. In this section, we compare the strengths and limitations of the two approaches, examining their reconstruction reliability, communication efficiency, and applicability under different conditions.
 
  \subsection{Verifiability}
@@ -2239,7 +2239,7 @@ Consequently, if two distinct samples $\x_1$ and $\x_2$ belong to the same slice
 assuming $\gamma_1+\gamma_2\neq0$. Although the reconstructed vectors agree exactly, neither original sample has necessarily been recovered. Thus, comparing reconstructions across directions cannot, by itself, provide the same verification guarantee as VGIA.
 
 
-Using additional projection directions reduces the likelihood that two samples remain grouped together. Nevertheless, the probability of persistent ambiguity can be substantial when the samples are sufficiently close. We formalize this observation in the following proposition. A complete and formal statement and proof are in Appendix~\ref{app:ctp_multidir}
+Using additional projection directions reduces the likelihood that two samples remain grouped together. Nevertheless, the probability of persistent ambiguity can be substantial when the samples are sufficiently close. We formalize this observation in the following proposition. A complete and formal statement and proof are in Appendix~\ref{app:multiple-ctp-directions}
 
 \begin{proposition}[Persistent ambiguity under multiple projection directions]
 \label{prop:ctp_verifiability_limit}
@@ -2271,7 +2271,7 @@ the probability of failing to separate the two samples is at least $1-\varepsilo
 
 The theoretical result shows that additional projection directions may improve the reliability of CTP reconstructions, but cannot provide the same probabilistic correctness guarantee as VGIA. Nevertheless, the absence of such a guarantee does not necessarily imply poor empirical performance. We therefore investigate whether multidirectional CTP can reliably isolate and reconstruct individual samples in practice. We evaluate CTP using two, three, and four independent projection directions under the experimental settings described in Section~\ref{sec:exp_main_vgia}, considering the ACS Income, King County Housing, HARUS, and CIFAR-10 datasets.
 
-As shown in Figure~\ref{fig}, multidirectional CTP successfully reconstructs most samples with relatively few erroneous reconstructions. However, requiring agreement across multiple directions introduces additional search overhead, making CTP slower than VGIA across all evaluated settings. Consequently, although multiple directions improve the empirical reliability of CTP, VGIA retains an advantage in terms of both reconstruction efficiency and theoretical verification guarantees. Finally, increasing the number of projection directions does not improve communication efficiency. With a fixed number of neurons in the attacked layer, the available hyperplanes must be distributed across the different directions, reducing the number of hyperplanes available to refine each search.
+As shown in Figure~\ref{fig:multidir_ctp}, multidirectional CTP successfully reconstructs most samples with relatively few erroneous reconstructions. However, requiring agreement across multiple directions introduces additional search overhead, making CTP slower than VGIA across all evaluated settings. Consequently, although multiple directions improve the empirical reliability of CTP, VGIA retains an advantage in terms of both reconstruction efficiency and theoretical verification guarantees. Finally, increasing the number of projection directions does not improve communication efficiency. With a fixed number of neurons in the attacked layer, the available hyperplanes must be distributed across the different directions, reducing the number of hyperplanes available to refine each search.
 
 \begin{figure}[h]
     \centering
@@ -2319,6 +2319,7 @@ In this Chapter we introduced VGIA, a novel analytical attack in federated learn
 
 VGIA assumes knowledge of input-feature bounds, which need not be tight. Tighter bounds can reduce the required number of attack rounds, as reflected in the round-complexity bound in Section~\ref{sec:round_complexity_vgia}.
 VGIA remains applicable under secure aggregation~\citeA{secure_aggregation_bonawitz}:  this mechanism increases the number of samples contributing to the observed aggregate in~\eqref{eq:obs_derivation}, but does not prevent their geometric isolation given enough attack rounds.
-Although a comprehensive evaluation against practical defenses remains an important direction for future work, our preliminary experiments in Section~\ref{sec:vgia_defenses} already demonstrate near-complete recovery under the tested clipping thresholds and substantial recovery under Gaussian noise.
+Although a comprehensive evaluation against practical defenses remains an opern research direction, our preliminary experiments in Section~\ref{sec:vgia_defenses} already demonstrate near-complete recovery under the tested clipping thresholds and substantial recovery under Gaussian noise.
 Our detectability experiments further show that suitable parameter configurations can evade several client-side detection rules (App.~\ref{sec:detectability}).
 Together, these results demonstrate that VGIA can remain effective under several tested defenses, while its algebraic certificates provide a principled way to assess reconstruction success under the stated assumptions.
+

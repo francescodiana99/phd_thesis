@@ -677,7 +677,7 @@ We also provide a preliminary evaluation beyond the full-batch FedSGD setting by
 
 
 
-\section{Future Works and Conclusion}\label{sec:conclusions}
+\section{Discussion and Conclusion}\label{sec:conclusions}
 
 In this chapter, we introduced a novel analytical data reconstruction attack for federated classification tasks under a malicious-server threat model. By interpreting the activation boundaries of fully connected ReLU neurons geometrically, we first showed that existing sparsity-based attacks are fundamentally limited by their need to separate a sample from all other points in the batch. We then developed a different strategy in which parallel hyperplanes progressively partition the input space and isolate individual records across communication rounds. Given a sufficient communication budget, our \emph{Cutting Through Privacy} attack recovers the complete client dataset, overcoming the degradation of existing analytical attacks as the batch size grows.
 
