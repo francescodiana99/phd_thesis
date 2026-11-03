@@ -11,6 +11,21 @@
 \usepackage{multirow}
 \usepackage{wrapfig}
 \usepackage{footnotehyper}
+\newcommand{\thesisenglishnames}{%
+  \renewcommand{\bibname}{References}%
+  \renewcommand{\refname}{References}%
+  \renewcommand{\defaultindexname}{Index}%
+  \renewcommand{\glossaryname}{Glossary}%
+  \renewcommand{\acknowledgementname}{Acknowledgements}%
+  \renewcommand{\sommairename}{Contents}%
+  \renewcommand{\mtctitle}{Contents}%
+  \renewcommand{\listexamplesname}{List of Examples}%
+  \renewcommand{\appendicesname}{Appendices}%
+}
+% Restore the cover's original language after the final thesis page is flushed.
+\patchcmd{\fourthcover}{\cleardoublepage}
+  {\cleardoublepage\selectlanguage{french}}{}
+  {\PackageError{thesis}{Could not preserve the back-cover language}{}}
 \setlength{\headheight}{13.9186pt}
 \renewcommand{\thefootnote}{\arabic{footnote}}
 \renewcommand{\thempfootnote}{\arabic{mpfootnote}}
@@ -123,9 +138,9 @@
 \DeclareMathOperator*{\argmin}{argmin}
 
 % Biblio pour les pages webs
-\newcites{web}{Pages web}
+\newcites{web}{Web References}
 % Biblio pour mes publications
-\newcites{mine}{Mes publications}
+\newcites{mine}{My Publications}
 
 \def\mytt#1{\small\texttt{#1}}
 
@@ -133,6 +148,7 @@
 
 
 \begin{document}
+  \selectlanguage{french}
   \pagenumbering{roman}
 
   \input{jury}
@@ -146,6 +162,13 @@
   \cleardoublepage
 
   \input{resume}
+
+  \addto\captionsenglish{\thesisenglishnames}
+  \selectlanguage{english}
+  \input{english.apc}
+  % Use shortened author lists from the first citation.
+  \let\cite\shortcite
+  \let\citeA\shortciteA
 
   \input{remerciements}
 
@@ -180,10 +203,10 @@
   \listoffigures
 %. \listoftables
 
-  \renewcommand{\listtheoremname}{Liste des définitions}
+  \renewcommand{\listtheoremname}{List of Definitions}
   \listoftheorems[ignoreall,show={definition}]
 
-  \renewcommand{\listtheoremname}{Liste des exemples}
+  \renewcommand{\listtheoremname}{List of Examples}
   \listoftheorems[ignoreall,show={example}]
 
   \listofalgorithms

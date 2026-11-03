@@ -831,8 +831,8 @@
 			\rhead[\chapterTitle]{\thepage}
 			\else
 			\if@inAnnexe
-			\lhead[\thepage]{\textsc{Annexe}~\thechapter}
-			\rhead[\textsc{Annexe}~\thechapter]{\thepage}
+			\lhead[\thepage]{\textsc{\appendixname}~\thechapter}
+			\rhead[\textsc{\appendixname}~\thechapter]{\thepage}
 			\else
 			\if@chapterStar
 			\lhead[\thepage]{\chapterTitle}
@@ -841,7 +841,7 @@
 			\if&\partTitle&
 			\rhead[\leftmark]{\thepage}
 			\else
-			\rhead[\textsc{Partie}\hskip1ex\thepart~---~\partTitle\relax]{\thepage}
+			\rhead[\textsc{\partname}\hskip1ex\thepart~---~\partTitle\relax]{\thepage}
 			\fi
 			\else
 			\rhead[\leftmark]{\thepage}
@@ -850,12 +850,12 @@
 			\lhead[\thepage]{\thesection~--~\rightmark}
 			\if@withParts
 			\if&\partTitle&
-			\rhead[\textsc{Chapitre}\hskip1ex\thechapter~---~\chapterTitle]{\thepage}
+			\rhead[\textsc{\chaptername}\hskip1ex\thechapter~---~\chapterTitle]{\thepage}
 			\else
-			\rhead[\textsc{Partie}\hskip1ex\thepart~---~\partTitle\relax]{\thepage}
+			\rhead[\textsc{\partname}\hskip1ex\thepart~---~\partTitle\relax]{\thepage}
 			\fi
 			\else
-			\rhead[\textsc{Chapitre}\hskip1ex\thechapter~---~\chapterTitle]{\thepage}
+			\rhead[\textsc{\chaptername}\hskip1ex\thechapter~---~\chapterTitle]{\thepage}
 			\fi
 			\fi\fi\fi
 			\global\@topnum\z@
@@ -1057,10 +1057,11 @@
 				}
 				\fi
 				
+				\newcommand\appendicesname{Annexes}
 				\newcommand\appendix{%
 					\@inAnnexetrue
-					\addcontentsline{toc}{part}{Annexes}%
-					\Part*{\appendixname}
+					\addcontentsline{toc}{part}{\appendicesname}%
+					\Part*{\appendicesname}
 					\setcounter{chapter}{0}%
 					\setcounter{section}{0}%
 					\renewcommand\@chapapp{\appendixname}%
@@ -1537,11 +1538,11 @@
 				\clearpage
 				\fi
 				\pagestyle{fancy}
-				\lhead[\thepage]{\textsc{Chapitre}\hskip1ex\thechapter~---~\chapterTitle}
+				\lhead[\thepage]{\textsc{\chaptername}\hskip1ex\thechapter~---~\chapterTitle}
 				\if@withParts
-				\rhead[\textsc{Partie}\hskip1ex\thepart~---~\partTitle\relax]{\thepage}
+				\rhead[\textsc{\partname}\hskip1ex\thepart~---~\partTitle\relax]{\thepage}
 				\else
-				\rhead[\textsc{Chapitre}\hskip1ex\thechapter~---~\chapterTitle]{\thepage}
+				\rhead[\textsc{\chaptername}\hskip1ex\thechapter~---~\chapterTitle]{\thepage}
 				\fi
 				\lfoot[]{}
 				\rfoot[]{}

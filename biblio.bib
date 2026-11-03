@@ -3866,3 +3866,129 @@ url={https://openreview.net/forum?id=Fr9d1UMc37}
       primaryClass={cs.CR},
       url={https://arxiv.org/abs/2310.16152}, 
 }
+
+
+@inproceedings{fednova,
+author = {Wang, Jianyu and Liu, Qinghua and Liang, Hao and Joshi, Gauri and Poor, H. Vincent},
+title = {Tackling the objective inconsistency problem in heterogeneous federated optimization},
+year = {2020},
+isbn = {9781713829546},
+publisher = {Curran Associates Inc.},
+address = {Red Hook, NY, USA},
+abstract = {In federated learning, heterogeneity in the clients' local datasets and computation speeds results in large variations in the number of local updates performed by each client in each communication round. Naive weighted aggregation of such models causes objective inconsistency, that is, the global model converges to a stationary point of a mismatched objective function which can be arbitrarily different from the true objective. This paper provides a general framework to analyze the convergence of heterogeneous federated optimization algorithms. It subsumes previously proposed methods such as FedAvg and FedProx, and provides the first principled understanding of the solution bias and the convergence slowdown due to objective inconsistency. Using insights from this analysis, we propose FedNova, a normalized averaging method that eliminates objective inconsistency while preserving fast error convergence.},
+booktitle = {Proceedings of the 34th International Conference on Neural Information Processing Systems},
+articleno = {638},
+numpages = {13},
+location = {Vancouver, BC, Canada},
+series = {NIPS '20}
+}
+
+@inproceedings{
+diao2021heterofl,
+title={Hetero{\{}FL{\}}: Computation and Communication Efficient Federated Learning for Heterogeneous Clients},
+author={Enmao Diao and Jie Ding and Vahid Tarokh},
+booktitle={International Conference on Learning Representations},
+year={2021},
+url={https://openreview.net/forum?id=TNkPBBYFkXg}
+}
+
+@inproceedings{
+acar2021federated,
+title={Federated Learning Based on Dynamic Regularization},
+author={Durmus Alp Emre Acar and Yue Zhao and Ramon Matas and Matthew Mattina and Paul Whatmough and Venkatesh Saligrama},
+booktitle={International Conference on Learning Representations},
+year={2021},
+url={https://openreview.net/forum?id=B7v4QMR6Z9w}
+}
+
+@inproceedings{
+li2021fedbn,
+title={Fed{BN}: Federated Learning on Non-{IID} Features via Local Batch Normalization},
+author={Xiaoxiao Li and Meirui JIANG and Xiaofei Zhang and Michael Kamp and Qi Dou},
+booktitle={International Conference on Learning Representations},
+year={2021},
+url={https://openreview.net/forum?id=6YEQUn0QICG}
+}
+
+@article{fedlc,
+  publtype={informal},
+  author={Jie Zhang and Zhiqi Li and Bo Li and Jianghe Xu and Shuang Wu and Shouhong Ding and Chao Wu},
+  title={Federated Learning with Label Distribution Skew via Logits Calibration},
+  year={2022},
+  cdate={1640995200000},
+  journal={CoRR},
+  volume={abs/2209.00189},
+  url={https://doi.org/10.48550/arXiv.2209.00189}
+}
+
+
+@article{client_attack,
+author = {Wei, Jiaheng and Zhang, Yanjun and Yu Zhang, Leo and Chen, Chao and Pan, Shirui and Ong, Kok-Leong and Zhang, Jun and Xiang, Yang},
+title = {Extracting Private Training Data in Federated Learning From Clients},
+year = {2025},
+issue_date = {2025},
+publisher = {IEEE Press},
+volume = {20},
+issn = {1556-6013},
+url = {https://doi.org/10.1109/TIFS.2025.3558581},
+doi = {10.1109/TIFS.2025.3558581},
+abstract = {The utilization of machine learning algorithms in distributed web applications is experiencing significant growth. One notable approach is Federated Learning (FL) Recent research has brought attention to the vulnerability of FL to gradient inversion attacks, which seek to reconstruct the original training samples, posing a substantial threat to client privacy. Most existing gradient inversion attacks, however, require control over the central server and rely on substantial prior knowledge, including information about batch normalization and data distribution. In this study, we introduce Poisoning Gradient Leakage from Client (PGLC), a novel attack method that operates from the clients’ side. For the first time, we demonstrate the feasibility of a client-side adversary with limited knowledge successfully recovering training samples from the aggregated global model. Our approach enables the adversary to employ a malicious model that increases the loss of a specific targeted class of interest. When honest clients employ the poisoned global model, the gradients of samples become distinct in the aggregated update. This allows the adversary to effectively reconstruct private inputs from other clients using the aggregated update. Furthermore, our <sc>PGLC</sc> attack exhibits stealthiness against Byzantine-robust aggregation rules (AGRs). Through the optimization of malicious updates and the blending of benign updates with a malicious replacement vector, our method remains undetected by these defense mechanisms. We conducted experiments across various benchmark datasets, considering representative Byzantine-robust AGRs and exploring different FL settings with varying levels of adversary knowledge about the data. Our results consistently demonstrate the ability of <sc>PGLC</sc> to extract training data in all tested scenarios.},
+journal = {Trans. Info. For. Sec.},
+month = jan,
+pages = {4525–4540},
+numpages = {16}
+}
+
+@INPROCEEDINGS{10190489,
+  author={Boenisch, Franziska and Dziedzic, Adam and Schuster, Roei and Shamsabadi, Ali Shahin and Shumailov, Ilia and Papernot, Nicolas},
+  booktitle={2023 IEEE 8th European Symposium on Security and Privacy (EuroS\&P)}, 
+  title={Reconstructing Individual Data Points in Federated Learning Hardened with Differential Privacy and Secure Aggregation}, 
+  year={2023},
+  volume={},
+  number={},
+  pages={241-257},
+  keywords={Training;Degradation;Privacy;Differential privacy;Protocols;Federated learning;Distributed databases},
+  doi={10.1109/EuroSP57164.2023.00023}}
+
+@misc{shi2025unveilingclientprivacyleakage,
+      title={Unveiling Client Privacy Leakage from Public Dataset Usage in Federated Distillation}, 
+      author={Haonan Shi and Tu Ouyang and An Wang},
+      year={2025},
+      eprint={2502.08001},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2502.08001}, 
+}
+
+
+@inproceedings{fredrikson2015modelinversion,
+author = {Fredrikson, Matt and Jha, Somesh and Ristenpart, Thomas},
+title = {Model Inversion Attacks that Exploit Confidence Information and Basic Countermeasures},
+year = {2015},
+isbn = {9781450338325},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/2810103.2813677},
+doi = {10.1145/2810103.2813677},
+abstract = {Machine-learning (ML) algorithms are increasingly utilized in privacy-sensitive applications such as predicting lifestyle choices, making medical diagnoses, and facial recognition. In a model inversion attack, recently introduced in a case study of linear classifiers in personalized medicine by Fredrikson et al., adversarial access to an ML model is abused to learn sensitive genomic information about individuals. Whether model inversion attacks apply to settings outside theirs, however, is unknown. We develop a new class of model inversion attack that exploits confidence values revealed along with predictions. Our new attacks are applicable in a variety of settings, and we explore two in depth: decision trees for lifestyle surveys as used on machine-learning-as-a-service systems and neural networks for facial recognition. In both cases confidence values are revealed to those with the ability to make prediction queries to models. We experimentally show attacks that are able to estimate whether a respondent in a lifestyle survey admitted to cheating on their significant other and, in the other context, show how to recover recognizable images of people's faces given only their name and access to the ML model. We also initiate experimental exploration of natural countermeasures, investigating a privacy-aware decision tree training algorithm that is a simple variant of CART learning, as well as revealing only rounded confidence values. The lesson that emerges is that one can avoid these kinds of MI attacks with negligible degradation to utility.},
+booktitle = {Proceedings of the 22nd ACM SIGSAC Conference on Computer and Communications Security},
+pages = {1322–1333},
+numpages = {12},
+keywords = {attacks, machine learning, privacy},
+location = {Denver, Colorado, USA},
+series = {CCS '15}
+}
+
+@article{
+aia_cretu,
+author = {Ana-Maria Creţu  and Florent Guépin  and Yves-Alexandre de Montjoye },
+title = {Correlation inference attacks against machine learning models},
+journal = {Science Advances},
+volume = {10},
+number = {28},
+pages = {eadj9260},
+year = {2024},
+doi = {10.1126/sciadv.adj9260},
+URL = {https://www.science.org/doi/abs/10.1126/sciadv.adj9260},
+eprint = {https://www.science.org/doi/pdf/10.1126/sciadv.adj9260},
+abstract = {Despite machine learning models being widely used today, the relationship between a model and its training dataset is not well understood. We explore correlation inference attacks, whether and when a model leaks information about the correlations between the input variables of its training dataset. We first propose a model-less attack, where an adversary exploits the spherical parameterization of correlation matrices alone to make an informed guess. Second, we propose a model-based attack, where an adversary exploits black-box model access to infer the correlations using minimal and realistic assumptions. Third, we evaluate our attacks against logistic regression and multilayer perceptron models on three tabular datasets and show the models to leak correlations. We lastly show how extracted correlations can be used as building blocks for attribute inference attacks and enable weaker adversaries. Our results raise fundamental questions on what a model does and should remember from its training set. Correlation leakage in machine learning models and its use as a building block in attribute inference attacks are studied.}}

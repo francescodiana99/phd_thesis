@@ -70,19 +70,19 @@
 	]{thesisdefinition}
 
 	\declaretheorem[style=thesisstatement,name=Theorem,numberwithin=section]{theorem}
-	\declaretheorem[style=thesisstatement,name=Lemme,sibling=theorem]{lemma}
+	\declaretheorem[style=thesisstatement,name=Lemma,sibling=theorem]{lemma}
 	\declaretheorem[style=thesisstatement,name=Proposition,sibling=theorem]{proposition}
 	\declaretheorem[style=thesisstatement,name=Proposition,sibling=theorem]{prop}
-	\declaretheorem[style=thesisstatement,name=Corollaire,sibling=theorem]{corollary}
-	\declaretheorem[style=thesisstatement,name=Preuve,numberwithin=chapter]{preuve}
+	\declaretheorem[style=thesisstatement,name=Corollary,sibling=theorem]{corollary}
+	\declaretheorem[style=thesisstatement,name=Proof,numberwithin=chapter]{preuve}
 	\declaretheorem[style=thesisassumption,name=Assumption,numberwithin=section]{assumption}
 
-	\declaretheorem[style=thesisdefinition,name=Définition,numberwithin=section]{definition}
-	\declaretheorem[style=thesisdefinition,name=Exemple,numberwithin=section]{example}
-	\declaretheorem[style=thesisdefinition,name=Remarque,numberwithin=section]{remark}
+	\declaretheorem[style=thesisdefinition,name=Definition,numberwithin=section]{definition}
+	\declaretheorem[style=thesisdefinition,name=Example,numberwithin=section]{example}
+	\declaretheorem[style=thesisdefinition,name=Remark,numberwithin=section]{remark}
 	
 \renewenvironment{proof}[1][Proof]{\noindent\textit{#1}.\nopagebreak\begin{list}{}{\setlength\leftmargin{10pt}}\item}{\end{list}$\square$\medskip}
-	\newenvironment{myproof}[1][Démonstration]{\noindent\textit{#1}.\nopagebreak\begin{list}{}{\setlength\leftmargin{10pt}}\item}{\hfill$\diamond$\end{list}\smallskip}
+	\newenvironment{myproof}[1][Proof]{\noindent\textit{#1}.\nopagebreak\begin{list}{}{\setlength\leftmargin{10pt}}\item}{\hfill$\diamond$\end{list}\smallskip}
 }
 
 	

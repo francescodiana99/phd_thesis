@@ -31,20 +31,20 @@
 \chapter{Introduction}\label{chap:intro}
 \section{Context of the Thesis}\label{sec:context}
 
-Machine Learning (ML) has become a central component of many digital services and supports decisions and predictions in many domains. At the core of these capabilities lies the ability of learning algorithms to extract statistical properties from data and use them to generalize beyond the observations available during training. In many learning settings, larger and more diverse datasets allow models to capture richer patterns and improve their predictive capabilities~\cite{banko-brill-2001-scaling,shalev2014understanding,hestness2017deeplearningscalingpredictable,kaplan2020scalinglawsneurallanguage}. The growing availability of digital data has therefore become one of the main resources enabling the development of increasingly capable machine learning systems.
+Machine Learning (ML) has become a central component of many digital services and supports decisions and predictions in many domains. At the core of these capabilities lies the ability of learning algorithms to extract statistical patterns from data and use them to generalize beyond the observations available during training. In many learning settings, the size and diversity of training datasets play an important role in model performance, as larger and more representative datasets can improve predictive accuracy on unseen data~\cite{banko-brill-2001-scaling,shalev2014understanding,hestness2017deeplearningscalingpredictable,kaplan2020scalinglawsneurallanguage}. In this context, the increasing digitalization of everyday activities has contributed to the availability of large volumes of training data, supporting the development of increasingly capable machine learning systems.
 
-Most of the information used to train these models originates from human activity and describes individuals, either directly or indirectly. A sequence of locations may reveal where someone lives or works; consumption and browsing histories may expose interests, habits, or preferences; medical and financial records describe particularly sensitive aspects of a person's life.
-Even if harmless alone, when combinaed, these infotmation traces can become sensitive~\cite{netflix_attack}. From the perspective of a learning algorithm, individual records form a dataset from which population-level patterns can be inferred, but, from the perspective of the individual, each observation may correspond to a fragment of their private life.
+However, much of the data collected through digital services originates from human activity and describes individuals, either directly or indirectly. A sequence of locations may reveal where someone lives or works; consumption and browsing histories may expose interests, habits, or preferences; medical and financial records describe particularly sensitive aspects of a person's life.
+Even when harmless in isolation, these information traces can become sensitive when combined~\cite{netflix_attack}. From the perspective of a learning algorithm, individual records form a dataset from which population-level patterns can be inferred, but from the perspective of the individual, each observation may correspond to a fragment of their private life.
 
 
-For this reason, personal information is subject to legal requirements governing its collection and use, including principles such as purpose limitation and data minimization, as well as rights granted to the individuals concerned~\cite{eu_gdpr_2016,california_ccpa_cpra}. More recent regulatory frameworks further address the use of sensitive data and the deployment of machine learning systems in specific domains~\cite{eu_ai_act_2024,eu_ehds_2025,Buick_copyright}. Yet legal safeguards do not eliminate the underlying imbalance between the individuals who generate the data and the organizations that use them to provide digital services. Once data leave the direct control of their owners, those individuals lose control on how the information may later be exploited.
+For this reason, personal information is subject to legal requirements governing its collection and use, including principles such as purpose limitation and data minimization, as well as rights granted to the individuals concerned~\cite{eu_gdpr_2016,california_ccpa_cpra}. More recent regulatory frameworks further address the use of sensitive data and the deployment of machine learning systems in specific domains~\cite{eu_ai_act_2024,eu_ehds_2025,Buick_copyright}. Yet legal safeguards do not eliminate the underlying imbalance between the individuals who generate the data and the organizations that use them to provide digital services. Once data leave the direct control of their owners, those individuals lose control over how the information may later be exploited.
 
 This imbalance is particularly significant in modern digital ecosystems, where a relatively small number of organizations operate many of the devices, applications, platforms, and cloud services through which everyday activities are mediated. Their position gives them access to detailed information about users' behavior, preferences, movements, purchases, communications, and social interactions. Such knowledge enables valuable and highly personalized services, but can also be used for profiling, targeting, ranking, persuasion, facial recognition, and other forms of automated decision-making that may remain opaque to the people affected~\cite{pasquale_black_box_society_2015,veliz_privacy_is_power_2021}. 
 
 
- Recent enforcement actions involving major technology companies demonstrates that privacy risks often arise not only from external attacks or accidental data breaches, but also from ordinary platform practices.
-The Cambridge Analytica scandal provides a prominent example, where personal information collected through a digital platform was subsequently exploited for political profiling and targeted campaigning, raising concerns about consent, transparency, and secondary uses of personal data~\cite{ico_democracy_disrupted_2018,ico_data_analytics_political_campaigns_2018}. This episode is part of a broader pattern of documented privacy controversies involving major technology companie, including cases related to advertising practices, children's data, voice recordings, and the reuse of information collected for unauthorized purposes~\cite{cnil_google_gdpr_2019,ftc_youtube_coppa_2019,ftc_twitter_security_data_ads_2022,ftc_amazon_alexa_coppa_2023,texas_ag_google_privacy_2025}. 
-Similar concerns arise in the data collection process for machine learning sysyems, where the demand for large and diverse training datasets creates strong incentives to collect and reuse data at scale. Controversies involving biometric systems trained on scraped or improperly obtained facial images \citeweb{noyb_clearview_criminal_complaint_2025}, copyrighted material used for model training \citeweb{reisner_ai_pirated_books_problem_2025}, and wearable devices capturing data from both users and bystanders \citeweb{svd_meta_ai_glasses_privacy_2026} demonstrate how the demand for data can blur the boundary between legitimate use and unauthorized collection or reuse.  More generally, conventional centralized machine learning requires data held by different individuals or organizations to be brought together before they can be jointly processed. Even when such collection is legitimate, concentrating raw information under the control of a single entity reinforces the dependence on that entity to handle it appropriately.
+Recent enforcement actions involving major technology companies demonstrate that privacy violations often arise not only from external attacks or accidental data breaches, but also from ordinary platform practices.
+The Cambridge Analytica scandal provides a prominent example, where personal information collected through a digital platform was subsequently exploited for political profiling and targeted campaigning, raising concerns about consent, transparency, and secondary uses of personal data~\cite{ico_democracy_disrupted_2018,ico_data_analytics_political_campaigns_2018}. This episode is part of a broader pattern of documented privacy controversies involving major technology companies, including cases related to advertising practices, children's data, voice recordings, and the reuse of information collected for unauthorized purposes~\cite{cnil_google_gdpr_2019,ftc_youtube_coppa_2019,ftc_twitter_security_data_ads_2022,ftc_amazon_alexa_coppa_2023,texas_ag_google_privacy_2025}.
+Similar concerns arise in the data collection process for machine learning systems, where the demand for large and diverse training datasets creates strong incentives to collect and reuse data at scale. Controversies involving biometric systems trained on scraped or improperly obtained facial images \citeweb{noyb_clearview_criminal_complaint_2025}, copyrighted material used for model training \citeweb{reisner_ai_pirated_books_problem_2025}, and wearable devices capturing data from both users and bystanders \citeweb{svd_meta_ai_glasses_privacy_2026} demonstrate how the demand for data can blur the boundary between legitimate use and unauthorized collection or reuse. More generally, conventional centralized machine learning requires data held by different individuals or organizations to be brought together before they can be jointly processed. Even when such collection is legitimate, concentrating raw information under the control of a single entity reinforces the dependence on that entity to handle it appropriately.
 
 A natural way to reduce this dependence is to limit the amount of raw information that must be disclosed in the first place. Rather than moving data towards a central learning infrastructure, computation can be moved closer to where the data are generated or stored, allowing different parties to collaborate without pooling their records. The principle is particularly relevant when information is already distributed across personal devices, organizations, or institutions and cannot, or should not, be centrally collected. Federated Learning (FL) provides a framework for learning under these constraints~\cite{pmlr-v54-mcmahan17a}.
 
@@ -52,14 +52,17 @@ A natural way to reduce this dependence is to limit the amount of raw informatio
 \section{Federated Learning} \label{sec:fed_learning}
 
 Federated Learning enables multiple participants to train a shared machine learning model while keeping their datasets at their original locations. Each client trains a model copy locally on its own data and shares only the resulting model update, such as a gradient or updated model parameters~\cite{konecny2015federatedoptimizationdistributedoptimizationdatacenter, pmlr-v54-mcmahan17a}.
-The main advantage and motivation behind  FL is its its natural adaptation to large-scale data collection settings. In applications involving mobile and edge devices, information is naturally produced across a large population of geographically distributed clients, while transferring and persistently storing all of it in a central infrastructure may be costly or impractical. 
 
- In the canonical FL formulation, a central server orchestrates the training process: it distributes the current model to selected clients, receives their locally computed updates, and aggregates them to obtain the next global model. A fully decentralized alternative removes the central coordinator and lets participants exchange information directly according to a communication graph, collectively updating their models through local interactions. Both settings avoid centralizing the underlying datasets, but differ in who observes the exchanged information and in the trust relationships created by the learning protocol. Throughout this thesis, we focus on the client-server formulation of FL~\cite{pmlr-v54-mcmahan17a}.
+FL is commonly distinguished between \textit{cross-device} and \textit{cross-silo} settings. Cross-device FL, which motivated the original formulation of FL, typically involves a central server coordinating training across a large population of edge devices with limited computational resources and intermittent availability. Cross-silo FL, on the other hand, generally involves a smaller number of organizations, such as hospitals or financial institutions, with more stable infrastructure and greater computational capabilities, without necessarily requiring a central coordinator. Throughout this thesis, we focus on the cross-device setting.
 
-A second important aspect of FL is that it  limits the direct disclosure of personal information. Keeping records at their original location is naturally aligned with the principle of \emph{data minimization}, according to which personal information should be limited to what is necessary for a specified purpose~\cite{eu_gdpr_2016,eu_regulation_2018_1725,TRUONG2021102402}. This characteristic has made FL particularly attractive in privacy-sensitive domains such as healthcare and finance~\cite{Rieke2020,ZHANG2021106775,10.1145/3298981}. However, as we will later discuss more in details in Section~\ref{sec:privacy_in_fl}, ensuring data locality is not enough to guarantee privacy.
+One advantage of FL, particularly in cross-device settings, is its natural suitability for large-scale distributed data collection. In applications involving mobile and edge devices, information is naturally produced across a large population of geographically distributed clients, while transferring and persistently storing all of it in a central infrastructure may be costly, impractical, or constrained by data protection regulations~\cite{eu_gdpr_2016}.
+
+In the canonical FL formulation, a central server orchestrates the training process: it distributes the current model to selected clients, receives their locally computed updates, and aggregates them to obtain the next global model. A fully decentralized alternative removes the central coordinator and lets participants exchange information directly according to a communication graph, collectively updating their models through local interactions. Both settings avoid centralizing the underlying datasets, but differ in who observes the exchanged information and in the trust relationships created by the learning protocol. Throughout this thesis, we focus on the client-server formulation of FL~\cite{pmlr-v54-mcmahan17a}.
+
+A second important aspect of FL is that it limits the direct disclosure of personal information. Keeping records at their original location is naturally aligned with the principle of \emph{data minimization}, according to which personal information should be limited to what is necessary for a specified purpose~\cite{eu_gdpr_2016,eu_regulation_2018_1725,TRUONG2021102402}. This characteristic has made FL particularly attractive in privacy-sensitive domains such as healthcare and finance~\cite{Rieke2020,ZHANG2021106775,10.1145/3298981}. However, as we discuss in more detail in Section~\ref{sec:privacy_in_fl}, ensuring data locality is not enough to guarantee privacy.
 \subsection{Federated Averaging}
 
-We now formalize the federated learning setting, following the original formulation of \citeA{pmlr-v54-mcmahan17a}. Let $\mathcal{U}=\{1,\dots,U\}$ denote a finite set of participants, commonly referred to as clients, users, or devices, coordinated by a central server. The objective is to train a single global machine learning model with parameters $\theta\in\mathbb{R}^d$. Each client $u\in\mathcal{U}$ holds a local dataset $\mathcal{D}_u=\{(\mathbf{x}_i^u, y_i^u)\}_{i=1}^{N_u}$, where $N_u = |\mathcal{D}_u|$ denotes the number of samples available at client $u$. Local datasets may differ both in size and in their underlying data distributions, reflecting the statistical heterogeneity that is typical of federated learning scenarios.
+We now formalize the federated learning setting, following the original formulation of \citeA{pmlr-v54-mcmahan17a}. Let $\mathcal{U}=\{1,\dots,U\}$ denote a finite set of participants, commonly referred to as clients, users, or devices, coordinated by a central server. The objective is to train a single global machine learning model with parameters $\theta\in\mathbb{R}^d$. Each client $u\in\mathcal{U}$ holds a local dataset $\mathcal{D}_u=\{(\mathbf{x}_i^u, y_i^u)\}_{i=1}^{N_u}$, where $N_u = |\mathcal{D}_u|>0$ denotes the number of samples available at client $u$. Local datasets may differ both in size and in their underlying data distributions, reflecting the statistical heterogeneity that is typical of federated learning scenarios.
 
 The goal of federated learning is to minimize a global empirical risk obtained by aggregating the local objectives of the clients:
 
@@ -69,32 +72,44 @@ The goal of federated learning is to minimize a global empirical risk obtained b
 =
 \sum_{u=1}^U p_u \mathcal{L}_u(\theta),
 \end{equation}
-where $\mathcal{L}_u(\theta)$ denotes the local objective of client $u$ evaluated on its local dataset $\mathcal{D}_u$, and $p_u$ is the aggregation weight associated with client $u$. A common choice is $p_u = 1/U$ for all $u$, which assigns the same weight to each client. Alternatively, one may set $p_u = \frac{|\mathcal{D}_u|}{|\mathcal{D}|}$, where
+where $\mathcal{L}_u(\theta)$ denotes the local objective of client $u$ evaluated on its local dataset $\mathcal{D}_u$, and $p_u>0$ is the aggregation weight associated with client $u$, with $\sum_{u=1}^U p_u=1$. A common choice is $p_u = 1/U$ for all $u$, which assigns the same weight to each client. Alternatively, one may set $p_u = \frac{|\mathcal{D}_u|}{|\mathcal{D}|}$, where
 $\mathcal{D} = \bigcup_{u=1}^U \mathcal{D}_u$, so that clients are weighted proportionally to the size of their local datasets.
 
-The local objective is typically written as an Empirical Risk Minimization (ERM) problem:
+The local objective is typically written as an empirical risk minimization (ERM) problem:
 \begin{equation}
 \mathcal{L}_u(\theta)
 =
 \frac{1}{N_u}
 \sum_{i=1}^{N_u}
-\ell(\theta;\mathbf{x}_u(i),y_u(i)),
+\ell(\theta;\mathbf{x}_i^u,y_i^u),
 \end{equation}
-where $\ell(\theta;\mathbf{x}_u(i),y_u(i))$ is the loss incurred by the model with parameters $\theta$ on the $i$-th sample of client $u$.
+where $\ell(\theta;\mathbf{x}_i^u,y_i^u)$ is the loss incurred by the model with parameters $\theta$ on the $i$-th sample of client $u$.
 
-The original algorithm proposed to solve this optimization problem is Federated Averaging (FedAvg) \cite[Algorithm~1]{pmlr-v54-mcmahan17a}, an iterative procedure performed over $T$ communication rounds. Its main steps are summarized in Algorithm~\ref{algo:fl-framework}. As discussed above, the training process is coordinated by a central server, which initializes the global model $\model$ (line 1). At each communication round $t$, the server selects a subset of participating clients, denoted by $\mathcal{U}^t \subseteq \mathcal{U}$ (line 3), and sends them the current global model (line 4). After receiving the model, each selected client performs local training on its private dataset (line 10), typically by running stochastic gradient descent for a fixed number of local epochs $E$ (Algorithm~\ref{algo:fedavg}). Once local training is completed, each client sends back an updated model $\model_u^{t+1}$ (line 5). The server then aggregates the received client models to obtain the next global model $\model^{t+1}$ (line 6).
+The original algorithm proposed to solve this optimization problem is Federated Averaging (FedAvg) \cite[Algorithm~1]{pmlr-v54-mcmahan17a}, an iterative procedure performed over $T$ communication rounds. Algorithm~\ref{algo:fl-framework} presents the general FL framework. The server initializes the global model $\model^0$ (line 1) and, at each round $t$, selects a non-empty subset of clients $\clients^t\subseteq\clients$ (line 3), sends them the current global model $\model^t$ (line 4), and aggregates the returned local models $\model_u^t$ (line 6). For FedAvg, client $u$ returns $\model_u^t=\model_u^t(K)$, where $\model_u^t(0)=\model^t$ and $K=E\lceil N_u/B\rceil$ is its number of local optimization steps (Algorithm~\ref{algo:fedavg}). 
 
-FedAvg represents the canonical algorithmic formulation of federated learning. Since its introduction, many variants have been proposed, modifying different components of the protocol, including the client optimizer, the server aggregation rule, the client sampling strategy, and the communication pattern~\cite{reddi2021adaptivefederatedoptimization}. This line of work shows that federated learning should not be understood as a single fixed algorithm, but rather as a flexible framework for distributed optimization under data locality constraints. At the same time, this flexibility is needed because the federated setting departs from the assumptions of conventional centralized training. Clients may hold data drawn from different distributions~\cite{Li2020On, marfoq2021federated, wang_client, scaffold}, operate under different computational~\cite{li2019fedmdheterogenousfederatedlearning,FjORD} and network conditions \cite{caldas2019expandingreachfederatedlearning, chen_efficient, ALMANIFI2023100742}, participate intermittently \cite{ribeiro_client_corr, rodio_clients, sun_participation}, and have different privacy requirements \cite{brendan2018learning, Fu_dp_dl_review}. As a result, federated learning introduces a set of challenges that are either absent or less pronounced in centralized learning, including statistical and system heterogeneity \cite{ye_review_het_fl}, communication efficiency \cite{ALMANIFI2023100742}, fairness \cite{Vucinich_fairness, Shi_fairness}, personalization \cite{tan_personalization}, robustness \cite{Uddin_robustness}, and privacy \cite{fu_privacy}.
+% Thus, $K$ may differ across clients. A weighted-averaging aggregation rule for the selected clients is
+% \begin{equation}
+%     \model^{t+1}
+%     =
+%     \sum_{u\in\clients^t}
+%     \frac{p_u}{\sum_{v\in\clients^t}p_v}\model_u^t.
+% \end{equation}
+% With dataset-size weights, this gives each selected client weight $N_u/\sum_{v\in\clients^t}N_v$. Other aggregation rules can be substituted in the general framework.
+
+% Throughout Algorithms~\ref{algo:fl-framework} and~\ref{algo:fedavg}, $T$, $E$, and $B$ are positive integers denoting the number of communication rounds, the number of local epochs, and the maximum mini-batch size, respectively, and $\eta>0$ is the learning rate. The map $\localupdaterule^u(\model^t,\dataset_u;B,E,\eta)$ denotes client $u$'s local training procedure. In Algorithm~\ref{algo:fedavg}, each epoch uses a shuffled partition $\mathcal{B}$ of $\dataset_u$ into $\lceil N_u/B\rceil$ non-empty batches; the final batch is retained even when it contains fewer than $B$ records. Gradients are taken with respect to the model parameters.
+
+FedAvg represents the canonical algorithmic formulation of federated learning. Since its introduction, many variants have been proposed, modifying different components of the protocol, including the client optimizer, the server aggregation rule, the client sampling strategy, and the communication pattern~\cite{reddi2021adaptivefederatedoptimization}. This line of work shows that federated learning should not be understood as a single fixed algorithm, but rather as a flexible framework for distributed optimization under data locality constraints. At the same time, this flexibility is needed because the federated setting departs from the assumptions of conventional centralized training. Clients may hold data drawn from different distributions~\cite{Li2020On, marfoq2021federated, wang_client, scaffold}, operate under different computational~\cite{li2019fedmdheterogenousfederatedlearning,FjORD} and network conditions \cite{caldas2019expandingreachfederatedlearning, chen_efficient, ALMANIFI2023100742}, participate intermittently \cite{ribeiro_client_corr, rodio_clients, sun_participation}, and have different privacy requirements \cite{brendan2018learning, Fu_dp_dl_review}. As a result, federated learning introduces a set of challenges that are either absent or less pronounced in centralized learning, including statistical and system heterogeneity \cite{ye_review_het_fl}, fairness \cite{Vucinich_fairness, Shi_fairness}, personalization \cite{tan_personalization}, robustness \cite{Uddin_robustness}, and privacy \cite{fu_privacy}.
 
 \begin{algorithm2e}[t]
 \caption{FL Framework}
 \label{algo:fl-framework}
 
+% \KwInput{clients $\clients$ with locally held datasets $\{\dataset_u\}_{u\in\clients}$; rounds $T$; local-update parameters $B,E,\eta$; client-selection and aggregation rules}
 \KwOutput{global model $\model^T$}
 
-\textbf{Server $s$} initializes $\theta^1$\;
+\textbf{Server $s$} initializes $\model^0\in\real^d$\;
 \For{$t \in \{0,\ldots,T-1\}$}{
-    $s$ selects a subset of clients $\clients^t \subseteq \clients$\;
+    $s$ selects a non-empty subset of clients $\clients^t \subseteq \clients$\;
     \label{algoline:select_client}
 
     $s$ broadcasts the global model $\model^t$ to $\clients^t$\;
@@ -109,16 +124,16 @@ FedAvg represents the canonical algorithmic formulation of federated learning. S
 
 \BlankLine
 
-\textbf{Client $u \in \clients$}\tcp*[f]{Input: $\model$; Output: $\model_u$}
+\textbf{Client $u \in \clients$}\tcp*[f]{Input: $\model^t$; Output: $\model_u^t$}
 
 \While{FL training is not completed}{
-    $u$ listens for the arrival of a new global model $\model$\;
+    $u$ waits for a round-$t$ global model $\model^t$\;
 
-    $\model_u \leftarrow
-    \localupdaterule^u(\model, \dataset_u)$\;
+    $\model_u^t \leftarrow
+    \localupdaterule^u(\model^t, \dataset_u;B,E,\eta)$\;
     \label{algoline:updaterule}
 
-    $u$ sends $\model_u$ to the server\;
+    $u$ sends $\model_u^t$ to the server\;
 }
 \end{algorithm2e}
 
@@ -131,15 +146,16 @@ FedAvg represents the canonical algorithmic formulation of federated learning. S
   \KwOutput{updated local model $\model_u^t(K)$}
 
   $\model_u^t(0) \leftarrow \model^t$\;
-  $\mathcal{B} \leftarrow$ split $\localdataset$ into batches of size $B$\;
   $k \leftarrow 0$\;
 
   \For{each local epoch $e \in \{1,\ldots,E\}$}{
+      $\mathcal{B} \leftarrow$ shuffle and split $\localdataset$ into batches of size $B$\;
       \ForEach{batch $b \in \mathcal{B}$}{
           $\gradient(\model_u^t(k), b)
           \leftarrow
-          \frac{1}{B}
-          \sum_{x \in b} \nabla \ell(\model_u^t(k), x)$\;
+          \frac{1}{|b|}
+          \sum_{(\mathbf{x},y) \in b}
+          \nabla_{\model}\ell(\model_u^t(k);\mathbf{x},y)$\;
 
           $\model_u^t(k+1)
           \leftarrow
@@ -151,60 +167,64 @@ FedAvg represents the canonical algorithmic formulation of federated learning. S
       }
   }
 
-  \Return{$\model_u^t(K)$, where $K = E\left\lceil \frac{S_u}{B} \right\rceil$}\;
+  \Return{$\model_u^t(K)$}, where $K=\left\lceil\frac{N_u}{B} \right\rceil$\;
   \end{algorithm2e}
 
 \subsection{Challenges in Federated Learning}
-\francesco{I am not sure if to keep this subsection or if to remove it, because it might sound out of scope}
 
 \paragraph{Heterogeneity}
-Unlike centralized training, where data are typically collected in a single infrastructure and processed under relatively uniform computational conditions, federated learning operates over a population of clients that contribute both data and computation to the training process. This creates two closely related forms of heterogeneity: \textit{statistical heterogeneity}, which concerns differences in the local data distributions, and \textit{system heterogeneity}, which concerns differences in the computational and communication capabilities of the clients~\cite{kairouz_open_problems}.
+=Unlike centralized training, where data and computation are typically concentrated within a common infrastructure, federated learning distributes training across a population of clients that contribute both local datasets and computational resources. Differences among clients give rise to two main forms of heterogeneity: \textit{system heterogeneity}, concerning their computational capabilities, communication conditions, and availability, and \textit{statistical heterogeneity}, concerning differences in their local data distributions~\cite{kairouz_open_problems}.
 
+System heterogeneity arises from differences in clients' computational resources, network conditions, and availability over time. Limited processing power, memory, energy, or bandwidth can constrain the amount of local computation clients can perform and the time required to return their updates. As a consequence, slower clients may delay the completion of a communication round or be excluded when deadlines are imposed, giving rise to the \textit{straggler effect}~\cite{kairouz_open_problems}. Additionally, differences in client availability can m some clients may participate more frequently than others. When participation patterns are correlated with local data distributions, the resulting uneven representation can introduce bias in the learned model~\cite{wang_client}.
 
-System heterogeneity arises from differences in clients' hardware, energy availability, memory, bandwidth, and availability over time. These factors determine whether a client can participate in a given communication round, how much local computation it can perform, and how quickly it can return its update to the server. Since such conditions are often outside the direct control of the server, client participation in federated learning is typically partial, intermittent, and uneven across the population.
+System heterogeneity arises from differences in clients' processing power, memory, energy availability, network bandwidth, and availability over time. Such differences affect clients' ability to participate in training, the amount of local computation they can perform, and the time required to communicate their updates. Consequently, client participation is often partial and uneven across the population, potentially introducing bias in the learned model when participation patterns are correlated with local data distributions~\cite{wang_client}. Moreover, differences in computational and communication speeds can lead to the \textit{straggler effect}, where slower clients delay the completion of a communication round or must be excluded from aggregation~\cite{kairouz_open_problems}.
 
-This uneven participation can affect the training process in several ways. If some clients are more likely to participate than others, the aggregated updates may overrepresent specific regions of the client population, potentially introducing bias in the global model \cite{wang_client}. Moreover, temporal or spatial correlations in client availability can affect convergence and increase the variability of model performance across rounds. System heterogeneity also exacerbates the \textit{straggler effect}, where slower clients delay the completion of a training round or must be dropped from aggregation \cite{kairouz_open_problems}.
+Several approaches have been proposed to mitigate these challenges. Differences in computational capabilities can be accommodated by allowing clients to train smaller submodels of a shared network, as in HeteroFL and FjORD~\cite{diao2021heterofl,FjORD}. Varying amounts of local computation can be handled through adapted local optimization or update normalization, as in FedProx and FedNova~\cite{fedprox,fednova}. Similarly, heterogeneous and correlated client availability can be addressed through availability-aware aggregation rules, as in CA-Fed~\cite{rodio_clients}.
 
+Beyond differences in resources and availability, federated learning must also account for the statistical heterogeneity of clients' data. Since clients collect information through different interactions, environments, and behaviors, their local datasets may differ in size, feature and label distributions, or more generally in the relationships between inputs and outputs~\cite{kairouz_open_problems,ye_review_het_fl}. Consequently, individual datasets may not be representative of the overall population, and the local objectives optimized by different clients may favor different or even conflicting solutions~\cite{scaffold}. Training a single global model under such conditions can lead to uneven performance across clients, particularly for those whose data distributions differ substantially from the majority~\cite{marfoq2021federated}.
 
-Statistical heterogeneity arises because each client generates data through its own local interactions, environment, behavior, and preferences. As a result, the local datasets may differ in size, feature distribution, label distribution, or more generally in the relationship between inputs and outputs \cite{kairouz_open_problems, ye_review_het_fl}. Consequently, the data available at each client may not be representative of the overall population, and the local objectives optimized by different clients may point toward different or even conflicting solutions~\cite{scaffold}. Training a single global model under these conditions can therefore lead to a model that performs unevenly across clients, or poorly represents clients whose data differ substantially from the majority~\cite{marfoq2021federated}. 
+To address statistical heterogeneity, different techniques have been proposed. Differences between local and global optimization objectives can be mitigated through control variates or dynamic regularization, as in SCAFFOLD and FedDyn~\cite{scaffold,acar2021federated}. Other approaches target specific forms of distribution shift, such as differences in feature distributions~\cite{li2021fedbn}, or label-distribution~\cite{fedlc}.
 
 \paragraph{Personalization}
-Closely related to statistical heterogeneity, personalization in federated learning addresses the problem that a single global model may not be equally suitable for all clients \cite{marfoq2021federated}. When clients have different data distributions, the model that performs best on average across the population may perform poorly for specific clients or subgroups. One possible solution would be for each client to train an entirely local model, without participating in the federated process. However, in many cases, individual clients do not have enough data to learn accurate and robust models in isolation. Conversely, participating in standard FL allows clients to benefit from the data indirectly contributed by others, but may produce a global model that fails to capture their local distribution.
+Closely related to statistical heterogeneity, personalization in federated learning addresses the limitations of training a single global model when clients have different data distributions~\cite{marfoq2021federated}. When clients have different data distributions, the model that performs best on average across the population may perform poorly for specific clients or subgroups. One possible solution would be for each client to train an entirely local model, without participating in the federated process. However, in many cases, individual clients do not have enough data to learn accurate and robust models in isolation. Conversely, participating in standard FL allows clients to benefit from the data indirectly contributed by others, but may produce a global model that fails to capture their local distribution.
 
-Personalized federated learning aims to address this trade-off. The goal is to exploit shared information across clients while still adapting the learned model to each client's local data and task~\cite{kairouz_open_problems}. Several approaches have been proposed to achieve this balance. Some methods learn a common global representation and personalize only part of the model, such as the final layers or client-specific heads \cite{fedper, fedrep}. Others formulate personalization as a regularized optimization problem, where each client learns a local model constrained to remain close to a shared global model \cite{pfedme, ditto}. A further line of work uses clustering or mixture-based approaches, in which clients are grouped according to similarities in their data distributions or learned models, and each group is assigned a more specialized model \cite{marfoq2021federated, marfoq_memorization, fedGMM}
+Personalized FL aims to balance the benefits of collaborative learning with the adaptation of models to each client's local data and task~\cite{kairouz_open_problems}. One possible strategy is to learn a common global representation while personalizing selected components of the model, such as the final layers or client-specific prediction heads~\cite{fedper,fedrep}. Other methods formulate personalization as a regularized optimization problem, encouraging locally trained models to remain close to a shared global model~\cite{pfedme,ditto}. Clustering and mixture-based methods instead exploit similarities among clients' data distributions or learned models to construct more specialized models for different groups of clients~\cite{marfoq2021federated,marfoq_memorization,fedGMM}.
+
 \paragraph{Fairness}
 Personalization can improve local utility by adapting models to client-specific objectives and data distributions. Nevertheless, federated training should also ensure that this adaptation does not lead to systematically poor performance for under-represented clients, populations, or protected groups.
-Fairness is therefore a central challenge in FL, and different deployments may require different fairness guarantees. Accordingly, several notions of fairness have been considered in the literature \cite{Vucinich_fairness,Shi_fairness, salazar_fairness}. For instance, one may require the final model to satisfy group fairness \cite{salazar_fairness}, similarly to centralized machine learning \cite{dwork_fairness, zemel2013learning_fairness}, by avoiding systematic disparities across protected groups defined by attributes such as race, gender, or age. Alternatively, FL introduces specific notions of fairness. A first one is client-level fairness \cite{li2020fairresourceallocationfederated, erraji2026lossgapparityfairness}, which requires the global model to provide comparable utility across clients, so that no client systematically benefits at the expense of others. A second one concerns participation in the training process. Since only a subset of clients is typically selected at each communication round, frequently selected clients may have a stronger influence on the learned model, whereas rarely selected clients may remain poorly represented \cite{huang_fairness, fairness_shi_client_selection}. Finally, fairness may also be understood in terms of contribution: clients that provide more useful updates, data, or computational resources may need to be compensated or incentivized proportionally to their role in the training process \cite{shi_fairness_incentives, Chen_fairness_incentives}. These different fairness notions raise distinct challenges and can interact with privacy in non-trivial ways \cite{chen_privacy_fairness, fairness_fl_rafi}. In particular, enforcing or auditing group fairness often requires access to sensitive attributes or group-level statistics, which may conflict with the privacy-preserving motivation of FL. As discussed in Chapter~\ref{chap:aia}, sensitive attributes used to define fairness groups may themselves be vulnerable to inference attacks during FL training.
+Fairness is therefore a central challenge in FL, and different deployments may require different fairness guarantees. Accordingly, multiple notions of fairness have been considered in the literature \cite{Vucinich_fairness,Shi_fairness, salazar_fairness}. For instance, similarly to the centralized case~\cite{dwork_fairness, zemel2013learning_fairness}, one may require the final model to satisfy group fairness \cite{salazar_fairness}, by avoiding systematic disparities across protected groups defined by attributes such as race, gender, or age. Alternatively, FL introduces specific notions of fairness. A first one is client-level fairness \cite{li2020fairresourceallocationfederated, erraji2026lossgapparityfairness}, which requires the global model to provide comparable utility across clients, so that no client systematically benefits at the expense of others. A second one concerns participation in the training process. Since only a subset of clients is typically selected at each communication round, frequently selected clients may have a stronger influence on the learned model, whereas rarely selected clients may remain poorly represented \cite{huang_fairness, fairness_shi_client_selection}. Finally, fairness may also be understood in terms of contribution: clients that provide more useful updates, data, or computational resources may need to be compensated or incentivized proportionally to their role in the training process \cite{shi_fairness_incentives, Chen_fairness_incentives}. These different fairness notions raise distinct challenges and can interact with privacy in non-trivial ways \cite{chen_privacy_fairness, fairness_fl_rafi}. In particular, enforcing or auditing group fairness often requires access to sensitive attributes or group-level statistics, which may conflict with the privacy-preserving motivation of FL.
 
-\paragraph{Robustness} Machine learning models may be targeted by adversaries during both training and inference that aim to disrupt the normal model functioning. At training time, \textit{poisoning attacks} aim to corrupt the model by injecting malicious samples into the training set or perturbing existing ones \cite{biggio_poisoning, cina_poisoning, jagielski_poisoning}. Depending on the attacker’s objective, poisoning may broadly degrade model performance or introduce a \textit{backdoor}, causing an attacker-chosen prediction when a specific trigger is present while preserving normal behavior on clean inputs \cite{cina_poisoning}. At inference time, \textit{evasion attacks} instead manipulate test inputs to induce incorrect predictions, often through small but carefully crafted perturbations \cite{biggio_evasion, carlini_wagner_robustness}.
+\paragraph{Robustness} Adversaries may target machine learning models during both training and inference to disrupt their normal functioning. At training time, \textit{poisoning attacks} aim to corrupt the model by injecting malicious samples into the training set or perturbing existing ones \cite{biggio_poisoning, cina_poisoning, jagielski_poisoning}. Depending on the attacker’s objective, poisoning may broadly degrade model performance or introduce a \textit{backdoor}, causing an attacker-chosen prediction when a specific trigger is present while preserving normal behavior on clean inputs \cite{cina_poisoning}. At inference time, \textit{evasion attacks} instead manipulate test inputs to induce incorrect predictions, often through small but carefully crafted perturbations \cite{biggio_evasion, carlini_wagner_robustness}.
 
-In federated learning, these threats are amplified by the distributed nature of the training process. Since the server aggregates updates produced by clients whose local data and computation are not directly observable, compromised participants can act as \textit{Byzantine} clients \cite{blanchard_byz}, i.e., clients that arbitrarily deviate from the protocol and submit malicious or corrupted updates. Such updates may aim to degrade the overall performance of the global model  \cite{pmlr-v97-bhagoji19a, alie_attack, foe_attack, fang_poisoning}, or implant a backdoor while preserving normal accuracy on clean validation data \cite{pmlr-v108-bagdasaryan20a, Xie2020DBA}. Compared to centralized poisoning, the attacker does not need to contaminate a centrally collected dataset; it can directly influence the optimization process through the updates sent to the server. This has motivated a large body of work on Byzantine-resilient aggregation \cite{blanchard_byz, mhamdi2018hiddenvulnerabilitydistributedlearning} and robust distributed optimization~\cite{yin2018byzantine, GuerraouiGP24, Allouah_bounds, Allouah_clipping} to protect and tolerate adversaries in the training process. 
+In federated learning, these threats are amplified by the distributed nature of the training process. Since the server aggregates updates produced by clients whose local data and computation are not directly observable, compromised participants can act as \textit{Byzantine} clients \cite{blanchard_byz}, i.e., clients that arbitrarily deviate from the protocol and submit malicious or corrupted updates. Such updates may aim to degrade the overall performance of the global model  \cite{pmlr-v97-bhagoji19a, alie_attack, foe_attack, fang_poisoning}, or implant a backdoor while preserving normal accuracy on clean validation data \cite{pmlr-v108-bagdasaryan20a, Xie2020DBA}. Compared to centralized poisoning, the attacker does not need to contaminate a centrally collected dataset; it can directly influence the optimization process through the updates sent to the server. This has motivated a large body of work on Byzantine-resilient aggregation \cite{blanchard_byz, mhamdi2018hiddenvulnerabilitydistributedlearning} and robust distributed optimization~\cite{yin2018byzantine, GuerraouiGP24, Allouah_bounds, Allouah_clipping} to protect the training process against adversarial behavior.
 
 \section{Privacy in Federated Learning}\label{sec:privacy_in_fl}
-In Section~\ref{sec:fed_learning}, we introduced the main motivations behind federated learning, including the intuitive privacy benefit of keeping data local. Data locality, however, does not constitute a privacy guarantee. Although FL avoids transferring raw records to a central repository, the learning process still exposes information derived from local datasets through the trained model and the messages exchanged during training. Consequently, assessing privacy in FL requires understanding what an adversary can infer about clients or their data from the information available throughout the protocol.
+In the previous section, we discussed the main motivations behind federated learning, including the intuitive privacy benefit of keeping data at their original locations. However, data locality alone does not guarantee privacy. Although clients do not directly share their raw records, both the model learned collaboratively and the updates exchanged during training may reveal information about their local datasets. Assessing privacy in FL therefore requires understanding what an adversary can infer from the information available throughout the learning process.
 
-In centralized machine learning, trained models may reveal information about the data used to train them~\cite{shokri_mia, aia_fredrikson, carlini_extract_data, feng2024privacy}. Federated learning introduces an additional attack surface because clients repeatedly communicate data-dependent model updates to the server. Such updates may reveal properties of individual records or local datasets even though the underlying data never leave the clients. Moreover, an adversary that actively participates in the protocol may manipulate the exchanged models or the training procedure to increase the amount of information revealed.
+In centralized machine learning, trained models may reveal sensitive information about their training data, allowing adversaries to infer private attributes, determine whether specific records were used during training, or even reconstruct parts of the original data~\cite{shokri_mia,aia_fredrikson,carlini_extract_data,feng2024privacy}. Federated learning inherits such vulnerabilities, while introducing additional opportunities for attackers through the repeated exchange of data-dependent model updates. By observing these updates across communication rounds, an adversary may infer information about individual records or entire client datasets without directly accessing the underlying data. Furthermore, according to threat model, a malicious server can exploit its control over the training process to deliberately manipulate the models distributed to clients, inducing updates that reveal additional private information.
 
 A large body of work has demonstrated that, without additional safeguards, such leakage can expose private or sensitive information about clients and their local datasets~\cite{lyu2020threatsfederatedlearningsurvey, zhao_fl_attacks_review}. The remainder of this section reviews the main classes of privacy attacks studied in federated learning, followed by the mechanisms proposed to mitigate them.
 
 \subsection{Threat Models}\label{subsec:threatmodel}
 
-Before reviewing the main classes of privacy attacks in federated learning, it is useful to clarify the assumptions made about the adversary. A threat model characterizes the adversary's position in the learning protocol, the information available to it, the actions it is allowed to perform, and the private information it aims to infer. A central distinction in FL is between \textit{honest-but-curious}, or passive, adversaries and \textit{malicious}, or active, adversaries~\cite{Nasr2018ComprehensivePA}.
+Before diving into attacks, it is useful to clarify the assumptions made about the adversary. A threat model characterizes the adversary's position in the learning protocol, the information available to it, the actions it is allowed to perform, and the private information it aims to infer. A central distinction in FL is between \textit{honest-but-curious} --- or passive --- adversaries and \textit{malicious} --- or active --- adversaries~\cite{Nasr2018ComprehensivePA}.
 
-In the honest-but-curious setting~\cite{honest_but_curious}, the adversary follows the prescribed training protocol while attempting to infer private information from the information exposed during its execution. A typical example is the FL server, which legitimately receives client updates and may analyze them to learn information about the underlying local datasets. Since the adversary does not interfere with the protocol, the attack does not introduce deviations in the training process that clients could directly detect.
+In the honest-but-curious setting~\cite{honest_but_curious}, the adversary follows the prescribed training protocol while attempting to infer private information from the information exposed during its execution. A typical example is the FL server, which legitimately receives client updates and may analyze them to learn information about the underlying local datasets. Since the adversary does not interfere with the protocol, the attack does not introduce deviations in the training process that victims could directly detect.
 
-A malicious adversary, in contrast, is allowed to deviate from the prescribed protocol to increase privacy leakage. Such adversaries may occupy different positions in an FL system, including compromised clients or a coalition of clients. In the privacy-attack literature, however, the central server is frequently considered as the adversary~\cite{Nasr2018ComprehensivePA, zhao_fl_attacks_review, carletti2025sok}. The server occupies a particularly powerful position because it orchestrates training, selects participating clients, and distributes the model on which local computation is performed. A malicious server can therefore modify the model parameters or other information sent to a targeted client so that the resulting update reveals more about its private data. Such attacks can achieve substantially stronger leakage than their passive counterparts, but rely on a stronger adversarial model and may become detectable when clients verify the received model or otherwise check that the server follows the expected protocol~\cite{mia_survey_bai, carletti2026detectability}.
+A malicious adversary, in contrast, deviates from the prescribed protocol to increase privacy leakage. Such adversaries may occupy different positions in an FL system, including compromised clients or a coalition of clients~\cite{melis2018exploitingunintendedfeatureleakage,Nasr2018ComprehensivePA,client_attack}. In the privacy-attack literature, however, the central server is frequently considered as the adversary~\cite{Nasr2018ComprehensivePA,zhao_fl_attacks_review,carletti2025sok}. Such a threat may arise when an insider abuses privileged access to the training infrastructure, or when the organization operating the server deliberately seeks to extract private information from participating clients, despite adopting FL to limit direct data sharing. The server is particularly well positioned to mount such attacks, as it orchestrates training, selects participating clients, and distributes the model on which local computation is performed. By manipulating the model parameters or other information sent to a targeted client, a malicious server can induce updates that reveal additional information about the client's private data. Such attacks can achieve substantially stronger leakage than their passive counterparts, but require greater adversarial capabilities and may become detectable when clients verify the received model or otherwise check that the server follows the prescribed protocol~\cite{mia_survey_bai,carletti2026detectability}.
 
-The adversary's level of access provides a complementary characterization of the threat model. In a \textit{black-box} setting, the adversary interacts with a model only through its inputs and outputs, a setting commonly considered for attacks against already trained models. \textit{White-box} access gives the adversary knowledge of internal model information, such as its architecture and parameters, while \textit{grey-box} access describes intermediate forms of knowledge. The distinction is independent of whether the adversary is passive or active: an honest-but-curious FL server, for example, may have white-box knowledge of the model while still following the training protocol faithfully. Training-time privacy attacks in FL commonly assume extensive model knowledge because the server itself coordinates the learning process.
+The adversary's level of access and knowledge provides a complementary characterization of the threat model. In a \textit{black-box} setting, the adversary can query a model and observe its predictions, which may include only the predicted labels or additional information such as confidence scores or logits~\cite{shokri_mia}. In contrast, \textit{white-box} access provides knowledge of the model architecture and parameters, allowing the adversary to inspect internal representations and compute gradients for candidate inputs~\cite{Nasr2018ComprehensivePA}. \textit{Grey-box} settings describe intermediate forms of access, where only partial information about the model or its internal computations is available.  The adversary's knowledge may further extend to the loss function, local training algorithm, hyperparameters, and aggregation rule.
+
+In conventional FL protocols, the central server typically has white-box access to the global model, independently of whether it behaves honestly or maliciously. However, in alternative protocols, such as in case of federated distillation, servers could have black-box access, since clients only share labels or logit vectors, without disclosing their model parameters~\cite{shi2025unveilingclientprivacyleakage}. 
 
 In this thesis, Chapter~\ref{chap:aia} considers both passive and active adversarial models, whereas Chapter~\ref{chap:ctp} and~\ref{chap:vgia} investigate active adversaries, with particular emphasis on malicious-server attacks.
 
 
 \subsection{Membership Inference Attacks}
 
-A core privacy question is whether an adversary can determine if a particular record was used to train a model. Even without recovering any of its attributes, revealing the presence of a record in the training set may disclose sensitive information about the corresponding individual, for example, in a medical domain, it can be used to infer if a patient was part of a control group or not~\cite{yeom2018privacyriskmachinelearning}. Membership inference attacks (MIAs) formalize this privacy threat by attempting to distinguish training records from records that were not used during learning \cite{shokri2017membershipinferenceattacksmachine,yeom2018privacyriskmachinelearning,mia_survey_bai}.
+A fundamental privacy question is whether an adversary can determine if a particular record was used to train a model. Even without recovering any of its attributes, revealing the presence of a record in the training set may disclose sensitive information about the corresponding individual. For example, in a medical domain, it could reveal whether a patient was part of a control group~\cite{yeom2018privacyriskmachinelearning}. Membership inference attacks (MIAs) formalize this privacy threat by attempting to distinguish training records from records that were not used during learning \cite{shokri2017membershipinferenceattacksmachine,yeom2018privacyriskmachinelearning,mia_survey_bai}.
 
-Formally, given a target training dataset $\dataset$, a candidate record $(\x,y)$, and an observation $\mathcal{O}$ available to the adversary, such as the final model, its outputs, gradients, model updates, or a sequence of intermediate models, a MIA attempts to estimate the record's membership status through a binary decision rule
+Formally, given a target training dataset $\dataset$, a candidate record $(\x,y)$, and an observation $\mathcal{O}$ available to the adversary, such as the final model, its outputs, gradients, model updates, or a sequence of intermediate models, an MIA attempts to estimate the record's membership status through a binary decision rule
 \begin{equation}
 \hat{m}
 =
@@ -216,57 +236,54 @@ MIAs are widely used as an empirical tool for assessing privacy leakage, since s
 
 MIAs were first studied in centralized learning~\cite{shokri2017membershipinferenceattacksmachine,yeom2018privacyriskmachinelearning,carlini2022membershipinferenceattacksprinciples}, where the adversary typically interacts with a trained model and exploits differences in its behavior on training and non-training records, for example through prediction confidence, loss, or correctness. Federated learning exposes additional information during the training process: depending on its position in the protocol, an adversary may observe intermediate models or client updates in addition to the final model. Membership inference has consequently been studied under both passive and active FL threat models~\cite{mia_survey_bai}.
 
-The first FL-specific MIA was introduced by \citeA{Nasr2018ComprehensivePA}, who proposed a white-box attack in both passive and active settings. Under threat model, the adversary is assumed to know the target model architecture, its parameters, and the hyperparameters needed to run inference. Therefore, for any candidate record $(\x,y)$, the adversary can compute not only the model prediction $f(\x;\theta)$, but also hidden-layer activations, the loss $\mathcal{L}(f(\x;\theta),y)$, and the gradients of this loss with respect to the parameters of each layer. In the supervised version of the attack, the adversary also has access to an auxiliary dataset $\dataset_{\mathrm{aux}}$, containing examples with known membership status. These examples provide the labels needed to train a discriminator model. The attack model then takes, for each candidate record, a collection of white-box features as input, including layer-wise gradients, hidden-layer outputs, the final prediction vector, the one-hot encoding of the true label, and the loss value, collected over multiple training rounds, and outputs the membership status. 
+The first FL-specific MIA was introduced by \citeA{Nasr2018ComprehensivePA}, who proposed a white-box attack in both passive and active settings. Under this threat model, the adversary is assumed to know the target model architecture, its parameters, and the hyperparameters needed to run inference. Therefore, for any candidate record $(\x,y)$, the adversary can compute not only the model prediction $f(\x;\theta)$, but also hidden-layer activations, the loss $\mathcal{L}(f(\x;\theta),y)$, and the gradients of this loss with respect to the parameters of each layer. In the supervised version of the attack, the adversary also has access to an auxiliary dataset $\dataset_{\mathrm{aux}}$, containing examples with known membership status. These examples provide the labels needed to train a discriminator model. The attack model then takes, for each candidate record, a collection of white-box features as input, including layer-wise gradients, hidden-layer outputs, the final prediction vector, the one-hot encoding of the true label, and the loss value, collected over multiple training rounds, and outputs the membership status.
 
 
-Related work further demonstrated that the information exchanged during collaborative training can reveal the presence of individual records and other properties of participants' local data~\cite{melis2018exploitingunintendedfeatureleakage}. Subsequent MIAs have sought to reduce the auxiliary information and computational cost required by early attacks while exploiting signals specific to the iterative nature of FL. Some approaches improve or replace the data used to train the attack model, for instance through generative adversarial networks~\cite{zhang_gan_mia}. Another line of work exploits how membership signals evolve across communication rounds, using the trajectories of model outputs~\cite{zari2021efficientpassivemembershipinference}, prediction confidence~\cite{gu_mia}, bias parameters~\cite{Zhang_mia}, or adversarial robustness~\cite{liu_mia}. Other approaches avoid shadow-model training entirely. \citeA{li2023effective} exploit the geometry of gradient updates across consecutive rounds, while \citeA{Zhu_mia} formulate membership inference as a hypothesis test based on observations collected from multiple clients and communication rounds.
+Related work further demonstrated that the information exchanged during collaborative training can reveal the presence of individual records and other properties of participants' local data~\cite{melis2018exploitingunintendedfeatureleakage}. Subsequent MIAs sought to reduce the auxiliary information and computational cost required by early attacks while exploiting signals specific to the iterative nature of FL. Some approaches improved or replaced the data used to train the attack model, for instance through generative adversarial networks~\cite{zhang_gan_mia}. Another line of work exploited how membership signals evolve across communication rounds, using the trajectories of model outputs~\cite{zari2021efficientpassivemembershipinference}, prediction confidence~\cite{gu_mia}, bias parameters~\cite{Zhang_mia}, or adversarial robustness~\cite{liu_mia}. Other approaches avoided shadow-model training entirely. \citeA{li2023effective} exploited the geometry of gradient updates across consecutive rounds, while \citeA{Zhu_mia} formulated membership inference as a hypothesis test based on observations collected from multiple clients and communication rounds.
 % MIAs have also been adapted to application-specific FL settings; for instance, \citeA{yuan2023interaction} study interaction-level membership inference in federated recommender systems, where the goal is to determine whether a user interacted with a particular item.
 
-A malicious adversary can additionally modify the FL protocol to deliberately amplify leakage signals. For instance, \citeA{Pichler_mia} modify the parameters of a ReLU-based fully connected layer so that the resulting gradients reveal whether a queried sample participated in training. \citeA{mia_nguyen} demonstrate that malicious model parameters can amplify membership leakage even when clients employ local differential privacy. A different strategy is considered by \citeA{He_mia}, who poison the training data to encourage the model to memorize information associated with specific target classes before performing membership inference.
-% \paragraph{Source Inference Attacks}
-% In federated learning, membership inference can be extended to identifying the client whose local dataset contains a target record. Assuming that each training record is associated with a unique client and that $\dataset=\bigcup_{u=1}^U \localdataset$, a source inference attack can be expressed as
+A malicious adversary can additionally modify the FL protocol to deliberately amplify leakage signals. For instance, \citeA{Pichler_mia} modified the parameters of a ReLU-based fully connected layer so that the resulting gradients reveal whether a queried sample participated in training. \citeA{mia_nguyen} demonstrated that malicious model parameters can amplify membership leakage even when clients employ local differential privacy. A different strategy was considered by \citeA{He_mia}, who poisoned the training data to encourage the model to memorize information associated with specific target classes before performing membership inference.
 
-% \[
-%     \hat{m}=\mathcal{A}_{\mathrm{source}}((\x,y),\mathcal{O}) \in \{0,1,\ldots,U\},
-% \]
-% where $0$ denotes non-membership and $u \in \{1,\ldots,U\}$ indicates that $(\x,y)$ is inferred to belong to the local dataset $\dataset_u$ of client $u$. Source inference is particularly relevant in cross-silo FL: for example, when several hospitals collaboratively train a model, identifying the institution that contributed a record may itself reveal additional sensitive information about the corresponding individual~\cite{hu2021sourceinferenceattacksfederated}.
-%  A related formulation is subject-level membership inference, where the adversary aims to determine whether the data of a given individual participated in the federation, possibly through multiple records distributed across several institutions \cite{suri2022subject}.
 \subsection{Attribute Inference Attacks}\label{sec:aia}
 
-While membership inference attacks reveal whether a record was used during training, attribute inference attacks (AIAs) address a complementary question: what sensitive information about a partially known record can be inferred from the model or from the training process? Let a data point be decomposed as $(\x^p,s,y)$, where $\x^p$ denotes the public attributes, $s\in\mathcal{S}$ is a sensitive attribute with a set $\mathcal{S}$ of possible values, and $y$ is the associated label or target value. Given the public attributes and target value, together with an observation $\mathcal{O}$ available to the adversary, an AIA estimates the sensitive attribute as
+While membership inference attacks reveal whether a record was used during training, attribute inference attacks (AIAs) address a complementary question: \textit{what sensitive information about a partially known record can be inferred from the model or from the training process?}
+Let a data point be decomposed as $\x=(\x^p,s)$, where $\x^p$ denotes the public attributes and $s\in\mathcal{S}$ is a sensitive attribute taking values in the set $\mathcal{S}$. The associated label or target value is $y$. Given the public attributes and target value, together with an observation $\mathcal{O}$ available to the adversary, an AIA estimates the sensitive attribute as
 \begin{equation}
-     \hat s = \mathcal{A}_{\mathrm{AIA}}(\mathcal{O}, \x^p, y) \in \mathcal{S} .
+    \hat{s} = \mathcal{A}_{\mathrm{AIA}}(\mathcal{O},\x^p,y)\in\mathcal{S}.
 \end{equation}
-
 The observation $\mathcal{O}$ depends on the threat model and may include, for example, the output of a trained model, its parameters, gradients, model updates, or intermediate models observed during training.
 
-An early influential instance of attribute inference was introduced by~\citeA{aia_fredrikson} in the medical domain. The adversary combines access to a trained model with partial information about a target individual to infer a missing sensitive attribute. A common model-based formulation evaluates candidate values of the sensitive attribute and selects the one for which the completed record best agrees with the model. Given a trained model $\theta$, this can be expressed as
-\begin{equation}\label{eq:aia_mb}
-\hat{s}
-\in
-\argmin_{s\in\mathcal{S}}
-\ell\bigl(\theta,(\x^p,s,y)\bigr).
-\end{equation}
+Early research established that sensitive attributes could be reconstructed from publicly released statistical information. In particular, \citeA{kasiviswanathan2013power} showed that collections of statistics derived from a dataset can provide sufficient information to reconstruct sensitive attributes through linear decoding methods.
 
-The intuition behind the attack is that the learned model may encode information about how the sensitive attribute affects the prediction on records similar to those seen during training. As a result, when the adversary completes a partially known record with the correct sensitive value, the resulting input may be more consistent with the model behavior than completions based on incorrect candidate values. Such leakage may be amplified by memorization, overfitting, or overlearning, as the model can retain information that goes beyond the general relationships needed for the prediction task~\cite{yeom2018privacyriskmachinelearning,Song2020Overlearning}. At the same time, sensitive attributes may already be predictable from correlations with the public attributes, even without access to the trained model. \citeA{Jayaraman_aia} therefore compare AIAs against imputation baselines, emphasizing that privacy leakage should be assessed through the additional information provided by model access, rather than through reconstruction accuracy alone.
+In machine learning applications, \citeA{aia_fredrikson} demonstrated attribute inference against a trained predictive model. The authors considered a regression model trained to predict drug dosage from patients' attributes. Assuming black-box access to the model and partial knowledge of the target individual's record, including its associated target value, they showed that an adversary could infer sensitive genetic markers used as input features by the model. To perform the attack, the adversary evaluates candidate values of the missing attributes and combines the resulting predictions with prior knowledge of attribute distributions and the model's prediction errors. A maximum a posteriori estimator is then used to identify the most likely sensitive attribute values.
 
-Later work refined both the attack objectives and the adversarial assumptions. For classification models, \citeA{mehnaz2022sensitiveattributesprivatenovel} propose black-box model inversion AIAs that use confidence scores to select the most likely sensitive attribute value, and also introduce a label-only variant that requires only the predicted class. Their work further considers a relaxed setting in which some non-sensitive attributes of the target record are also unknown to the adversary.
+Subsequent work extended these attacks to other learning models and sources of information. \citeA{fredrikson2015modelinversion} investigated the limitations of the original attack and demonstrated how confidence scores could be exploited to infer sensitive attributes from decision-tree models. Later, \citeA{yeom2018privacyriskmachinelearning} investigated the factors responsible for privacy leakage. They provided a theoretical analysis of the relationship between attribute inference, model overfitting, and the influence of sensitive attributes on predictions. In particular, they formalized attribute-inference advantage by comparing the adversary's success on training records with its success on independently sampled records, thereby quantifying the additional leakage associated with training-set membership. Their results showed that overfitting can increase attribute-inference advantage when the sensitive attribute sufficiently influences the model's predictions, while also establishing theoretical connections between membership and attribute inference attacks.
 
-In federated learning, attribute inference can additionally exploit the model updates exchanged during training, providing the adversary with information that is unavailable from the final model alone, as in the centralized setting. Existing FL-specific AIAs are predominantly gradient-based: given the public attributes and labels of the target client's records, the adversary treats the unknown sensitive attributes as optimization variables and searches for the values whose corresponding gradients best match the observed client update~\cite{lyu2021novelattributereconstructionattack,chen2024practical}. In this way, the sensitive attributes are inferred from their contribution to the gradients produced during local training.
+Related work by~\citeA{Song2020Overlearning} investigated the phenomenon of overlearning\footnote{\citeA{Song2020Overlearning} define \emph{overlearning} as the unintended acquisition of privacy- or bias-sensitive information unrelated to the model's training objective. For example, a classifier trained to predict gender from facial images may also learn representations that reveal information about race, even though race is not part of the intended task.}, showing that trained models may unintentionally encode sensitive information unrelated to their intended prediction task.
 
-AIAs have been studied under both honest-but-curious and active threat models. A passive adversary only exploits updates naturally exposed by the protocol, whereas an active server can manipulate the model sent to the targeted client to strengthen the victim's signal carried by subsequent updates. A different malicious-server strategy is proposed by~\citeA{Gomes_aia}, who modify selected neurons so that information about sensitive attributes is directly encoded in the resulting gradients.
+For classification models, \citeA{mehnaz2022sensitiveattributesprivatenovel} proposed a confidence-score-based attribute inference attack that evaluates candidate sensitive attribute values and selects the one most consistent with the known target label and the model's prediction confidence. They also introduced a label-only variant that requires access only to the predicted class. The attacker first identifies records for which the model predicts the correct class for exactly one candidate sensitive attribute value, assigning that value as the inferred sensitive attribute. These partially reconstructed records are then used to train a separate classifier that predicts sensitive attributes from the remaining features and target labels, allowing inference even when multiple candidate values produce the same predicted class. Both approaches avoid requiring prior knowledge of attribute distributions and were extended to settings where some nonsensitive attributes of the target record are unknown.
 
-Model-based AIAs, despite their earlier use in centralized learning, have remained largely unexplored in federated settings. Chapter~\ref{chap:aia} addresses this gaps by studying model-based attribute inference for federated regression tasks.
-% In particular, it shows how an adversary can approximate the target client's local model and use it to infer sensitive attributes, overcoming limitations of gradient-based attacks in regression in both honest-but-curious and malicious settings. 
+Regarding attack evaluation, \citeA{Jayaraman_aia} compared existing black-box AIAs against imputation baselines with equivalent auxiliary knowledge, showing that model access often provides little additional information beyond correlations between public and sensitive attributes. They further introduced a method to identify records possessing a particular sensitive attribute value with high confidence and proposed a white-box attack exploiting intermediate neuron activations. Using an auxiliary dataset, the adversary fixes the sensitive input feature to the targeted value and identifies neurons whose activations correlate with the records' original sensitive values. The activations of the selected neurons are then combined into a score indicating how likely each target record is to possess the sensitive value of interest. Their experiments showed that the attack can outperform imputation when the adversary has limited auxiliary data, exploiting statistical relationships encoded in the model.
+
+More recently, \citeA{aia_cretu} demonstrated that correlations among input attributes can themselves be inferred from trained models and exploited to improve attribute inference. Assuming knowledge of the attributes' marginal distributions and some feature-target correlations, the adversary generates synthetic datasets with different candidate correlations and trains a collection of shadow models on them. A meta-classifier is then trained to predict the underlying correlations from the shadow models' confidence scores, allowing the adversary to estimate previously unknown correlations by querying the target model. The inferred correlations are subsequently used to generate synthetic records, from which the sensitive attribute of a partially observed record is estimated by averaging the sensitive values of records with similar known attributes and target values.
+
+In federated learning, attribute inference can additionally exploit the model updates exchanged during training, which provide information about individual clients' datasets beyond what is available from the final global model. \citeA{lyu2021novelattributereconstructionattack} and \citeA{chen2024practical} proposed gradient-based AIAs that aim to recover the sensitive attributes of a client's training records by matching the gradients generated by candidate attribute values with the observed client updates. Assuming knowledge of the nonsensitive attributes and target values of the client's records, the adversary constructs a hypothetical local dataset by assigning candidate values to the unknown sensitive attributes. The corresponding gradients are then computed using the model parameters received by the client and compared with the observed pseudo-gradient, obtained from the difference between the transmitted and returned model parameters. The adversary optimizes the candidate sensitive attributes to maximize the cosine similarity between the hypothetical gradients and the observed updates, potentially combining observations from multiple communication rounds.
+
+The attack can be performed under both passive and active threat models. In the honest-but-curious setting, the adversary exploits the updates naturally exchanged during training. A malicious server can instead isolate the targeted client's training process by repeatedly sending back its previously updated local model, allowing the client to continue training on its own dataset without incorporating updates from other participants. Such isolation can increase overfitting to the client's records and strengthen the information available for attribute reconstruction. Nevertheless, the observed updates combine the contributions of multiple training records, while the adversary seeks to recover a separate sensitive attribute value for each of them. As the local dataset size increases, the number of unknown attributes grows and individual contributions become harder to distinguish, often reducing the accuracy of gradient-based inference, as further investigated in Chapter~\ref{chap:aia}.
+
+A different malicious-server strategy was proposed by~\citeA{Gomes_aia}, who introduced an active AIA that deliberately encodes sensitive attribute information into model gradients. Assuming knowledge of the target record except for its sensitive attribute, together with an auxiliary dataset, the server trains a malicious subnetwork and replaces selected neurons in the global model with its parameters. The modified neurons are designed to produce gradients with different signs depending on the value of the target record's binary sensitive attribute, while producing approximately zero gradients for unrelated records. By inspecting the signs of the corresponding parameter updates after local training, the server can infer the sensitive attribute without requiring access to individual client updates.
+
+The FL-specific attacks discussed so far primarily exploit gradients exchanged during training, whereas the centralized attacks previously reviewed often infer sensitive attributes from the predictive behavior of a trained model. We refer to such methods as \emph{model-based AIAs}. In Chapter~\ref{chap:aia}, we investigate how this approach can be extended to federated learning and demonstrate its potential to outperform gradient-based counterparts.
 
 
 
 \subsection{Data Reconstruction Attacks}\label{sec:dra}
 
-The attacks discussed so far assume that the adversary already has access either to the record whose membership is to be inferred (MIAs), or to a partially observed record (AIAs). Instead, Data Reconstruction Attacks (DRAs)---referred to also as Gradient Inversion Attacks (GIAs)--- consider a stronger form of privacy leakage. In this setting, the adversary aims to recover the training data themselves from information exposed by the learning procedure. In federated learning, this information typically consists of the gradients or model updates exchanged between clients and the server. Existing attacks can be categorized in three main families, namely \textit{optimization-based} , \textit{generative-based}, and \textit{analytical} attacks \cite{carletti2025sok, Du_gia_survey}. Optimization-based attacks can be further distinguished according to whether the reconstruction is performed directly in the input space or in a latent representation. The following sections review these families in more detail.
+The attacks discussed so far assume that the adversary already has access either to the complete record (MIAs) or to a partially observed version (AIAs). In contrast, 
+Data Reconstruction Attacks (DRAs) consider a stronger form of privacy leakage, in which the adversary aims to recover private training data from information exposed by a machine learning model or its training procedure. In federated learning, DRAs often exploits the gradients or model updates exchanged between clients and the server. For this reason, they are commonly referred to as Gradient Inversion Attacks (GIAs) and can be categorized into three main families: \textit{optimization-based}, \textit{generative-based}, and \textit{analytical} attacks \cite{carletti2025sok, Du_gia_survey}. The following sections review these families in more detail.
 
 \subsubsection{Optimization-based attacks}\label{subsec:optim_gradient_inversion}
-Optimization-based attacks reconstruct private data by solving an inverse problem. The adversary initializes a candidate reconstructed batch and optimizes its inputs, and possibly its labels, so that the gradients computed on this batch match the update observed during federated training. More formally, for a target client $u$ and a set of observed rounds $\mathcal{T}$, the reconstruction problem can be written as
+Optimization-based attacks reconstruct private data by solving an inverse problem.  Early research primarily considered an honest-but-curious adversary that given the observed updates and knowledge of the model, initializes a candidate reconstructed batch and optimizes its inputs, and possibly its labels, so that the gradients computed on this batch match the observed updates. More formally, for a target client $u$ and a set of observed rounds $\mathcal{T}$, the reconstruction problem can be written as
     \begin{equation}\label{eq:gia_general}
         \{(\hat{\x}_i,\hat{y}_i)\}_{i=1}^{B}
         \in
@@ -284,37 +301,41 @@ Optimization-based attacks reconstruct private data by solving an inverse proble
 
 The original attack formulation by~\citeA{dlg} instantiated this objective with a Euclidean matching loss. Subsequent work showed that the success of optimization-based GIAs depended not only on solving the inverse problem, but also on how the gradient-matching objective was defined. In particular, \citeA{geiping_ig} showed that image reconstruction could be substantially improved by matching the direction of the observed and reconstructed gradients through a cosine-based objective, and by adding total variation regularization~\cite{rudin_tv} to promote spatially coherent reconstructions and stabilize the optimization.
 
-These early attacks, however, were mainly effective in relatively idealized settings. They often assumed that the target labels were known and achieved high-quality reconstructions only for very small batches consisting of few samples. In realistic settings, when a client computes gradients over a local batch, the update observed by the server contains information from all samples in that batch, rather than separate per-sample gradients. As the batch size grows, the signal associated with each individual record becomes increasingly difficult to disentangle. A first line of follow-up work therefore focused on making the attack setting more realistic by recovering unknown labels together with the inputs~\cite{zhaoIDLGImprovedDeep2020, maINSTANCEWISEBATCHLABEL2023, gengImprovedGradientInversion2024, yeHighFidelityGradientInversion2024, liTemporalGradientInversion2025a}. In parallel, other works improved reconstruction quality by enriching the optimization objective, either through additional regularization terms~\cite{yinSeeGradientsImage2021, hatamizadehGradViTGradientInversion2022,liE2EGIEndtoEndGradient2023, gengImprovedGradientInversion2024, Fan_fedleak} or through losses designed to better correlate with reconstruction quality~\cite{wangVarianceGradientAlso2022, hongForeseeingReconstructionQuality2024, yeHighFidelityGradientInversion2024, Fan_fedleak}.
+Early optimization-based attacks, however, were mainly effective under relatively restrictive assumptions. They typically required knowledge of the target labels and achieved high-quality reconstructions only for small batches containing a few samples. The assumption of known labels limits their applicability in practice, since labels may be unavailable to the adversary. At the same time, increasing the batch size introduces an additional challenge: the gradients observed by the server aggregate the contributions of multiple training samples, making it increasingly difficult to disentangle the information associated with individual records. Subsequent research sought to overcome these limitations along several directions. One line of work developed methods for jointly recovering unknown labels and inputs~\cite{zhaoIDLGImprovedDeep2020, maINSTANCEWISEBATCHLABEL2023, gengImprovedGradientInversion2024, yeHighFidelityGradientInversion2024, liTemporalGradientInversion2025a}. Other approaches focused on improving reconstruction quality by refining the optimization objective, introducing additional regularization terms~\cite{yinSeeGradientsImage2021, hatamizadehGradViTGradientInversion2022, liE2EGIEndtoEndGradient2023, gengImprovedGradientInversion2024, Fan_fedleak} or designing gradient-matching losses that better correlate with reconstruction quality~\cite{wangVarianceGradientAlso2022, hongForeseeingReconstructionQuality2024, yeHighFidelityGradientInversion2024, Fan_fedleak}.
 
-Improving the objective alone is often insufficient in large-batch regimes, where the main difficulty is the separation of multiple sample contributions from a single observed update. Some works therefore modified the reconstruction algorithm itself to better handle this regime. For instance, \citeA{kariyappaCocktailPartyAttack2023} formulated gradient inversion as a blind source separation problem, aiming to separate the per-sample gradient contributions contained in the batch gradient. More recently, \citeA{liTemporalGradientInversion2025a} exploited information collected across different training steps and improved reconstruction by combining multiple candidate reconstructions of the same batch, drawing inspiration from robust aggregation techniques.
+However, improving the objective alone is often insufficient in large-batch regimes. Some works therefore modified the reconstruction algorithm itself to better overcome this limitation. For instance, \citeA{kariyappaCocktailPartyAttack2023} formulated gradient inversion as a blind source separation problem, aiming to separate the per-sample gradient contributions contained in the batch gradient. More recently, \citeA{liTemporalGradientInversion2025a} exploited information collected across different training steps and improved reconstruction by combining multiple candidate reconstructions of the same batch, drawing inspiration from robust aggregation techniques. Nevertheless, these approaches are not able to recover meaningful information from image batches containing more than 256 samples on ImageNet~\cite{imagenet}.
 
-Another important limitation arises in realistic federated protocols such as FedAvg, where clients perform several local optimization steps before communicating with the server. In this setting, the exhanged update is no longer a single gradient, but the result of an entire local training trajectory. To address this mismatch, \citeA{dimitrovDataLeakageFederated2022} proposed to simulate the FedAvg update during reconstruction, so as to better reproduce the client-side computation and recover images from model updates. Later works approximated this local trajectory through surrogate models, using either linear~\cite{Zhu_sme_gia} or non-linear~\cite{xiaNonLinearTrajectoryModeling2025} trajectory models to improve reconstruction from multi-step updates.
+Another important limitation arises in realistic federated protocols such as FedAvg, where clients perform several local optimization steps before communicating with the server. In this setting, the exchanged update is no longer a single gradient, but the result of an entire local training trajectory. To address this mismatch, \citeA{dimitrovDataLeakageFederated2022} proposed to simulate the FedAvg update during reconstruction, so as to better reproduce the client-side computation and recover images from model updates. Later works approximated the local trajectory estimation through surrogate models, using either linear~\cite{Zhu_sme_gia} or non-linear~\cite{xiaNonLinearTrajectoryModeling2025} trajectory models to improve reconstruction from multi-step updates, reconstructing local datasets of at most 50 samples when clients compute up to 250 local steps.
 
-Although most optimization-based GIAs were initially designed for images, the same general principle has also been adapted to other data modalities. In the text domain, \citeA{deng-etal-2021-tag-gradient} designed TAG, an attack specifically targeting Transformer-based language models. Later, \citeA{lamp_balunovic} proposed to guide sentence reconstruction with a language-model prior. These settings still benefit from the fact that reconstruction quality can often be assessed through visual or semantic inspection. In the tabular domain instead, this is not possible: records may contain continuous, categorical, or mixed features, and reconstruction quality may be difficult to assess without access to the ground truth. For this reason, \citeA{veroTabLeakTabularData2023} designed the only optimization-based GIA tailored to tabular data, together with an entropy-based heuristic for estimating reconstruction quality.
+The nature of the data being reconstructed also influences the design and evaluation of optimization-based attacks. While early research focused primarily on images, subsequent work extended gradient inversion to other data modalities. In the text domain, \citeA{deng-etal-2021-tag-gradient} designed TAG, an attack specifically targeting Transformer-based language models. Later, \citeA{lamp_balunovic} proposed to guide sentence reconstruction with a language-model prior. 
 
-All the attacks reviewed so far assume an honest-but-curious adversary, who passively observes the updates exchanged during the normal execution of the FL protocol. A stronger threat model considers a malicious adversary, typically the server, who can actively modify the model parameters, the architecture, or parts of the training protocol to induce more informative client updates. In this setting, the attacker can modify the model parameters sent to the client so that the resulting update contains a stronger signal from selected training samples. For classification tasks, one strategy is to manipulate the classification layer to isolate or amplify the gradient contributions associated with a target class~\cite{GradFiltClasswiseTargeted, wenFishingUserData2022a}. The same principle can also be exploited across multiple communication rounds to progressively focus the leakage on specific samples~\cite{wenFishingUserData2022a}. Alternatively, \citeA{shan2025geminio} used a vision-language model to assist the adversary in crafting a malicious model that artificially increases the loss on target samples described through natural language, thereby making their contribution to the observed update more prominent.
+For both images and text, reconstruction quality can often be assessed through visual or semantic inspection. In the tabular domain, by contrast, this is not possible: records may contain continuous, categorical, or mixed features, and reconstruction quality may be difficult to assess without access to the ground truth. For this reason, \citeA{veroTabLeakTabularData2023} designed the only optimization-based GIA tailored to tabular data, together with an entropy-based heuristic for estimating reconstruction quality.
 
+A different line of research considers a stronger threat model in which the central server acts as a malicious adversary. By deliberately manipulating the model parameters sent to clients, the server can induce updates that reveal more information about their private training data. For classification tasks, several attacks exploit this capability by modifying the classification layer to isolate or amplify the gradient contributions associated with a target class~\cite{GradFiltClasswiseTargeted, wenFishingUserData2022a}. The same principle can be extended across multiple communication rounds to progressively concentrate the leakage on specific samples~\cite{wenFishingUserData2022a}. Alternatively, \citeA{shan2025geminio} proposed using a vision-language model to guide the construction of malicious model parameters that selectively increase the loss on samples matching a natural-language description, thereby amplifying their contribution to the observed update.
 \subsubsection{Generative-based attacks} 
-\francesco{In this section I only wrote in prose how the attack works. I am not sure if to add the objective function that they minimize, to make more clear how generative models are employed in the optimization process}
 
-The use of generative models in federated-learning privacy attacks evolved through several distinct paradigms. Early works employed GANs to approximate class-level distributions in victims’ private data. In the first generateive-based attack proposed by \citeA{hitajDeepModelsGAN2017a}, a malicious participant exploited and actively influenced the global model to train a GAN that generated prototypical samples of a target class available only to a victim participant. Instead, in the attack proposed by \citeA{wangInferringClassRepresentatives2018}, the server became the attacker, and used the client local updates as proxy for the discriminator. Subsequent studies shifted toward instance-level gradient inversion by constraining the reconstruction search with generative models. \citeA{jeon2021gradient} proposed GIAS, which replaced the direct optimization of the candidate input in Equation~\eqref{eq:gia_general} with an optimization over the output space of a pretrained generator. GIAS first optimized the latent code and then fine-tuned the generator parameters, thereby compensating for inaccuracies in the pretrained generative prior. For settings in which a suitable pretrained generator was unavailable, the authors further introduced GIML, a meta-learning approach that learned a generative prior across multiple gradient-inversion tasks constructed from updates observed during federated training. GGL~\cite{liAuditingPrivacyDefenses2022a} reconstructed private samples from defense-transformed gradients by searching the latent manifold of a pretrained GAN with adaptive gradient-free optimization. GIFD~\cite{fangGIFDGenerativeGradient2023a} extended this strategy beyond latent-space search by successively optimizing intermediate generator features. GI-SMN~\cite{qian_gismn} subsequently optimized the latent code of a pretrained StyleGAN-XL while regularizing the generated images through total-variation, $L_2$, and group regulariztions.
+The use of generative models in federated learning privacy attacks evolved through several distinct paradigms. Early works employed GANs to approximate class-level distributions in victims’ private data. In the first generative-based attack proposed by \citeA{hitajDeepModelsGAN2017a}, a malicious participant exploited and actively influenced the global model to train a GAN that generated prototypical samples of a target class available only to a victim participant. Instead, in the attack proposed by \citeA{wangInferringClassRepresentatives2018}, the server acted as the attacker and used the clients' local updates as a proxy for a discriminator. Subsequent studies shifted toward instance-level gradient inversion by constraining the reconstruction search space with generative models. \citeA{jeon2021gradient} proposed GIAS, which replaced the direct optimization of the candidate input in Equation~\eqref{eq:gia_general} with an optimization over the output space of a pretrained generator. GIAS first optimized the latent code and then fine-tuned the generator parameters, thereby compensating for inaccuracies in the pretrained generative prior. For settings in which a suitable pretrained generator was unavailable, the authors further introduced GIML, a meta-learning approach that learned a generative prior across multiple gradient-inversion tasks constructed from updates observed during federated training. GGL~\cite{liAuditingPrivacyDefenses2022a} reconstructed private samples from defense-transformed gradients by searching the latent manifold of a pretrained GAN with adaptive gradient-free optimization. GIFD~\cite{fangGIFDGenerativeGradient2023a} extended this strategy beyond latent-space search by successively optimizing intermediate generator features. GI-SMN~\cite{qian_gismn} subsequently optimized the latent code of a pretrained StyleGAN-XL while regularizing the generated images through total-variation, $L_2$, and group regularization.
 
 A complementary family of attacks replaced the fixed pretrained prior with a generator optimized during the inversion process~\cite{renGRNNGenerativeRegression2022a,xuCGIRConditionalGenerative2023,zhangGenerativeGradientInversion2023a}. Rather than optimizing the reconstructed images directly, these methods updated the generator parameters so that its outputs induced gradients matching the observed client update.
 
-A more recent line of work shifted the reconstruction cost to an offline training phase by learning a reusable inversion model or generative decoder assuming access to auxiliary training data. Once trained, these models could be applied to newly intercepted updates without solving a separate gradient-matching problem for each reconstruction. LTI~\cite{wu2023learning} followed the most direct approach, training an inversion network on auxiliary sample–gradient pairs to map gradients to their corresponding inputs. Defensive transformations, such as noise addition, pruning, or compression, were incorporated when generating the training gradients, allowing the inversion model to circumvent defenses. With the same goal~\citeA{Yue_gia2023} designed an encoder-decoder inversion pipeline that solved the gradient optimization problem in a latent space, and then decoded the reconstruced image using a pretrained decoder.
+A more recent line of work shifted the reconstruction cost to an offline training phase by learning a reusable inversion model or generative decoder assuming access to auxiliary training data. Once trained, these models could be applied to newly observed updates without solving a separate gradient-matching problem for each reconstruction. LTI~\cite{wu2023learning} followed the most direct approach, training an inversion network on auxiliary sample–gradient pairs to map gradients to their corresponding inputs. Defensive transformations, such as noise addition, pruning, or compression, were incorporated when generating the training gradients, allowing the inversion model to circumvent defenses. With the same goal, \citeA{Yue_gia2023} designed an encoder-decoder inversion pipeline that solved the gradient optimization problem in a latent space, and then decoded the reconstructed image using a pretrained decoder.FGLA~\cite{xueFastGenerationBasedGradient2023c} instead adopted a hybrid analytical–generative pipeline. It first separated the sample-level representations corresponding to the input of the classifier from the gradients of its fully connected layer, and then fed these representations to a trained generator that reconstructed the original inputs. 
 
-FGLA~\cite{xueFastGenerationBasedGradient2023c} instead adopted a hybrid analytical–generative pipeline. It first separated the sample-level representations corresponding to the input of the classifier from the gradients of its fully connected layer, and then fed these representations to a trained generator that reconstructed the original inputs. Under a malicious-server threat model, Scale-MIA~\cite{shiScaleMIAScalableModel2025} trained a generative decoder on auxiliary data and crafted linear layers in the latent space of the distributed model. The attacker could then recover latent representations from aggregated updates through a closed-form procedure and map them back to the input space using the trained decoder. SEER~\cite{garovHidingPlainSight2024} instead jointly trained the shared model and a secret server-side decoder so that the contribution of individual samples could be separated from the aggregated client gradients in a hidden representation space and then decoded offline on the server.
+Under a malicious-server threat model, Scale-MIA~\cite{shiScaleMIAScalableModel2025} trained a generative decoder on auxiliary data and crafted linear layers in the latent space of the distributed model. The attacker could then recover latent representations from aggregated updates through a closed-form procedure and map them back to the input space using the trained decoder. SEER~\cite{garovHidingPlainSight2024} instead jointly trained the shared model and a secret server-side decoder so that the contribution of individual samples could be separated from the aggregated client gradients in a hidden representation space and then decoded offline on the server.
 
-More recent work explored diffusion models as an additional prior for gradient inversion. GGDM~\cite{guFederatedLearningVulnerabilities2024} and gradient-guided conditional diffusion methods~\cite{huangGradientGuidedConditionalDiffusion2024, mengEnhancedPrivacyLeakage2025} used leaked gradients to steer the reverse diffusion process toward reconstructions consistent with the observed update. GUIDE~\cite{carlettiGUIDEEnhancingGradient2025}, instead, employed diffusion after the inversion process to refine and denoise the reconstructed samples. Mjölnir~\cite{liu2025mjolnirbreakingshieldperturbationprotected} trained a diffusion model to approximate the original gradients from perturbed observations and subsequently applied a conventional optimization-based reconstruction attack to the recovered gradients.
+More recent work explored diffusion models as an additional prior for gradient inversion. GGDM~\cite{guFederatedLearningVulnerabilities2024} and gradient-guided conditional diffusion methods~\cite{huangGradientGuidedConditionalDiffusion2024, mengEnhancedPrivacyLeakage2025} used leaked gradients to steer the reverse diffusion process toward reconstructions consistent with the observed update. GUIDE~\cite{carlettiGUIDEEnhancingGradient2025} instead employed diffusion after the inversion process to refine and denoise the reconstructed samples. Mjölnir~\cite{liu2025mjolnirbreakingshieldperturbationprotected} trained a diffusion model to approximate the original gradients from perturbed observations and subsequently applied a conventional optimization-based reconstruction attack to the recovered gradients.
 
 Despite this progress, generative-based attacks remain limited in large-batch settings, where disentangling the contributions of multiple samples from an aggregated update remains challenging. High-quality reconstruction in such regimes often requires combining the generative prior with complementary mechanisms that separate individual gradient contributions or actively amplify the leakage of selected samples. Empirical evaluations have also remained predominantly focused on image data, leaving the effectiveness of generative-based attacks on other data modalities less established.
 
 \subsubsection{Analytical attacks}
+
 The analytical study of gradient inversion can be traced back
 to~\citeA{phong_gia}, who first observed that the input to an affine
-layer can be recovered directly from its weight and bias gradients when
-these gradients are computed on a single training sample. This observation later became the basis of analytical leakage attacks against fully connected layers followed by ReLU activations. Indeed, ReLU naturally induces sparse gradients, since samples yielding
-non-positive pre-activations contribute zero gradient to the corresponding neuron.
+layer can be recovered directly from its weight and bias gradients
+when these are computed on a single training sample. This observation
+later became the basis for analytical leakage attacks against fully
+connected layers followed by ReLU activations. Indeed, ReLU naturally
+induces sparse gradients, since samples yielding non-positive
+pre-activations contribute zero gradient to the corresponding neuron.
 
 To illustrate this mechanism, consider a fully connected layer with
 $N$ neurons, parameterized by a weight matrix
@@ -322,129 +343,212 @@ $\W^{a} \in \mathbb{R}^{N \times d}$ and a bias vector
 $\b^{a} \in \mathbb{R}^{N}$. For an input
 $\x \in \mathbb{R}^{d}$, the post-activation output of neuron $i$ is
 \begin{equation}
-z^{a}*{i}
+z^{a}_{i}
 =
 \operatorname{ReLU}
 \left(
-\W^{a}*{i}\x+b^{a}*{i}
+\W^{a}_{i}\x+b^{a}_{i}
 \right).
 \end{equation}
 Let $\loss$ denote the loss associated with sample
 $(\x,y)$. By the chain rule, the corresponding weight and bias
 gradients are
 \begin{equation}
-\frac{\partial \loss}{\partial \W^{a}*{i}}
+\frac{\partial \loss}{\partial \W^{a}_{i}}
 =
-\frac{\partial \loss}{\partial z^{a}*{i}}
-\frac{\partial z^{a}*{i}}{\partial \W^{a}*{i}}
+\frac{\partial \loss}{\partial z^{a}_{i}}
+\frac{\partial z^{a}_{i}}{\partial \W^{a}_{i}}
 =
-\frac{\partial \loss_j}{\partial z^{a}*{i}}
+\frac{\partial \loss}{\partial z^{a}_{i}}
 \x
-\indicator_{z^{a}*{i}>0},
+\indicator_{z^{a}_{i}>0},
 \end{equation}
 and
 \begin{equation}
-\frac{\partial \loss_j}{\partial b^{a}*{i}}
+\frac{\partial \loss}{\partial b^{a}_{i}}
 =
-\frac{\partial \loss_j}{\partial z^{a}*{i,j}}
-\frac{\partial z^{a}*{i}}{\partial b^{a}*{i}}
+\frac{\partial \loss}{\partial z^{a}_{i}}
+\frac{\partial z^{a}_{i}}{\partial b^{a}_{i}}
 =
-\frac{\partial \loss_j}{\partial z^{a}*{i}}
-\indicator_{z^{a}*{i}>0}.
+\frac{\partial \loss}{\partial z^{a}_{i}}
+\indicator_{z^{a}_{i}>0}.
 \end{equation}
 Thus, whenever neuron $i$ is active and its bias gradient is non-zero,
 the input can be recovered exactly as
 \begin{equation}
 \x
 =
-\frac{\partial \loss}{\partial \W^{a}*{i}}
+\frac{\partial \loss}{\partial \W^{a}_{i}}
 \left(
 \frac{\partial \loss}{\partial b^{a}_{i}}
 \right)^{-1}.
 \end{equation}
 
-If the attacked layer is the first layer of the network, this expression
-reveals the original training sample, otherwise, it reveals the
-intermediate representation supplied as input to that layer. The
-reconstruction is obtained in closed form and does not require an
-iterative optimization procedure. When gradients are aggregated over a
-batch, however, the same ratio generally produces a weighted linear
-combination of all samples activating the neuron. Disentangling these
-contributions is therefore the central problem addressed by
-analytical attacks.
+If the attacked layer is the first layer of the network, this
+expression reveals the original training sample; otherwise, it
+reveals the intermediate representation supplied as input to that
+layer. Reconstruction is obtained in closed form and does not
+require an iterative optimization procedure. When gradients are
+aggregated over a batch, however, the same ratio generally produces
+a weighted linear combination of all samples activating the neuron.
+Disentangling these contributions therefore represents a central
+challenge for analytical attacks.
 
 In the honest-but-curious setting,
-\citeA{zhuRGAPRecursiveGradient2021} extended closed-form inversion from
-shallow affine models to deep fully connected and convolutional networks
-through a recursive, layer-wise reconstruction procedure. They also
-introduced a rank-based analysis to identify the layers and
-architectures for which exact recovery is possible, although its
-strongest results concern single-example gradients and networks
-satisfying suitable rank and invertibility conditions.
-\citeA{pan_gia} subsequently characterized batch reconstruction through
-the notion of \emph{neuron exclusivity}. A ReLU neuron is exclusive to a
-sample $\x$ when it is activated by $\x$ but remains inactive for
-every other sample in the batch. In this case, its aggregated weight and
-bias gradients contain only the contribution of $\x$, enabling its
-closed-form recovery. \citeA{luAPRILFindingAchilles2022} showed that
-analytical inversion can also be extended to self-attention layers and
-that learnable positional embeddings may expose the ordering of the
-reconstructed image patches. In a complementary theoretical setting,
+\citeA{zhuRGAPRecursiveGradient2021} extended closed-form inversion
+from shallow affine models to deep fully connected and convolutional
+networks through a recursive, layer-wise reconstruction procedure.
+They also introduced a rank-based analysis to identify the layers
+and architectures for which exact recovery was possible.
+\citeA{pan_gia} subsequently characterized batch reconstruction
+through the notion of \emph{neuron exclusivity}. A ReLU neuron is
+exclusive to a sample $\x$ when it is activated by $\x$ but remains
+inactive for every other sample in the batch. In such cases, its
+aggregated weight and bias gradients contain only the contribution
+of $\x$, enabling its closed-form recovery.
+\citeA{luAPRILFindingAchilles2022} showed that analytical inversion
+could also be extended to self-attention layers and that learnable
+positional embeddings could reveal the ordering of reconstructed
+image patches. In a complementary theoretical setting,
 \citeA{wang2023reconstructingtrainingdatamodel} established
 identifiability guarantees for sufficiently wide shallow and deep
-networks and proposed a tensor-decomposition method for reconstructing training samples from a gradient evaluated at suitably selected model parameters. These passive attacks are nevertheless limited by restrictive conditions, such as single-samples gradients, or natural occurrence of the exclusive activations. Then, SPEAR~\cite{dimitrovSPEARExactGradient2024} addresses the single-sample limitation by combining a low-rank factorization of fully connected-layer gradients with the sparsity induced by ReLU activations. Using dictionary learning techniques~\cite{pmlr-v23-spielman12}, it enables exact reconstruction of complete batches of up to approximately 25 high-dimensional images. However, its sampling procedure has exponential complexity in the batch size. \citeA{bakarsky2025spearscalinggradientinversion} later addressed this limitation by replacing the search procedure with more efficient dictionary-learning techniques. For language models, DAGER~\cite{petrovDAGERExactGradient2024} builds on SPEAR's low-rank intuition by exploiting the low-dimensional subspace spanned by batch gradients, which contains the private inputs.
+networks and proposed a tensor-decomposition method for
+reconstructing training samples from gradients evaluated at
+suitably selected model parameters.
 
-Rather than relying on ReLU-induced sparsity to disaggregate continuous samples, DAGER uses the finite vocabulary and known embedding matrix to identify tokens contained in the gradient-induced subspace and reconstruct complete textual batches. \citeA{drencheva2025grain} later extended this theoretical framework to GNN layers, recovering both client input features and graph structure under the assumption of discrete input features.
+The applicability of these passive attacks, however, remained
+constrained by restrictive conditions, such as access to
+single-sample gradients or the natural occurrence of exclusive
+activations. SPEAR~\cite{dimitrovSPEARExactGradient2024} addressed
+the single-sample limitation by combining a low-rank factorization
+of fully connected-layer gradients with the sparsity induced by
+ReLU activations. By leveraging dictionary-learning
+techniques~\cite{pmlr-v23-spielman12}, SPEAR enabled the exact
+reconstruction of complete batches containing up to approximately
+25 high-dimensional images. Its sampling procedure, however,
+had exponential complexity in the batch size.
+\citeA{bakarsky2025spearscalinggradientinversion} later addressed
+this computational limitation by introducing more efficient
+dictionary-learning techniques.
 
-A distinct line of work considers a malicious server that is allowed to manipulate the model distributed to clients. A seminal example is the Robbing the Fed attack~\cite{fowlRobbingFedDirectly2021}, which introduces an \emph{imprint module} consisting of a maliciously configured fully connected layer followed by a ReLU activation. The neurons share the same weight vector and therefore compute the same linear projection of the input, while their biases are set to different ordered thresholds derived from prior knowledge of the projection distribution. As a result, consecutive neurons activate on nested subsets of the batch, and subtracting their weight and bias gradients isolates the contribution of samples falling between consecutive thresholds. When a single sample falls in such an interval, its input can be reconstructed in closed form from the gradients of a single communication round.
+For language models, DAGER~\cite{petrovDAGERExactGradient2024}
+built on SPEAR's low-rank intuition by exploiting the
+low-dimensional subspace spanned by batch gradients, which
+contains information about the private inputs. Instead of relying
+on ReLU-induced sparsity to disaggregate continuous samples,
+DAGER exploited the finite vocabulary and known embedding matrix
+to identify tokens contained in the gradient-induced subspace
+and reconstruct complete textual batches.
+\citeA{drencheva2025grain} subsequently extended this theoretical
+framework to GNN layers, recovering both client input features
+and graph structure under the assumption of discrete input features.
 
-The imprint module subsequently became a fundamental building block for several attacks. Decepticons~\cite{fowlDecepticonsCorruptedTransformers2022} combines an
-imprint-style linear leakage module with malicious modifications of the
-attention layers, allowing the attacker to associate recovered
-tokens with their positions in a sentence and reconstruct the original sequences in
-transformer-based language models.
-Panning for Gold~\cite{chu2023panning} further adapts this construction
-from indiscriminate reconstruction to the targeted extraction of
-privacy-sensitive information. Modified attention heads tag sequences
-containing an attacker-defined trigger, while the linear leakage module
-filters out irrelevant tokens and exposes only the targeted
-continuations. Scale-MIA~\cite{shiScaleMIAScalableModel2025} applies the same imprint
-mechanism to an intermediate layer of the target model. Rather than
-recovering the original inputs directly, the malicious linear layers
-isolate and reconstruct their latent representations in closed form,
-which are subsequently mapped back to the input space using a
-generative decoder trained on auxiliary data.
-\citeA{Zhao_cvf} examined the resource overhead of linear-layer leakage under Secure Aggregation~\cite{secure_aggregation_bonawitz}, where the server observes only the aggregate of the participating clients' updates. Prior attacks effectively treat this aggregate as the update of a single large batch, requiring the size of the malicious fully connected layer to scale with the total number of samples across all clients and leading to prohibitive model growth. They proposed a sparse construction that separates the scaling with the number of clients from that with the number of local samples. This line of work was subsequently extended by LOKI~\cite{zhaoLOKILargescaleData2023a}, which combines client-specific convolutional mappings with fully connected imprint layers. The convolutional mappings keep gradient contributions from different clients separated even after Secure Aggregation, while the imprint layers isolate individual samples within each client.
+A distinct line of research investigated analytical reconstruction
+under a stronger threat model, in which the central server could
+maliciously manipulate the model sent to clients. A seminal
+contribution in this setting was ``Robbing the
+Fed''~\cite{fowlRobbingFedDirectly2021}, which introduced an
+\emph{imprint module} consisting of a maliciously configured
+fully connected layer followed by a ReLU activation and a
+subsequent fully connected layer. The neurons of the first layer
+shared the same weight vector and therefore computed the same
+linear projection of the input, while their biases were set to
+different ordered thresholds derived from prior knowledge of
+the projection distribution. Consequently, consecutive neurons
+activated on nested subsets of the batch, allowing the attacker
+to isolate the contributions of samples falling between
+consecutive thresholds by subtracting their corresponding
+weight and bias gradients. When a single sample fell within
+such an interval, its input could be reconstructed in closed
+form from the gradients of a single communication round.
 
-An alternative ReLU-leakage attack was proposed by~\citeA{boenischWhenCuriousAbandon2023} through the \emph{Trap Weights} attack. Standard weight initializations may naturally cause some neurons in a fully connected ReLU layer to activate for only one sample, thereby exposing
-that sample through linear-layer leakage. Trap Weights amplifies this
-phenomenon by inconspicuously rescaling the weights of the attack layer,
-increasing the number of neurons that isolate individual samples without
-modifying the model architecture. A theoretical bound on the
-reconstruction capability of this attack is discussed in
-Chapter~\ref{chap:ctp}. A related approach was proposed
-by~\citeA{ZHANG2023119421}, who trained malicious parameters for an
-existing fully connected layer using an auxiliary dataset. Their method
-extends analytical extraction beyond ReLU networks to models employing
-Tanh and Sigmoid activations. A different architecture-preserving strategy is adopted by
-MKOR~\cite{wangMaximumKnowledgeOrthogonality2024}. The attack
-maliciously modifies the parameters of existing convolutional and fully
-connected layers to maximize the orthogonality between prior knowledge
-about the input structure and the information revealed by the gradients.
-For images, this prior is based on the assumption that neighbouring
-pixels tend to have similar intensities. Under this assumption, MKOR
-enables analytical reconstruction of multiple samples from large
-batches without requiring auxiliary data or changes to the model
-architecture.
+The imprint module subsequently became a fundamental building
+block for several attacks.
+``Decepticons''~\cite{fowlDecepticonsCorruptedTransformers2022}
+combined an imprint-style linear leakage module with malicious
+modifications to the attention layers, allowing the attacker to
+associate recovered tokens with their positions in a sentence
+and reconstruct the original sequences in transformer-based
+language models. ``Panning for Gold''~\cite{chu2023panning}
+further adapted this construction to the targeted extraction
+of privacy-sensitive information. Modified attention heads
+were used to tag sequences containing an attacker-defined
+trigger, while the linear leakage module filtered out irrelevant
+tokens and exposed only the targeted continuations.
+Scale-MIA~\cite{shiScaleMIAScalableModel2025} applied the same
+imprint mechanism to an intermediate layer of the target model.
+The malicious linear layers isolated and reconstructed latent
+representations in closed form, which were subsequently mapped
+back to the input space using a generative decoder trained on
+auxiliary data.
 
-Finally, \citeA{pasquiniEludingSecureAggregation2022a} showed that a malicious server can defeat the protection offered by Secure Aggregation through model inconsistency. In their gradient-suppression attack, the server sends the honest model to the target client and manipulated models to the remaining clients, causing the latter to return zero updates. The resulting aggregate therefore coincides with the target client's individual update, which can subsequently be exploited by reconstruction attacks.
+\citeA{Zhao_cvf} examined the resource overhead of linear-layer
+leakage under Secure Aggregation~\cite{secure_aggregation_bonawitz},
+where the server observes only the aggregate of participating
+clients' updates. Previous attacks effectively treated this
+aggregate as the update of a single large batch, requiring the
+size of the malicious fully connected layer to scale with the
+total number of samples across all clients and leading to
+prohibitive model growth. To address this limitation, the
+authors proposed a sparse construction that separated the
+scaling with the number of clients from the scaling with the
+number of local samples. The approach was subsequently
+extended by LOKI~\cite{zhaoLOKILargescaleData2023a}, which
+combined client-specific convolutional mappings with fully
+connected imprint layers. The convolutional mappings kept
+gradient contributions from different clients separated even
+after Secure Aggregation, while the imprint layers isolated
+individual samples within each client.
 
-Building on this line of work, Chapter~\ref{chap:ctp} introduces a
-geometric perspective on analytical gradient leakage and proposes an
-attack capable of recovering all samples in a batch. Chapter~\ref{chap:vgia} then
-investigates the previously overlooked problem of verifiability and
-introduces a method that certifies the exact isolation of a private
-sample before reconstructing it analytically.
+An alternative ReLU-based leakage attack was proposed
+by~\citeA{boenischWhenCuriousAbandon2023} through the
+\emph{Trap Weights} method. Standard weight initializations
+may naturally cause some neurons in a fully connected ReLU
+layer to activate for only one sample, thereby exposing the
+sample through linear-layer leakage. Trap Weights amplified
+this phenomenon by inconspicuously rescaling the weights
+of the attack layer, increasing the number of neurons that
+isolated individual samples without modifying the model
+architecture. A theoretical bound on the reconstruction
+capability of this attack is discussed in Chapter~\ref{chap:ctp}.
+A related approach was proposed by~\citeA{ZHANG2023119421},
+who trained malicious parameters for an existing fully
+connected layer using an auxiliary dataset. Their method
+extended analytical extraction beyond ReLU networks to
+models employing Tanh and Sigmoid activations.
+
+A different architecture-preserving strategy was introduced
+by MKOR~\cite{wangMaximumKnowledgeOrthogonality2024}.
+The attack maliciously modified the parameters of existing
+convolutional and fully connected layers to maximize the
+orthogonality between prior knowledge about the input
+structure and the information revealed by the gradients.
+For images, this prior relied on the assumption that
+neighbouring pixels tend to have similar intensities.
+Under this assumption, MKOR enabled analytical
+reconstruction of multiple samples from large batches
+without requiring auxiliary data or modifications to
+the model architecture.
+
+Finally, \citeA{pasquiniEludingSecureAggregation2022a}
+demonstrated that a malicious server could overcome the
+protection offered by Secure Aggregation through model
+inconsistency. In their gradient-suppression attack,
+the server sent the honest model to the target client
+and manipulated models to the remaining clients, causing
+the latter to return zero updates. The resulting aggregate
+therefore coincided with the target client's individual
+update, which could subsequently be exploited by
+reconstruction attacks.
+
+Building on this line of work, Chapter~\ref{chap:ctp}
+introduces a geometric perspective on analytical gradient
+leakage and proposes an attack capable of recovering all
+samples in a batch. Chapter~\ref{chap:vgia} then investigates
+the previously overlooked problem of verifiability and
+introduces a method that certifies the exact isolation
+of a private sample before reconstructing it analytically.
+
 
 
 
@@ -454,11 +558,9 @@ Federated and decentralized learning are subject to several additional forms of 
 Privacy leakage can also arise in fully decentralized learning, where participants exchange information directly according to a communication graph. Adversaries may exploit their position in the network and the dynamics of gossip-based algorithms to reconstruct information held by neighbouring or even non-neighbouring participants~\cite{Pasquini_insecurity, ElMrini_graph}. A final, related line of work concerns empirical privacy auditing. Canary-based methods deliberately introduce crafted records, gradients, or client updates and subsequently test whether their presence can be detected from the resulting model or exchanged information. Since the injected signal is known to the auditor, such methods can be used to quantify membership leakage or derive empirical lower bounds on the privacy loss provided by differential privacy~\cite{maddock2023canife, Nasr_tight_auditing, andrew2024oneshot}. Collectively, these results illustrate the variety of information that may be exposed by distributed training. 
 
 \subsection{Privacy Mechanisms in Federated Learning}\label{sec:privacy_mechanisms}
-Several mechanisms have been proposed to mitigate privacy risks in federated learning. Privacy protection, however, cannot generally be reduced to the presence or absence of a single defense~\cite{kairouz_open_problems}. Different mechanisms address different sources of leakage and rely on different trust assumptions. Privacy-preserving FL systems therefore often rely on multiple complementary layers of protection, selected according to the information exposed during training and the capabilities assigned to the adversary.
+As a natural consequence of the existing threats, several mechanisms have been proposed to mitigate privacy risks in federated learning. Privacy protection, however, cannot generally be reduced to the presence or absence of a single defense~\cite{kairouz_open_problems}. Different mechanisms address different sources of leakage and rely on different trust assumptions. Privacy-preserving FL systems therefore often rely on multiple complementary layers of protection, selected according to the information exposed during training and the capabilities assigned to the adversary.
 
 This subsection provides an overview of the main privacy-preserving mechanisms used in federated learning. For more comprehensive discussions, the reader is referred to dedicated surveys on privacy and security in federated learning~\cite{Rao_privacy_survey, Yin_defense_taxonomy, sok_secure_aggregation}.
-
-Differential privacy (DP)~\cite{dp_dwork,dwork_dp_book} is widely regarded as the de facto standard for providing formal and quantifiable privacy guarantees. DP limits the influence that an individual contribution to a dataset can have on the output of an algorithm, making outputs obtained from adjacent datasets statistically difficult to distinguish.
 
 Differential privacy (DP)~\cite{dp_dwork,dwork_dp_book} is widely regarded as the de facto standard for providing formal and quantifiable privacy guarantees. DP limits the influence that an individual contribution to a dataset can have on the output of an algorithm, making outputs obtained from adjacent datasets statistically difficult to distinguish. More formally, a randomized mechanism $\mathcal{M}$ satisfies $(\varepsilon,\delta)$-differential privacy if, for every pair of adjacent datasets $\mathcal{D}$ and $\mathcal{D}'$, and every measurable set $S \subseteq \mathrm{Range}(\mathcal{M})$,
 
@@ -473,21 +575,22 @@ Under \emph{central differential privacy} (CDP), a trusted server or aggregator 
 
 To improve utility relative to LDP without exposing individual unperturbed updates, \emph{Distributed Differential Privacy} (DDP) combines client-side randomization with secure aggregation~\cite{kairouz_discrete_gaussian, agarwal2021the, chen2022poisson}. Secure aggregation is a cryptographic multiparty-computation primitive that allows the server to recover only an aggregate, typically the sum of the clients' updates, while hiding each individual contribution~\cite{secure_aggregation_bonawitz,sok_secure_aggregation}. In DDP, each client clips its update and contributes a share of the noise required to achieve a target DP guarantee. Although an individual contribution does not necessarily satisfy LDP, the securely aggregated sum can provide a central-DP-like guarantee because the server observes only the noisy aggregate and cannot separate the contributions of individual clients~\cite{kairouz_discrete_gaussian, agarwal2021the, chen2022poisson}.
 
-Distributed DP introduces additional assumptions and system costs. Its guarantees depend on sufficient client participation and on bounds regarding dropout and collusion, while secure aggregation adds computational, communication, and coordination overheads~\cite{kairouz_discrete_gaussian, chen2022fundamentalpricesecureaggregation}. Moreover, secure aggregation hides individual updates but does not verify the model distributed by the server or the validity of client contributions. In some settings, a malicious server may therefore circumvent its protection through inconsistent or manipulated models, without breaking the underlying cryptographic protocol~\cite{pasquiniEludingSecureAggregation2022a,zhaoLOKILargescaleData2023a}.
+Distributed DP introduces additional assumptions and system costs. Its guarantees depend on sufficient client participation and on bounds regarding dropout and collusion, while secure aggregation adds computational, communication, and coordination overheads~\cite{kairouz_discrete_gaussian, chen2022fundamentalpricesecureaggregation}. Moreover, while secure aggregation prevents the server from directly observing individual client updates, it does not inherently guarantee the integrity of the training process or the consistency of the models distributed to clients. A malicious server may exploit this limitation by manipulating the models sent to different clients, inducing updates whose aggregate reveals information about individual training records~\cite{pasquiniEludingSecureAggregation2022a,zhaoLOKILargescaleData2023a}.
 
-Despite its formal guarantees, differential privacy is not a universal solution to privacy leakage. Strong privacy typically requires aggressive clipping and substantial noise, which can slow convergence and degrade model accuracy, particularly when high-dimensional updates are exchanged over many communication rounds. Conversely, limiting the perturbation to preserve utility results in weaker privacy guarantees and may leave significant empirical leakage~\cite{Jayaraman_privacy_evaluation,cummings2024advancingdifferentialprivacyfuture}. Chapter~\ref{chap:aia} further examines this trade-off in the context of attribute inference attacks.
+Despite its formal guarantees, differential privacy is not a universal solution to privacy attacks. Strong privacy typically requires aggressive clipping and substantial noise, which can slow convergence and degrade model accuracy, particularly when high-dimensional updates are exchanged over many communication rounds. Conversely, limiting the perturbation to preserve utility results in weaker privacy guarantees and may cause significant empirical leakage~\cite{Jayaraman_privacy_evaluation,cummings2024advancingdifferentialprivacyfuture}. Chapter~\ref{chap:aia} further examines this trade-off in the context of attribute inference attacks.
 
-Beyond mechanisms providing formal privacy guarantees, several empirical countermeasures have been proposed against specific privacy attacks~\cite{bai_survey_mai,carletti2025sok}. For membership and property inference, researchers have investigated techniques such as selective gradient sharing, model perturbation, and weight pruning~\cite{melis2018exploitingunintendedfeatureleakage,yang_perturbation,Stripelis_pruning}. The protection offered by such techniques, however, is generally tied to the attacks and threat models considered during their evaluation.
+For this reason, several empirical countermeasures have been proposed against specific privacy attacks~\cite{bai_survey_mai,carletti2025sok}. For membership and property inference, researchers have investigated techniques such as selective gradient sharing, model perturbation, and weight pruning~\cite{melis2018exploitingunintendedfeatureleakage,yang_perturbation,Stripelis_pruning}. The protection offered by such techniques, however, is generally tied to the attacks and threat models considered during their evaluation.
 
 Gradient inversion attacks have motivated a broader range of defenses operating at different stages of the learning process. Data-level approaches transform or refine sensitive samples before the corresponding updates are computed~\cite{jeterOASISOffsettingActive2024,fanRefinerDataRefining}. Other defenses reduce the information exposed during training by perturbing or obfuscating intermediate representations and model updates~\cite{sunSoteriaProvableDefense2021,Xue_pruning,zhangCENSORDefenseGradient2025}. Complementary approaches modify the model architecture~\cite{scheligaPRECODEGenericModel2022} or the learning procedure itself~\cite{Wudefense2024,Ye_privacy2023} to make reconstruction more difficult. In the malicious-server setting, client-side detection mechanisms have also been proposed to detect suspicious model manipulations before local training begins~\cite{wangHearNoEvil2025,Carletti_2026}.
 
 Unlike differential privacy, however, such defenses generally provide empirical and attack-dependent protection rather than universal privacy guarantees. Their effectiveness may depend on the adversary's knowledge and capabilities, as well as on the model architecture, training configuration, and evaluation setting. Adaptive attacks have, in particular, been shown to circumvent defenses based on gradient compression, pruning, stochasticity, and noise-based perturbation~\cite{Yue_gia2023,scheligaCombiningStochasticDefenses2025,liu2025mjolnirbreakingshieldperturbationprotected,mengEnhancedPrivacyLeakage2025,carletti2025sok}. These limitations motivate a deeper understanding of the information exposed by federated learning protocols and of the conditions under which such information can be exploited. 
 
-\section{Summary of the Thesis Contribution}
+\section{Summary of the Thesis Contributions}
 
-The preceding sections have shown that federated learning changes the trust assumptions underlying machine learning without eliminating them. Although clients retain their data locally, the central server still occupies a privileged position in the training process, coordinating client participation, distributing model parameters, and receiving the resulting updates. Federated learning therefore shifts part of the trust placed in centralized data custody toward the behavior of the coordinating server. If this trust is misplaced, the server may exploit its visibility and control over the training process to infer information about clients' private data. 
+The preceding sections have discussed the importance of protecting personal information, the risks associated with entrusting sensitive data to service providers, and the potential of federated learning to mitigate these risks by keeping training data at their original locations. In conventional centralized learning, service providers typically collect the data and train models on their own infrastructure. Federated learning changes this relationship by allowing clients to participate in training without directly disclosing their records. However, the service provider may still operate the central server, retaining a privileged position in the training process by selecting participating clients, distributing model parameters, and receiving their updates. Consequently, keeping data local does not eliminate the need to trust the service provider, whose visibility and control over the learning procedure may still be exploited to infer private information. The absence of direct access to raw data is therefore insufficient, on its own, to guarantee clients' privacy.
 
-Privacy attacks provide a concrete means of assessing the risks associated with trust. By demonstrating what an adversary can infer from the information exposed during training, they establish empirical lower bounds on achievable privacy leakage and provide demanding baselines for evaluating privacy-preserving mechanisms. Studying increasingly capable adversaries is therefore important for understanding which privacy guarantees arise from the learning protocol itself and which instead depend on assumptions about the behavior of the parties involved.
+Privacy attacks provide a concrete means of investigating the risks associated with this remaining asymmetry of trust and control. By demonstrating what an adversary can infer from the information exposed during training, or extract by actively manipulating the learning process, they establish empirical lower bounds on achievable privacy leakage and provide challenging baselines for evaluating privacy-preserving mechanisms. Studying increasingly capable adversaries is therefore essential for understanding which privacy protections are inherent to the learning protocol and which depend on assumptions about the behavior of the parties involved.
+
 
 
 Motivated by these considerations, this thesis pursues two main objectives:
@@ -497,10 +600,7 @@ Motivated by these considerations, this thesis pursues two main objectives:
     can be inferred from clients' updates under both honest-but-curious and
     malicious-server threat models.
 
-    \item To develop stronger, more scalable, and more reliable privacy attacks
-    that improve the empirical auditing of federated learning systems and
-    provide more informative baselines for the design and evaluation of
-    privacy-preserving mechanisms.
+    \item To develop stronger and more scalable privacy attacks that enable more accurate empirical assessments of privacy leakage and provide informative baselines for the design and evaluation of privacy-preserving mechanisms in federated learning systems.
 \end{enumerate}
 
 The contributions of this thesis are motivated by a constructive objective. Federated learning can meaningfully contribute to privacy protection by limiting the disclosure of raw data, but its guarantees should not rely solely on the server behaving as expected. Effective protection also depends on the design of the training protocol, the information exposed during its execution, and the safeguards used to constrain or verify the behavior of participating entities. By clarifying what a central server can infer under different threat models, this thesis aims to support more rigorous privacy assessments and better-informed design choices for federated learning systems. The remainder of this section summarizes the individual contributions of the thesis.
@@ -519,15 +619,13 @@ candidate sensitive attributes with the updates observed during training.
 Their effectiveness in regression settings had remained largely unexplored.
 Moreover, model-based attribute inference attacks, originally developed for
 centralized learning, had not been adapted to exploit the information exchanged
-during federated training. As a result, the poor performance of existing
-gradient-based attacks could incorrectly suggest that federated regression
-provides stronger privacy protection.
+during federated training. As a result, the poor performance of existing gradient-based attacks could lead to an underestimation of the privacy risks associated with federated regression.
 
 \noindent\textbf{Main contributions:}
 \begin{itemize}
     \item We establish a theoretical lower bound on the accuracy of model-based
     attribute inference attacks for least-squares regression, showing how the
-    attack success depends on the local model's training error and on the
+    attack's success depends on the local model's training error and on the
     influence of the sensitive attribute on the prediction.
 
     \item We introduce model-based attribute inference attacks for federated
@@ -679,7 +777,7 @@ reconstructing large batches of image and tabular data.
 Chapter~\ref{chap:vgia} addresses the problem of reconstruction verifiability
 and proposes an attack that certifies when a private record has been correctly
 isolated and recovered, while adaptively reducing the number of communication
-rounds required by the reconstruction process. Finally, Chapter~\ref{chap:conclusion}
+rounds required by the reconstruction process. Finally, Chapter~\ref{chap:conclusions}
 summarizes the main findings of the thesis and discusses possible directions and challenges
 for future research on privacy attacks in federated
 learning.
