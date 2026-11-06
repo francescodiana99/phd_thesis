@@ -4,14 +4,14 @@
 \label{sec:proof_convex_hull}
 \begin{proof}
 By definition of the attack method, a point can only be reconstructed using \eqref{eq:single_input_rec} if it is linearly separated by injecting malicious weights.
-Thus, the number of recovered points is upper-bounded by the number of linearly separable points in the batch $\batch_{\x}$,  which corresponds to the number of vertices on % the convex hull of $\batch$.
+Thus, the number of recovered points is upper-bounded by the number of linearly separable points in the batch $\dataset^{\x}$,  which corresponds to the number of vertices on % the convex hull of $\batch$.
 its convex hull.
 %The expected number of vertices on the convex hull of $\batch$ % 
 This value is bounded by:
 \begin{enumerate}
-    \item $O(n^{(d-1)/(d+1)})$ if $\batch_{\x}$ is sampled uniformly at random from a unit ball \cite{Raynaud_1970}, or
-    \item $O(\log^{d-1} n)$ if $\batch_{\x}$ is sampled uniformly at random from the unit hypercube \cite{BentleyKST78}, or
-    \item $O(\log^{(d-1)/2} n)$ if $\batch_{\x}$ is sampled from a normal distribution with covariance matrix $\mathbf{I}_d$ \cite{Raynaud_1970}.
+    \item $O(B^{(d-1)/(d+1)})$ if $\dataset^{\x}$ is sampled uniformly at random from a unit ball \cite{Raynaud_1970}, or
+    \item $O(\log^{d-1} B)$ if $\dataset^{\x}$ is sampled uniformly at random from the unit hypercube \cite{BentleyKST78}, or
+    \item $O(\log^{(d-1)/2} B)$ if $\dataset^{\x}$ is sampled from a normal distribution with covariance matrix $\mathbf{I}_d$ \cite{Raynaud_1970}.
 \end{enumerate}
 \end{proof}
 
@@ -127,13 +127,13 @@ As before, the sums implicitly consider only neurons belonging to active computa
 Equation~\eqref{eq:dl_db_general} shows that the gradient with respect to the bias of an attacked neuron is obtained by propagating the classification gradient backward through all subsequent layers. As long as the activation pattern of the intermediate ReLU layers is preserved across the attack rounds, the corresponding active paths remain unchanged. By assigning identical random values to the columns of the intermediate weight matrices $\W^{(2)},\ldots,\W^{(L-1)}$, the attacker can then preserve the symmetry of the downstream gradient contributions across the attacked neurons, maintaining the gradient-control mechanism required by the parallel search.
 
 \section{Bound on the Number of Rounds} \label{app:bound_on_rounds}
-Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq n$.
+For full-batch updates, $B=n$. Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq B$.
 In the first step we cut the initial interval of width $W$ into intervals of width $\frac{W}{N}$.
-In any later step, we cut each interval at least $\left\lfloor \frac{N}{n} \right\rfloor$ times and hence, the intervals in the next round have a width that is reduced by a factor of at least $\left\lfloor \frac{N}{n} \right\rfloor + 1$.
+In any later step, we cut each interval at least $\left\lfloor \frac{N}{B} \right\rfloor$ times and hence, the intervals in the next round have a width that is reduced by a factor of at least $\left\lfloor \frac{N}{B} \right\rfloor + 1$.
 We stop when the interval width reaches $\eps$.
 Hence, the number of steps is bounded by
 \begin{equation}\label{eq:bound_rounds}
-\left\lceil \log_{\lfloor \frac{N}{n} \rfloor + 1} \left( \frac{W}{N \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{N \cdot \eps} \right) \right\rceil + 1.
+\left\lceil \log_{\lfloor \frac{N}{B} \rfloor + 1} \left( \frac{W}{N \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{N \cdot \eps} \right) \right\rceil + 1.
 \end{equation}
 %The term on the right-hand side represents the number of rounds required for a simple binary search, as would be the case if the attacker were to consider only a single neuron. 
 It is easy to show that this analysis is tight by an example where each interval initially contains a single image.
@@ -147,11 +147,11 @@ It is easy to show that this analysis is tight by an example where each interval
 % Hence, the number of rounds is upper bounded in the order of $\log_2\left(\frac{W d n}{N \delta} \right)$.
 
 
-Finally, we show how to select the value for $\varepsilon$. Let $\batch_{\x}=\{\x_1,\dots,\x_n\}$ be the set of samples that the attacker wants to reconstruct. Assume that inputs have a minimum distance 
+Finally, we show how to select the value for $\varepsilon$. Let $\dataset^{\x}=\{\x_1,\dots,\x_n\}$ be the set of samples that the attacker wants to reconstruct. Assume that inputs have a minimum distance 
 \begin{equation}
     \Delta=\min_{\substack{i,j \\ i \neq j}}\lVert \x_i - \x_j \rVert.
 \end{equation}
-Draw a random direction vector $\mathbf{v} \sim \mathcal{N}(0, \mathbf{I}_{d\times d})$. The distance of two projections along $\mathbf{v}$ of points in $\batch_{\x}$ will be the random variable
+Draw a random direction vector $\mathbf{v} \sim \mathcal{N}(0, \mathbf{I}_{d\times d})$. The distance of two projections along $\mathbf{v}$ of points in $\dataset^{\x}$ will be the random variable
 \begin{equation}
    \mathrm{p}_{\mathbf{v}}(\x_i, \x_j)= \langle \x_i-\x_j, \mathbf{v}\rangle \sim \mathcal{N}(0, \lVert \x_i - \x_j \rVert^2).
 \end{equation}
@@ -167,17 +167,17 @@ Since
 =
 |\mathrm{p}_{\mathbf{v}}(\x_j,\x_i)|,
 \]
-the union contains only $\binom{n}{2}$ distinct events. Therefore, by the union bound, we get:
+the union contains only $\binom{B}{2}$ distinct events. Therefore, by the union bound, we get:
 
 \begin{align}
     \prob\left(\exists \ i,j \ \land \ i \neq j:  \lvert \mathrm{p}_{\mathbf{v}}(\x_i, \x_j) \rvert < \varepsilon\right) &= \prob\left( \underset{i<j}{\bigcup}\left\{\lvert \mathrm{p}_{\mathbf{v}}(\x_i, \x_j) \rvert < \varepsilon\right\} \right ) \\
     &\leq \sum_{i<j} \prob\left(\lvert \mathrm{p}_{\mathbf{v}}(\x_i, \x_j) \rvert\ < \varepsilon  \right) \\
-    &\leq \frac{n^2}{2}\sqrt{\frac{2}{\pi}}\frac{\varepsilon}{\Delta}.
+    &\leq \frac{B^2}{2}\sqrt{\frac{2}{\pi}}\frac{\varepsilon}{\Delta}.
 \end{align}
 
-Hence, by selecting $\varepsilon=\sqrt{2\pi}\frac{\Delta}{n^2}\delta$, all the projections will be at least $\varepsilon$-distant with high probability. After substituting the value of $\varepsilon$ in \eqref{eq:bound_rounds}, the number of rounds becomes:
+Hence, by selecting $\varepsilon=\sqrt{2\pi}\frac{\Delta}{B^2}\delta$, all the projections will be at least $\varepsilon$-distant with high probability. After substituting the value of $\varepsilon$ in \eqref{eq:bound_rounds}, the number of rounds becomes:
 \begin{equation}\label{eq:final_rounds_bound}
-\left\lceil \log_{\lfloor \frac{N}{n} \rfloor + 1} \left( \frac{Wn^2}{\sqrt{2\pi}N\Delta \delta} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{Wn^2}{\sqrt{2\pi}N\Delta \delta} \right) \right\rceil + 1,
+\left\lceil \log_{\lfloor \frac{N}{B} \rfloor + 1} \left( \frac{WB^2}{\sqrt{2\pi}N\Delta \delta} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{WB^2}{\sqrt{2\pi}N\Delta \delta} \right) \right\rceil + 1,
 \end{equation}
 with probability at least $1-\delta$.
 

@@ -62,7 +62,7 @@ In the canonical FL formulation, a central server orchestrates the training proc
 A second important aspect of FL is that it limits the direct disclosure of personal information. Keeping records at their original location is naturally aligned with the principle of \emph{data minimization}, according to which personal information should be limited to what is necessary for a specified purpose~\cite{eu_gdpr_2016,eu_regulation_2018_1725,TRUONG2021102402}. This characteristic has made FL particularly attractive in privacy-sensitive domains such as healthcare and finance~\cite{Rieke2020,ZHANG2021106775,10.1145/3298981}. However, as we discuss in more detail in Section~\ref{sec:privacy_in_fl}, ensuring data locality is not enough to guarantee privacy.
 \subsection{Federated Averaging}
 
-We now formalize the federated learning setting, following the original formulation of \citeA{pmlr-v54-mcmahan17a}. Let $\mathcal{U}=\{1,\dots,U\}$ denote a finite set of participants, commonly referred to as clients, users, or devices, coordinated by a central server. The objective is to train a single global machine learning model with parameters $\theta\in\mathbb{R}^d$. Each client $u\in\mathcal{U}$ holds a local dataset $\mathcal{D}_u=\{(\mathbf{x}_i^u, y_i^u)\}_{i=1}^{N_u}$, where $N_u = |\mathcal{D}_u|>0$ denotes the number of samples available at client $u$. Local datasets may differ both in size and in their underlying data distributions, reflecting the statistical heterogeneity that is typical of federated learning scenarios.
+We now formalize the federated learning setting, following the original formulation of \citeA{pmlr-v54-mcmahan17a}. Let $\mathcal{U}=\{1,\dots,U\}$ denote a finite set of participants, commonly referred to as clients, users, or devices, coordinated by a central server. The objective is to train a single global machine learning model with parameters $\theta\in\mathbb{R}^d$. Each client $u\in\mathcal{U}$ holds a local dataset $\mathcal{D}_u=\{(\x_u(i), y_u(i))\}_{i=1}^{S_u}$, where $S_u = |\mathcal{D}_u|>0$ denotes the number of samples available at client $u$. Local datasets may differ both in size and in their underlying data distributions, reflecting the statistical heterogeneity that is typical of federated learning scenarios.
 
 The goal of federated learning is to minimize a global empirical risk obtained by aggregating the local objectives of the clients:
 
@@ -79,13 +79,13 @@ The local objective is typically written as an empirical risk minimization (ERM)
 \begin{equation}
 \mathcal{L}_u(\theta)
 =
-\frac{1}{N_u}
-\sum_{i=1}^{N_u}
-\ell(\theta;\mathbf{x}_i^u,y_i^u),
+\frac{1}{S_u}
+\sum_{i=1}^{S_u}
+\ell(\theta;\x_u(i),y_u(i)),
 \end{equation}
-where $\ell(\theta;\mathbf{x}_i^u,y_i^u)$ is the loss incurred by the model with parameters $\theta$ on the $i$-th sample of client $u$.
+where $\ell(\theta;\x_u(i),y_u(i))$ is the loss incurred by the model with parameters $\theta$ on the $i$-th sample of client $u$.
 
-The original algorithm proposed to solve this optimization problem is Federated Averaging (FedAvg) \cite[Algorithm~1]{pmlr-v54-mcmahan17a}, an iterative procedure performed over $T$ communication rounds. Algorithm~\ref{algo:fl-framework} presents the general FL framework. The server initializes the global model $\model^0$ (line 1) and, at each round $t$, selects a non-empty subset of clients $\clients^t\subseteq\clients$ (line 3), sends them the current global model $\model^t$ (line 4), and aggregates the returned local models $\model_u^t$ (line 6). For FedAvg, client $u$ returns $\model_u^t=\model_u^t(K)$, where $\model_u^t(0)=\model^t$ and $K=E\lceil N_u/B\rceil$ is its number of local optimization steps (Algorithm~\ref{algo:fedavg}). 
+The original algorithm proposed to solve this optimization problem is Federated Averaging (FedAvg) \cite[Algorithm~1]{pmlr-v54-mcmahan17a}, an iterative procedure performed over $T$ communication rounds. Algorithm~\ref{algo:fl-framework} presents the general FL framework. The server initializes the global model $\model^0$ (line 1) and, at each round $t$, selects a non-empty subset of clients $\clients^t\subseteq\clients$ (line 3), sends them the current global model $\model^t$ (line 4), and aggregates the returned local models $\model_u^t$ (line 6). For FedAvg, client $u$ returns $\model_u^t=\model_u^t(K)$, where $\model_u^t(0)=\model^t$ and $K=E\lceil S_u/B\rceil$ is its number of local optimization steps (Algorithm~\ref{algo:fedavg}). 
 
 % Thus, $K$ may differ across clients. A weighted-averaging aggregation rule for the selected clients is
 % \begin{equation}
@@ -94,9 +94,9 @@ The original algorithm proposed to solve this optimization problem is Federated 
 %     \sum_{u\in\clients^t}
 %     \frac{p_u}{\sum_{v\in\clients^t}p_v}\model_u^t.
 % \end{equation}
-% With dataset-size weights, this gives each selected client weight $N_u/\sum_{v\in\clients^t}N_v$. Other aggregation rules can be substituted in the general framework.
+% With dataset-size weights, this gives each selected client weight $S_u/\sum_{v\in\clients^t}N_v$. Other aggregation rules can be substituted in the general framework.
 
-% Throughout Algorithms~\ref{algo:fl-framework} and~\ref{algo:fedavg}, $T$, $E$, and $B$ are positive integers denoting the number of communication rounds, the number of local epochs, and the maximum mini-batch size, respectively, and $\eta>0$ is the learning rate. The map $\localupdaterule^u(\model^t,\dataset_u;B,E,\eta)$ denotes client $u$'s local training procedure. In Algorithm~\ref{algo:fedavg}, each epoch uses a shuffled partition $\mathcal{B}$ of $\dataset_u$ into $\lceil N_u/B\rceil$ non-empty batches; the final batch is retained even when it contains fewer than $B$ records. Gradients are taken with respect to the model parameters.
+% Throughout Algorithms~\ref{algo:fl-framework} and~\ref{algo:fedavg}, $T$, $E$, and $B$ are positive integers denoting the number of communication rounds, the number of local epochs, and the maximum mini-batch size, respectively, and $\eta>0$ is the learning rate. The map $\localupdaterule^u(\model^t,\dataset_u;B,E,\eta)$ denotes client $u$'s local training procedure. In Algorithm~\ref{algo:fedavg}, each epoch uses a shuffled partition $\mathcal{B}$ of $\dataset_u$ into $\lceil S_u/B\rceil$ non-empty batches; the final batch is retained even when it contains fewer than $B$ records. Gradients are taken with respect to the model parameters.
 
 FedAvg represents the canonical algorithmic formulation of federated learning. Since its introduction, many variants have been proposed, modifying different components of the protocol, including the client optimizer, the server aggregation rule, the client sampling strategy, and the communication pattern~\cite{reddi2021adaptivefederatedoptimization}. This line of work shows that federated learning should not be understood as a single fixed algorithm, but rather as a flexible framework for distributed optimization under data locality constraints. At the same time, this flexibility is needed because the federated setting departs from the assumptions of conventional centralized training. Clients may hold data drawn from different distributions~\cite{Li2020On, marfoq2021federated, wang_client, scaffold}, operate under different computational~\cite{li2019fedmdheterogenousfederatedlearning,FjORD} and network conditions \cite{caldas2019expandingreachfederatedlearning, chen_efficient, ALMANIFI2023100742}, participate intermittently \cite{ribeiro_client_corr, rodio_clients, sun_participation}, and have different privacy requirements \cite{brendan2018learning, Fu_dp_dl_review}. As a result, federated learning introduces a set of challenges that are either absent or less pronounced in centralized learning, including statistical and system heterogeneity \cite{ye_review_het_fl}, fairness \cite{Vucinich_fairness, Shi_fairness}, personalization \cite{tan_personalization}, robustness \cite{Uddin_robustness}, and privacy \cite{fu_privacy}.
 
@@ -167,7 +167,7 @@ FedAvg represents the canonical algorithmic formulation of federated learning. S
       }
   }
 
-  \Return{$\model_u^t(K)$}, where $K=\left\lceil\frac{N_u}{B} \right\rceil$\;
+  \Return{$\model_u^t(K)$}, where $K=E\left\lceil\frac{S_u}{B} \right\rceil$\;
   \end{algorithm2e}
 
 \subsection{Challenges in Federated Learning}
@@ -548,6 +548,8 @@ samples in a batch. Chapter~\ref{chap:vgia} then investigates
 the previously overlooked problem of verifiability and
 introduces a method that certifies the exact isolation
 of a private sample before reconstructing it analytically.
+
+% \input{introduction/dra_comparison}
 
 
 

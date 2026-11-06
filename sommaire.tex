@@ -8,8 +8,10 @@
 \usepackage{lipsum}
 \usepackage{dsfont}
 \usepackage{booktabs}
+\usepackage{array,longtable}
 \usepackage{multirow}
 \usepackage{wrapfig}
+\usepackage{placeins}
 \usepackage{footnotehyper}
 \newcommand{\thesisenglishnames}{%
   \renewcommand{\bibname}{References}%
@@ -203,10 +205,10 @@
   \listoffigures
 %. \listoftables
 
-  \renewcommand{\listtheoremname}{List of Definitions}
-  \listoftheorems[ignoreall,show={definition}]
+  % \renewcommand{\listtheoremname}{List of Definitions}
+  % \listoftheorems[ignoreall,show={definition}]
 
-  \renewcommand{\listtheoremname}{List of Examples}
+  % \renewcommand{\listtheoremname}{List of Examples}
   \listoftheorems[ignoreall,show={example}]
 
   \listofalgorithms
