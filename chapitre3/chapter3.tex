@@ -8,7 +8,7 @@ This chapter is based on our paper \citeA{ctp_paper}, published at the Forty-Fir
 
 In Section~\ref{sec:dra}, we discussed how federated learning is vulnerable to data reconstruction attacks (DRAs), in which an adversary attempts to recover the private training records of a client from the information exchanged during training. Despite substantial progress in this area, existing attacks present important limitations. Optimization-based methods generally struggle as the number of samples contributing to an update increases, while several malicious-server attacks rely on auxiliary data or prior knowledge of the clients' data distribution. Analytical attacks can instead provide exact reconstruction, but existing approaches are difficult to scale to large batches and are particularly ineffective on low-dimensional data. Consequently, no existing approach simultaneously provides exact reconstruction, scales to large batches, and remains effective on low-dimensional tabular data without relying on strong auxiliary assumptions.
 
-This last limitation is particularly relevant because most reconstruction attacks have been developed and evaluated primarily on image data, whereas many privacy-sensitive applications, including clinical and financial applications, rely on tabular records. 
+This last limitation is particularly relevant because most reconstruction attacks have been developed and evaluated primarily on image data, whereas many privacy-sensitive applications, including healthcare and finance applications, rely on tabular records. 
 
 Motivated by these observations, in this chapter we consider a malicious-server setting, in which the server can modify the model parameters sent to a targeted client in order to amplify privacy leakage. We first provide a geometric interpretation of existing sparsity-based analytical attacks and show that their ability to isolate individual records is fundamentally constrained by the dimensionality of the input space. We then introduce a different reconstruction strategy that combines a geometric search in the feature space with precise control over each sample's contribution to the client's gradients. The central idea is to progressively isolate individual records within strips delimited by parallel hyperplanes and reconstruct them from the changes observed as these hyperplanes move across the input space. By parallelizing this search across the neurons of a fully connected layer and refining it over multiple communication rounds, the attacker can progressively recover the complete client batch without requiring auxiliary data or prior knowledge of its distribution.
 
@@ -122,7 +122,7 @@ Other analytical attacks rely instead on differences between activation sets to 
 
 The sparsity-based attacks proposed by \citeA{boenischWhenCuriousAbandon2023, ZHANG2023119421} attempt to modify the parameters of the first FC layer so that each neuron in the layer is activated only by a single input.
 Given the local dataset $\dataset=\{(\x_1, y_1) \dots, (\x_n, y_n)\}$, neuron $i$ is activated only by input $\x_j$ if $\W_i \x_j+b_i>0$ and $\W_i \x_k+b_i<0$ for $k \in \{1, \dots, n\}\setminus \{j\}$.
-In this section we provide a geometric interpretation of the problem and demonstrate that the accuracy of sparsity-based attacks is fundamentally constrained by the dimensionality of the input they aim to reconstruct.
+In this section, we provide a geometric interpretation of the problem and demonstrate that the accuracy of sparsity-based attacks is fundamentally constrained by the dimensionality of the input they aim to reconstruct.
 
 Consider the set of inputs for which the activation value of neuron $i$ is equal to $0$, i.e., $    \mbox{$\{ \x \in \mathbb{R}^d \mid \W_i\x + b_i = 0 \}$}$.
 This set is a hyperplane in the Euclidean space $\mathbb R^d$ orthogonal to the vector $\W_i$.
@@ -163,7 +163,7 @@ Unlike previous works \cite{fowlRobbingFedDirectly2021, wenFishingUserData2022a,
 We suppose that clients follow the FedSGD protocol and at each round compute a full-batch gradient update. 
 \subsection{Locate and Reconstruct the Inputs}\label{sec:loc_and_rec}
 
-\francesco{Check if to remove the observation construction and focus on $g_i$}
+\francesco{focused now on $g_i$, no need to use $o_i$ as in the original paper}
 
 Consider that the client under attack has dataset $\dataset$ with corresponding inputs $\dataset_{\x}$.
 
@@ -195,12 +195,15 @@ tested by the attacker, if neuron $i$ is activated by the input $\x_j$ for a giv
 % where $t \in \{1,\dots T\}$ indicates the communication round.
 \end{assumption}
 
-According to \eqref{eq:obs_derivation}, for a given bias value $b^{a}_{i,k}$, the server observes the client's aggregate gradient $\o_k = \sum_{j=1}^B \alpha_{j,k} \x_j$. Given hyperplanes $\Win_i \x + b^{a}_{i,k} = 0$ and $\Win_i \x + b^{a}_{i,k+1} = 0$, the attacker can determine whether they enclose at least one point by comparing $\o_{k}$ and $\o_{k+1}$. Indeed, if there is no input point between the two hyperplanes, the same set of inputs activates neuron~$i$ and $\alpha_{i,k} = \alpha_{i,k+1}$ (because of Assumption~\ref{ass:grad}), so $\o_k=\o_{k+1}$. If $\o_k\neq\o_{k+1}$, then the server knows that there is at least one input in between and, by binary search, can progressively isolate the inputs as long as their projections along the direction $(\W_i^{a})^\intercal$ differ by more than a threshold~$\varepsilon$ (see Appendix~\ref{app:bound_on_rounds} for its configuration rule).
+According to Equation~\eqref{eq:aggr_obs}, for a given bias value $b^{a}_{i,k}$, the server observes the client's weight and bias gradients $\g_k = \frac{1}{B}\sum_{j=1}^B\frac{\partial\loss_j}{\partial b_i^a}\x_j$
+and $h_k = \frac{1}{B}\sum_{j=1}^B\frac{\partial\loss_j}{\partial b_i^a}$, respectively. Given hyperplanes $\Win_i \x + b^{a}_{i,k} = 0$ and
+$\Win_i \x + b^{a}_{i,k+1} = 0$, the attacker can detect the presence of inputs between them by comparing the corresponding gradient observations. Indeed, if no input lies between the two hyperplanes, the same set of inputs activates neuron~$i$ and, under Assumption~\ref{ass:grad}, their gradient contributions remain unchanged, yielding $\g_k = \g_{k+1}$ and $h_k = h_{k+1}$. Consequently, if $\g_k\neq\g_{k+1}$ or $h_k\neq h_{k+1}$, the server knows that at least one input lies between the two hyperplanes and, by binary search, can progressively isolate individual inputs, provided that their gradient contributions do not cancel during the search and their projections along the direction $(\W_i^{a})^\intercal$ differ by more than a threshold~$\varepsilon$
+(see Appendix~\ref{app:bound_on_rounds} for its configuration rule).
 
-Once the hyperplanes have been positioned, the attacker can reconstruct the inputs by exploiting the differences between consecutive gradient observations. For a bias value $\hat b^a_{i,k}$, let $\mathcal{A}_k = \{j \in \{1,\ldots,B\} \mid \W_i^a \x_j + \hat b^a_{i,k} > 0\}$ denote the set of indices of samples activating neuron $i$.
-Consider two consecutive bias values $\hat b^a_{i,k}$ and $\hat b^a_{i,k+1}$ defining a strip isolating exactly one sample $\x_{k+1}$, such that $\mathcal{A}_{k+1} = \mathcal{A}_k \cup \{k+1\}$.
+Once the hyperplanes have been positioned, the attacker can reconstruct the inputs by exploiting the differences between consecutive gradient observations. For a bias value $\hat b^a_{i,k}$, let $\mathcal{A}_k = \{j \in \{1,\ldots,B\} \mid \W_i^a \x_j + \hat b^a_{i,k} > 0\}$ denote the set of indices of samples activating neuron~$i$. For convenience, we relabel the inputs according to the order in which they activate the neuron as the bias increases. Consider two consecutive bias values $\hat b^a_{i,k} < \hat b^a_{i,k+1}$ defining a strip isolating exactly one sample $\x_{k+1}$, such that $\mathcal{A}_{k+1} = \mathcal{A}_k \cup \{k+1\}$.
 
-Under Assumption~\ref{ass:grad}, the gradient contribution of each previously activated sample remains constant as the hyperplane moves. Consequently, the differnce between the bias gradients observed at the two positions cancels the contributions of all samples in $\mathcal{A}_k$, yielding
+Under Assumption~\ref{ass:grad}, the gradient contribution of each previously activated sample remains constant as the hyperplane moves. Consequently, the difference between the bias gradients observed at the two positions cancels the contributions of all samples in $\mathcal{A}_k$, yielding
+
 
 \begin{equation}
     h_{k+1}-h_k
@@ -224,9 +227,11 @@ Under Assumption~\ref{ass:grad}, the gradient contribution of each previously ac
 %     = n(h_{k+1}-h_k).
 % \end{equation}
 
-where $h_k$ denotes the gradient of the average loss with respect to $b_i^a$ at bias $\hat b^a_{i,k}$, i.e. $h_k ={\partial \loss }/{\partial b^{a}_{i}}$.
 
-Similarly, let $\g_k$ denote the gradient of the average loss with respect to $\W_i^a$ at the same bias. Using the relationship between weight and bias gradients established in Equation~\eqref{eq:aggr_obs}, we obtain
+Similarly, exploiting the relationship between weight and
+bias gradients established in Equation~\eqref{eq:aggr_obs},
+the difference between the corresponding weight gradients
+yields
 \begin{equation}
     \g_{k+1}-\g_k
     = \frac{1}{B}\left(
@@ -298,7 +303,7 @@ function. Given a sample $(\x_j, y_j)$, we have
     \right).
 \end{equation*}
 Simple calculations (App.~\ref{app:partial_derivative})
-show that if sample $j$ activates neuron $i$, then
+show that if sample $\x_j$ activates neuron $i$, then
 \begin{equation}
 \label{eq:part_loss_bias}
     \frac{\partial{\loss_j}}{\partial{b^{a}_i}}
@@ -368,83 +373,120 @@ has control over all model parameters.
 \subsection{Parallel Search}
 \label{sec:parallel}
 
-We now present the complete version of our attack. So far, we have described a method 
-in which the attacker tests a different bias value for neuron $i$ in different rounds. 
-%in the case of a single neuron.
-This approach can be parallelized across all the $N$ neurons in the layer, significantly reducing the number of required communication rounds.
-The procedure is described in Algorithm~\ref{algo:parallelattack}.
+
+We now present the complete version of our attack. So far, we have described a method in which the attacker tests different bias values for a single neuron across multiple rounds. By assigning identical input weights to the attacked neurons, the search can be parallelized across all $N$ neurons in the layer, significantly reducing the number of required communication rounds. The complete procedure is described in Algorithm~\ref{algo:parallelattack}.
+
+The initial search space for the bias values, $[l_1,u_1]$, is determined based on the range of possible input feature values and the selected hyperplane direction. In the first communication round, the attacker tests $N$ equally spaced bias values, dividing the interval into $N-1$ equal-length subintervals. The procedure UpdateSearchState in Algorithm~\ref{algo:update_search} identifies which subintervals require further exploration by comparing consecutive weight and bias gradient observations. Subintervals containing no inputs, as well as those whose size becomes smaller than the threshold~$\varepsilon$, are discarded.
+
+At each round, $\mathcal{I}$ represents the set of remaining subintervals. The attacker tests $N$ new bias values within these subintervals, distributing them as evenly as possible. More precisely, if $N$ cannot be evenly divided among the subintervals, the extra bias values are assigned to the longer intervals. If the number of subintervals exceeds $N$, only the $N$ longest ones are refined in the current round, while the remaining intervals are preserved for subsequent rounds. This procedure, called UpdateHyperplanes, is detailed in Algorithm~\ref{algo:update_hp}.
+
+The search terminates when no subinterval requires further exploration or the available communication rounds are exhausted. The attacker then reconstructs the inputs using Equation~\eqref{eq:input_rec}, considering consecutive gradient observations associated with subintervals of width at most $\varepsilon$ and with nonzero bias-gradient differences.
 
 
-
-The initial search space for the bias values, $[l_1, u_1]$, is determined based on the range of possible input feature values. In the first communication round, this interval is divided into $N$ equal-length subintervals. The procedure UpdateSearchState in Algorithm~\ref{algo:update_search} identifies which subintervals require further exploration. Subintervals containing no inputs, as well as those whose size becomes smaller than the threshold~$\varepsilon$, are discarded.
-
-At each round, $\mathcal{I}$ represents the set of remaining subintervals. The attacker tests $N$ new bias values within these subintervals, distributing the values roughly evenly among them. More precisely, if $N$ cannot be evenly divided among the subintervals, the extra bias values are assigned to the longer intervals. This procedure, called UpdateHyperplanes, is detailed in Algorithm~\ref{algo:update_hp}.
-
-
+\
 \begin{algorithm2e}[t]
 \caption{Parallel attack}\label{algo:parallelattack}
 \SetKw{Break}{break}
-\KwInput{$[l_1, u_1]$ initial search space of bias values, the set of attack rounds $\mathcal{T}=\{1,...,T\}$}
+\KwInput{$[l_1,u_1]$ initial search space of bias values,
+the set of attack rounds $\mathcal{T}=\{1,\ldots,T\}$,
+threshold $\varepsilon$}
 
 $\obs \leftarrow \{\}$\;
-$\mathcal I \leftarrow \{[l_1, u_1]\}$\;
-% Draw a hyperplane $w\in \real^d$ and a vector $v\in \real^C$, set each row of $\Win$ to $w$ and each column of $\Wout$ to $v$
-{ Draw a vector $\mathbf{w}\in \real^d$ and a vector $\mathbf{v}\in \real^C$, set each row of $\Win$ to $\mathbf{w}$ and each column of $\Wout$ to $\mathbf{v}$}\;
-Set all entries of $\bout$ to the same large value\;
-% $\bout$ set to large equal values
-\For{$t \in \{1,\ldots,T\}$}{
-     \If{$\mathcal{I} = \emptyset$}{
+$\intervals \leftarrow \{[l_1,u_1]\}$\;
+
+Draw a vector $\mathbf{w}\in\real^d$ and a vector
+$\mathbf{v}\in\real^C$, set each row of $\Win$ to
+$\mathbf{w}$ and each column of $\Wout$ to $\mathbf{v}$\;
+Set all entries of $\bout$ to the same sufficiently large value\;
+
+\For{$t\in\mathcal{T}$}{
+    \If{$\intervals=\emptyset$}{
         \Break\;
     }
-    $\bin \leftarrow \mathrm{UpdateHyperplanes}(\mathcal{I})$\;
+    $\bin \leftarrow
+    \mathrm{UpdateHyperplanes}(\intervals,t)$\;
     \label{line:udpate_hyperplane}
-    server sends malicious parameters $\theta$ to the client\;
-    server receives gradient updates $\frac{\partial{\loss}}{\partial{\W^{a}}}$ and $\frac{\partial{\loss}}{\partial{\bin}}$\;
-    % server computes $\o_i$ using \eqref{eq:obs_derivation}, $\forall i \in \{1,\dots,N\}$\;
-    % \label{line:computeg}
-    $\obs \leftarrow \obs \cup \{(\g_i, h_i, b_i^{a}), \forall i = \{1, \dots, N\}\}$\;
+
+    Server sends malicious parameters $\theta$ to the client\;
+    Server receives gradient updates
+    $\frac{\partial\loss}{\partial\Win}$
+    and $\frac{\partial\loss}{\partial\bin}$\;
+
+    $\obs \leftarrow \obs \cup
+    \{(\g_i,h_i,b_i^a)\mid i=1,\ldots,N\}$\;
     \label{line:updatestrip}
-    $\obs, \mathcal{I}\leftarrow \mathrm{UpdateSearchState}(\mathcal{G})$\;
+
+    $\obs,\intervals \leftarrow
+    \mathrm{UpdateSearchState}(\obs,\varepsilon)$\;
 }
-Reconstruct the inputs from $\obs$ using \eqref{eq:input_rec}\;
+
+Reconstruct the inputs from consecutive observations
+in $\obs$ with bias separation at most $\varepsilon$
+and nonzero bias-gradient difference, using
+Equation~\eqref{eq:input_rec}\;
 \label{line:reconstruction}
 \end{algorithm2e}
 
+
+
+
 \begin{algorithm2e}[h]
 \caption{UpdateSearchState}\label{algo:update_search}
-\KwInput{The set of strips $\obs$}
+\KwInput{The set of gradient observations $\obs$,
+threshold $\varepsilon$}
 
-$\intervals \leftarrow \{\},\; \obsnew \leftarrow \{\}$\;
-sort $\obs$ by ascending value of the bias values\;
-\For{$i = 2, \dots, |\mathcal{G}|$}{
-    \If{$\g_i \neq \mathbf{g}_{i-1}$}{
-        $\obsnew \leftarrow \obsnew \cup \{\left(\g_i, h_i, \bini\right) \}$\;
-        \If{$b_i - b_{i-1} \ge \varepsilon$}{
-        
-        $\intervals \leftarrow \intervals \cup \{[b_{i-1}^{a}, \bini]\}$\;
-    }
+$\intervals \leftarrow \{\},\;
+\obsnew \leftarrow \{\}$\;
+
+Sort $\obs$ by ascending bias value\;
+
+\For{$i=2,\ldots,|\obs|$}{
+    \If{$\g_i\neq\g_{i-1}$ or $h_i\neq h_{i-1}$}{
+        $\obsnew \leftarrow \obsnew \cup
+        \{(\g_{i-1},h_{i-1},b_{i-1}^a),
+          (\g_i,h_i,b_i^a)\}$\;
+
+        \If{$b_i^a-b_{i-1}^a>\varepsilon$}{
+            $\intervals \leftarrow \intervals \cup
+            \{[b_{i-1}^a,b_i^a]\}$\;
+        }
     }
 }
-Return $\obsnew, \intervals$\;
+Return $\obsnew,\intervals$\;
 \end{algorithm2e}
+
+
+
 
 \begin{algorithm2e}[h]
 \caption{UpdateHyperplanes}\label{algo:update_hp}
-\KwInput{set of search intervals $\mathcal{I} = \{[l_1, u_1],[l_2, u_2],\ldots, [l_k, u_k],\ldots\}$}
+\KwInput{Set of search intervals
+$\intervals=\{[l_1,u_1],\ldots,[l_M,u_M]\}$,
+attack round $t$}
 
-$M = |\mathcal I|$\;
-\eIf{$M = 1$}{
-    $\bin \leftarrow \big\{ l_1 + i \frac{u_1 - l_1}{N+1} | i = 1, \dots, N \big\}$\;
+$M\leftarrow|\intervals|$\;
+$\bin\leftarrow\{\}$\;
+
+\eIf{$t=1$}{
+    $\bin\leftarrow
+    \left\{
+    l_1+i\frac{u_1-l_1}{N-1}
+    \mid i=0,\ldots,N-1
+    \right\}$\;
 }{
-    sort $\intervals$ by descending length $(u_k - l_k)$\;
-    $r \leftarrow N \bmod M,\; q \leftarrow \lfloor N/M\rfloor,\; j \leftarrow 0$\;
-    \For{$k=1,\dots,M$}{
-        \eIf{$k \leq r$}{
-            {\small $\bin_{j:j+q} \leftarrow\{ l_k + i \frac{u_k - l_k}{q + 2} | i = 1, \dots, q+1 \}$}\;
-            $j \leftarrow j + q + 1$\;
-        }{
-            {\small $\bin_{j:j+q-1} \leftarrow\{ l_k + i \frac{u_k - l_k}{q+1} | i = 1, \dots, q \}$}\;
-            $j \leftarrow j + q$\;
+    Sort $\intervals$ by descending length $(u_k-l_k)$\;
+
+    $q\leftarrow\lfloor N/M\rfloor$,
+    $r\leftarrow N\bmod M$\;
+
+    \For{$k=1,\ldots,M$}{
+        $n_k\leftarrow q+\mathbf{1}_{\{k\leq r\}}$\;
+
+        \For{$i=1,\ldots,n_k$}{
+            $\bin\leftarrow\bin\cup
+            \left\{
+            l_k+i\frac{u_k-l_k}{n_k+1}
+            \right\}$\;
         }
     }
 }
@@ -452,13 +494,14 @@ Return $\bin$\;
 \end{algorithm2e}
 
 
+
 \subsection{Complexity Analysis}
-\francesco{To fix. Remove the cost of the observation computation}
 
 To evaluate the time complexity of the attack (Algorithm~\ref{algo:parallelattack}), we decompose the operations performed by the server during each attack round, and subsequently analyze the total computational cost. 
 
-At each round, the server first prepares the malicious hyperplanes for the targeted client (line~6). This procedure requires $\mathcal{O}(n\log n)$ operations, primarily due to the sorting operation on the set of subintervals $\intervals$ of size at most $n$ (line~5 in Algorithm~\ref{algo:update_hp}).\footnote{As we can see from Algorithm~\ref{algo:update_search}, $\intervals$ and $\mathcal{G}_{new}$ consist of non-overlapping intervals, each containing at least one point. Therefore, given a dataset containing $n$ points, we have $|\intervals| \leq n$ and $|\mathcal{G}_{new}| \leq n$.}
-After receiving the gradients from clients, the server then computes $N$ observations $\o_i$ of size $d$, which requires $\mathcal{O}(Nd)$ operations, and adds them to the current set of strips $\mathcal{G}$ (lines~9 and~10). After this step, the size of $\mathcal{G}$ becomes at most $n+N$. To prepare the next-round attack (Algorithm~\ref{algo:update_search}), the server updates the search space over the strips, which involves sorting the set $\mathcal{G}$ and iterating over it to compare vectors $\o_i$. This step incurs a computational cost of $\mathcal{O}(\max((N+n)\log(N+n), (n+N)d))$. 
+At each round, the server first prepares the malicious hyperplanes for the targeted client (Algorithm~\ref{algo:update_hp}). Since the set of search intervals $\intervals$ contains at most $n$ intervals, where $n$ denotes the number of targeted inputs, sorting the intervals and assigning $N$ hyperplane biases requires $\mathcal{O}(n\log n+N)$ operations.\footnote{Each interval retained by Algorithm~\ref{algo:update_search} corresponds to a change in the observed gradients and therefore contains at least one input projection. Consequently, the number of such intervals is at most $n$.} 
+
+After receiving the gradients from the client, the server adds the $N$ corresponding weight and bias gradient observations to the current set $\mathcal{G}$. Since Algorithm~\ref{algo:update_search} retains at most two observations per interval containing a detectable gradient change, the size of $\mathcal{G}$ becomes at most $2n+N$. To prepare the next-round attack (Algorithm~\ref{algo:update_search}), the server updates the search space by sorting $\mathcal{G}$ and iterating over it to compare consecutive weight and bias gradients $\g_i$ and $h_i$. This step incurs a computational cost of $\mathcal{O}(\max((N+n)\log(N+n), (n+N)d))$.
 
 We then analyze the number of rounds $T$ required to isolate all inputs (i.e., achieve full-batch recovery) with high probability. Assuming that the hyperplane $\mathbf{w}$ is drawn from a standard normal distribution and that $N \geq n$, we show that $T$ is $\mathcal{O}(\log \frac{n}{N})$ when the threshold $\epsilon$ is set to $\mathcal{O}(1/n^2)$ (Appendix~\ref{app:bound_on_rounds}).
 
@@ -475,7 +518,7 @@ For tabular data, we evaluate the attack on the Human Activity Recognition Using
 
 Each client trains a two-layer fully connected neural network (FC-NN). Unless stated otherwise, the first layer contains $N=1000$ neurons. We assume that training is performed using FedSGD with full-batch updates.
 
-For image datasets, we consider an input to be perfectly reconstructed when its structural similarity index (SSIM) with respect to the original image is at least $0.99$. Figures~\ref{fig:images_examples1} and~\ref{fig:images_examples2} provide examples of reconstructed images on ImageNet. For tabular data, an input is considered perfectly reconstructed when the L2-norm of the difference between the original and reconstructed data points is smaller than $0.1$.
+For image datasets, we consider an input perfectly reconstructed when its structural similarity index (SSIM) with respect to the original image is at least $0.99$. Figures~\ref{fig:images_examples1} and~\ref{fig:images_examples2} provide examples of reconstructed images on ImageNet. For tabular data, an input is considered perfectly reconstructed when the L2-norm of the difference between the original and reconstructed data points is smaller than $0.1$.
 
 \begin{figure*}
     \centering
@@ -485,7 +528,8 @@ For image datasets, we consider an input to be perfectly reconstructed when its 
 \end{figure*}
 
 
-We compare our method against the \emph{Curious Abandon Honesty} (CAH) attack~\cite{boenischWhenCuriousAbandon2023}. To ensure a fair comparison with our iterative attack, we allow CAH to operate across multiple communication rounds, sampling new random weights at each round. Each experiment is repeated three times using different random seeds to assess the consistency of the results. Additional details on the configuration and parameter initialization of both attacks are provided in Appendix~\ref{app:model_init}.
+We compare our method against the \emph{Curious Abandon Honesty} (CAH) attack~\cite{boenischWhenCuriousAbandon2023}. To ensure a fair comparison with our iterative attack, we extend CAH to multiple communication rounds, sampling new random weights at each round. Each experiment is repeated three times with different random seeds to assess the consistency of the results. Additional experiments investigating the effect of multiple local steps and noisy updates are reported in Appendices~\ref{par:local_steps} and~\ref{app:noise}, respectively. Further details on the experimental configurations and parameter initialization of both attacks are provided in Appendix~\ref{app:model_init}.
+
 
 
 
@@ -540,11 +584,11 @@ In contrast, across all datasets, the fraction of samples reconstructed by CAH d
         \caption{CIFAR-10}
         \label{fig:rounds_eff_cifar}
     \end{subfigure}
-    \caption{Percentage of perfectly reconstructed inputs as a function of the number of communication rounds on ImageNet, HARUS, and CIFAR-10, using a two-layer FC-NN with $N=1000$ neurons in the first layer. The batch size is fixed to $1,024$ for ImageNet, $4096$ for HARUS, and $2048$ for CIFAR-10.}
-    \label{fig:batch_size_effect}
+    \caption{Percentage of perfectly reconstructed inputs as a function of the number of communication rounds on ImageNet, HARUS, and CIFAR-10, using a two-layer FC-NN with $N=1000$ neurons in the first layer. The batch size is fixed to $1024$ for ImageNet, $4096$ for HARUS, and $2048$ for CIFAR-10.}
+    \label{fig:rounds_effect}
 \end{figure*}
 
-Figures~\ref{fig:rounds_eff_imagenet}, \ref{fig:rounds_eff_harus}, and~\ref{fig:rounds_eff_cifar} illustrate the effect of the communication budget on the reconstruction performance for large batches of $1,024$, $4096$, and $2048$ samples on ImageNet, HARUS, and CIFAR-10, respectively. After the first communication round, both attacks recover only a small fraction of the targeted batch. However, as additional rounds become available, the reconstruction rate of our method increases rapidly, eventually reaching complete reconstruction on all three datasets. This behavior reflects the iterative nature of our parallel search, where the information collected at each round identifies the regions that still contain unresolved samples and guides the placement of new hyperplanes in subsequent rounds.
+Figures~\ref{fig:rounds_eff_imagenet}, \ref{fig:rounds_eff_harus}, and~\ref{fig:rounds_eff_cifar} illustrate the effect of the communication budget on the reconstruction performance for large batches of $1024$, $4096$, and $2048$ samples on ImageNet, HARUS, and CIFAR-10, respectively. After the first communication round, both attacks recover only a small fraction of the targeted batch. However, as additional rounds become available, the reconstruction rate of our method increases rapidly, eventually reaching complete reconstruction on all three datasets. This behavior reflects the iterative nature of our parallel search, where the information collected at each round identifies the regions that still contain unresolved samples and guides the placement of new hyperplanes in subsequent rounds.
 
 In contrast, the baseline benefits only marginally from additional communication rounds. Repeating the attack allows it to explore new randomly sampled directions and potentially isolate additional samples, but its reconstruction remains restricted to inputs that can be separated from the rest of the batch by a single hyperplane. Consequently, additional rounds cannot overcome the geometric limitation characterized in Section~\ref{sec:limit}, whereas our attack can progressively isolate samples that cannot be recovered through a sparsity-based strategy.
 
@@ -570,11 +614,11 @@ In contrast, the baseline benefits only marginally from additional communication
         \caption{CIFAR-10}
         \label{fig:heatmap_cifar}
     \end{subfigure}
-    \caption{Percentage of perfectly reconstructed inputs as a function of the number of communication rounds on ImageNet, HARUS, and CIFAR-10, using a two-layer FC-NN with $N=1000$ neurons in the first layer. The batch size is fixed to $1,024$ for ImageNet, $4096$ for HARUS, and $2048$ for CIFAR-10.}
+    \caption{Percentage of perfectly reconstructed inputs as a function of batch size and number of communication rounds on ImageNet, HARUS, and CIFAR-10, using a two-layer FC-NN with $N=1000$ neurons in the first layer.}
     \label{fig:heatmaps}
 \end{figure*}
 
-Figures~\ref{fig:heatmap_imagenet}, \ref{fig:heatmap_harus}, and~\ref{fig:heatmap_cifar} provide a more complete view of the relative performance of our attack and CAH across different batch sizes and communication budgets. Two key trends consistently emerge across the three datasets. First, the performance gap increasingly favors our attack as both the batch size and the number of communication rounds grow. The largest differences are therefore observed in the large-batch, multi-round regime, reaching $97.75$ percentage points on HARUS after 50 rounds for a batch of $4096$ samples and approximately $99$ percentage points on CIFAR-10 after 20 rounds for a batch of $2048$ samples. On ImageNet, our attack similarly outperforms CAH across all the evaluated multi-round settings.
+Figures~\ref{fig:heatmap_imagenet},~\ref{fig:heatmap_harus}, and~\ref{fig:heatmap_cifar} provide a more complete view of the relative performance of our attack and CAH across different batch sizes and communication budgets. Two key trends consistently emerge across the three datasets. First, the performance gap increasingly favors our attack as both the batch size and the number of communication rounds grow. The largest differences are therefore observed in the large-batch, multi-round regime, reaching $97.75$ percentage points on HARUS after 50 rounds for a batch of $4096$ samples and approximately $99$ percentage points on CIFAR-10 after 20 rounds for a batch of $2048$ samples. On ImageNet, our attack similarly outperforms CAH across all the evaluated multi-round settings.
 
 Second, the different regions of the heatmaps highlight the regimes in which the two approaches are most effective. CAH can achieve better performance for small batches and, particularly on image data, during the first communication round. This initial advantage relies on its ability to explore multiple random directions simultaneously, increasing the probability of immediately isolating some inputs. Moreover, the trap weights initialization requires the attacker to have access to some representative data to tune some hyperparameters (see App.~\ref{app:model_init}), whereas our attack does not assume access to such auxiliary information (see Appendix~\ref{app:model_init}). These advantages are most beneficial in the small-batch and one-shot regimes, but rapidly diminish as the batch size grows. Conversely, the large-batch, multi-round region increasingly favors our attack, since additional communication rounds allow the geometric search to progressively refine the unexplored intervals and isolate samples that cannot be separated through the sparsity-based strategy of CAH. The consistent behavior across HARUS, CIFAR-10, and ImageNet therefore confirms that our approach is particularly effective in the large-batch regime.
 
@@ -680,47 +724,10 @@ Our results indicate that the attack remains highly effective in both settings. 
     \end{tabular}
 \end{table}
 
-\subsubsection{Effect of Multiple Local Steps}\label{sec:local_steps_effect}
-
-We next relax the full-batch FedSGD assumption and consider a setting in which the client performs $K>1$ local gradient steps before returning its update to the server. As discussed later in Section~\ref{sec:conclusions}, this setting makes reconstruction more challenging because both $\Win$ and $\bin$ are updated during local training. Consequently, the directions and positions of the hyperplanes change across local steps, preventing the attacker from maintaining the precise geometric partition used in the full-batch setting.
-
-To mitigate this effect, we adapt the malicious model so that the updates of the attacked layer remain small relative to the magnitude of its parameters. In particular, we aim to keep the gradients $\frac{\partial \loss}{\partial \Win}$ and $\frac{\partial \loss}{\partial \bin}$ sufficiently small so that the corresponding hyperplanes move only slightly during local training. Since observations obtained after multiple local steps are no longer expected to coincide exactly, we also replace the exact comparison used in the original attack with an approximate criterion. The complete parameter initialization and implementation details are provided in Appendix~\ref{par:local_steps}.
-
-We evaluate this extension on CIFAR-10 by considering one local epoch divided into multiple minibatch updates. The targeted client holds $n=1024$ images, where $n$ denotes the size of the client's local dataset and is distinct from the minibatch size $B$. We vary the minibatch size as $B\in\{2^3,2^4,\ldots,2^{10}\}$, resulting in $K=n/B$ local steps, and use a learning rate of $10^{-4}$.
-
-Figure~\ref{fig:minibatch} shows that reconstruction becomes progressively more difficult as the number of local steps increases. Nevertheless, our attack remains effective in the multi-step setting, recovering up to approximately $35\%$ of the client's images, whereas CAH remains below $20\%$ under the same experimental conditions. We also consider a more demanding setting than the original evaluation of CAH~\cite{boenischWhenCuriousAbandon2023}, which uses $K=5$ local steps and a local dataset of $n=200$ samples. These results provide preliminary evidence that the attack can tolerate multiple minibatch updates within one local epoch, although extending it to cumulative updates over multiple local epochs remains an open problem.
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=0.6\linewidth]{assets/chapter_3/cifar/minibatch_effect.png}
-    \caption{Percentage of perfectly reconstructed CIFAR-10 inputs as a function of the number of local steps $K$. The client dataset contains $1024$ images, and the training batch size is $B=n/K$. The reconstruction is evaluated after $50$ communication rounds.}
-    \label{fig:minibatch}
-\end{figure}
-
-\francesco{verifica di nuovo questi risultati e se mantenerli nella tesi}
-
-\subsubsection{Effect of Noise}\label{sec:exp_noise}
-
-To assess the robustness of our attack, we conduct experiments in the presence of noise, which may arise from imperfections in real-world communication channels or from defense mechanisms implemented by the client to defend against privacy attacks. Adding noise directly affects the gradient observations used by our attack and therefore interferes with both the localization and reconstruction of individual samples.
-
-To improve robustness in this setting, the malicious server can adapt the model parameters to increase the magnitude of the gradients carrying information about the client inputs. This improves the signal-to-noise ratio of the observations available to the attacker and reduces the relative influence of the perturbation. Interestingly, this modification follows the opposite principle from the one used in the multiple-local-step setting: there, the objective is to keep the attacked-layer gradients small in order to preserve the hyperplane positions during local training, whereas here the objective is to amplify them so that the data-dependent signal remains distinguishable from the added noise. The corresponding parameter initialization is detailed in Appendix~\ref{app:noise}.
-
-Figure~\ref{fig:noise_effect} reports the reconstruction performance for different communication budgets and levels of Gaussian noise. The targeted client holds $1024$ CIFAR-10 images and computes a full-batch FedSGD update using a learning rate of $10^{-4}$. As expected, increasing the noise level reduces the fraction of perfectly reconstructed samples. Nevertheless, our attack remains substantially more effective than CAH across the evaluated noise levels. While the reconstruction rate of our method decreases progressively as stronger noise is introduced, CAH does not recover any sample for either of the considered non-zero noise levels, with the corresponding curves overlapping in Figure~\ref{fig:noise_effect}. As a result, our method retains a reconstruction advantage of almost $40$ percentage points in the tested noisy settings.
-
-
-
-\begin{figure}[h]
-    \includegraphics[width=0.7\linewidth]{assets/chapter_3/cifar/dp_effect.png}
-    \centering
-    \caption{Percentage of perfectly reconstructed CIFAR-10 inputs as a function of the number of communication rounds under different levels of Gaussian noise variance $\sigma$. The targeted client holds $1024$ images and trains a two-layer FC-NN with $N=1000$ neurons in the first layer using full-batch FedSGD.}
-    \label{fig:noise_effect}
-\end{figure}
-
-
 
 \subsubsection{Effect of the Number of Hidden Layers}
 
-As discussed in Section~\ref{sec:our_attack}, our method can be easily adapted to any fully connected neural network with $L$ layers with the ReLU activation function. The extension is described in detail in Appendix~\ref{app:gener_nn}. Here, we present the results on ImageNet using models with 1, 2, 3, and 4 hidden layers. The first layer has  $N=1000$ neurons, while each subsequent layer consists of 100 neurons.  We set the malicious parameters of the input and classification layers as described in App.~\ref{app:model_init}, and generate the columns of each additional hidden layer from $\mathcal{N}(0, 10^{-6})$. The corresponding bias terms are also scaled by a $10^{-3}$ factor. Table~\ref{tab:layers_effect} demonstrates that, regardless of the number of hidden layers, the reconstruction accuracy of the attack exhibits only minor fluctuations caused by numerical precision, confirming that the number of layers does not significantly affect the performance of our attack.
+As discussed in Section~\ref{sec:our_attack}, our method can be easily adapted to any fully connected neural network with $L$ layers with the ReLU activation function. Implementation details are provided in Appendix~\ref{app:gener_nn}. Here, we present the results on ImageNet using models with 1, 2, 3, and 4 hidden layers. The first layer has  $N=1000$ neurons, while each subsequent layer consists of 100 neurons.  We set the malicious parameters of the input and classification layers as described in App.~\ref{app:model_init}, and generate the columns of each additional hidden layer from $\mathcal{N}(0, 10^{-6})$. The corresponding bias terms are also scaled by a $10^{-3}$ factor. Table~\ref{tab:layers_effect} demonstrates that, regardless of the number of hidden layers, the reconstruction accuracy of the attack exhibits only minor fluctuations caused by numerical precision, confirming that the number of layers does not significantly affect the performance of our attack.
 
 \begin{table}[t]
     \centering
@@ -808,27 +815,24 @@ To evaluate whether our attack extends beyond fully connected architectures, we 
 In terms of computational overhead, we evaluate our attack in the most computationally demanding setting—ImageNet with $B=1024$. In this case, the attack requires less than two seconds per round (primarily for lines 9 and 11 in Alg.~\ref{algo:parallelattack}) and under four seconds for the final image reconstruction phase (line 12), using an NVIDIA GeForce RTX 2080 Ti GPU. Since attacks are carried out across consecutive rounds, this additional overhead of approximately two seconds per round is negligible compared to the tens of seconds typically required to transmit the model in a single communication round.
 
 
-\section{Discussion}\label{sec}
 
-Secure aggregation~\cite{secure_aggregation_bonawitz} is commonly proposed to protect individual client updates by allowing the server to observe only their aggregate. However, it does not eliminate the information exploited by our attack: from the attacker's perspective, aggregating the updates of multiple clients increases the number of data points contributing to the observed gradient. Since our method is designed to progressively isolate samples from large aggregated batches, a sufficiently large communication budget may still allow the server to reconstruct the underlying inputs. In this case, however, the reconstructed samples cannot necessarily be associated with the client from which they originated.
+\section{Discussion and Limitations}\label{sec}
 
-A more direct countermeasure against a malicious server is to perturb the information before it leaves the client, for example through local differential privacy (LDP)~\cite{dp_dwork}. Noise added locally modifies the gradient observations on which the attack relies, hindering both the localization and the exact reconstruction of individual samples. The experiments in Section~\ref{sec:ctp_experiments} confirm this effect: increasing the magnitude of Gaussian perturbations progressively reduces the fraction of perfectly reconstructed inputs. At the same time, they show that noise addition does not immediately prevent reconstruction, since the malicious server can adapt the model parameters to increase the magnitude of the data-dependent gradient signal. 
+Secure aggregation~\cite{secure_aggregation_bonawitz} is commonly proposed to protect individual client updates by allowing the server to observe only their aggregate. However, it does not necessarily eliminate the information exploited by our attack: from the attacker's perspective, aggregating the updates of multiple clients increases the number of data points contributing to the observed gradient. Since our method is designed to progressively isolate samples from large aggregated batches, a sufficiently large communication budget may still allow the server to reconstruct the underlying inputs. In this case, however, the reconstructed samples cannot necessarily be associated with the client from which they originated.
 
-Our experimental evaluation shows that the attack is not limited to the simplified architectural and data assumptions used in its derivation. In particular, increasing the number of fully connected layers has only a negligible impact on reconstruction performance, and the attack can also be extended to convolutional architectures through existing model modifications. Moreover, the results remain unaffected by the client data distribution, with comparable reconstruction performance under both IID and non-IID settings. These experiments indicate that the geometric reconstruction strategy is robust to changes in both the model architecture and the distribution of the targeted data.
+A more direct countermeasure against a malicious server is to perturb the information before it leaves the client, for example through local differential privacy (LDP)~\cite{dp_dwork}. Noise added locally modifies the gradient observations on which the attack relies, hindering both the localization and the exact reconstruction of individual samples. The experiments in Appendix~\ref{app:noise} confirm this effect, showing that increasing the magnitude of Gaussian perturbations progressively reduces reconstruction performance. Nevertheless, noise addition does not immediately prevent reconstruction, since the malicious server can adapt the model parameters to amplify the data-dependent gradient signal. Evaluating the attack against complete differential privacy mechanisms, combining gradient clipping and calibrated noise, remains an important direction for future work.
 
-We also provide a preliminary evaluation beyond the full-batch FedSGD setting by considering one local epoch composed of multiple minibatch updates. In this case, the parameters of the attacked layer evolve during local training, causing the directions and positions of the malicious hyperplanes to change across local steps and making reconstruction more challenging. Despite this additional difficulty, our attack remains effective and consistently outperforms CAH across the evaluated configurations, recovering a substantially larger fraction of the targeted data. These results suggest that the proposed reconstruction strategy can tolerate a certain degree of local optimization, although performance progressively degrades as the number of local steps increases.
+Our experimental evaluation also shows that the attack is not limited to the simplified architectural and data assumptions used in its derivation. In particular, increasing the number of fully connected layers has only a negligible impact on reconstruction performance, and the attack can be extended to convolutional architectures through existing model modifications. Moreover, comparable reconstruction performance is observed under both IID and non-IID data distributions. However, when the attacked fully connected layer operates on an intermediate representation, recovering the original input requires an additional inversion step, which may compromise the exact-reconstruction property.
+
+Finally, our attack is primarily designed for full-batch FedSGD, where the malicious hyperplanes remain fixed during the computation of the client update. As investigated in Appendix~\ref{par:local_steps}, multiple local steps introduce an additional challenge because the hyperplanes evolve during local training, making their geometric partition less precise. Although our preliminary experiments show that reconstruction remains possible, with performance consistently exceeding CAH, the recovery rate progressively decreases as the number of local steps increases. Extending the attack to multiple local epochs therefore remains an open challenge.
 
 
+\section{Conclusions}\label{sec:conclusions}
 
-\section{Discussion and Conclusions}\label{sec:conclusions}
+In this chapter, we introduced a novel analytical data reconstruction attack for federated classification tasks under a malicious-server threat model. By interpreting the activation boundaries of fully connected ReLU neurons geometrically, we first showed that existing sparsity-based attacks are fundamentally limited by their need to separate a sample from all other points in the batch. We then developed a different strategy in which parallel hyperplanes progressively partition the input space and isolate individual records across communication rounds. Given a sufficient communication budget and under the assumptions of our analysis, our \emph{Cutting Through Privacy} attack can recover the complete client dataset, overcoming the degradation of existing analytical attacks as the batch size grows.
 
-In this chapter, we introduced a novel analytical data reconstruction attack for federated classification tasks under a malicious-server threat model. By interpreting the activation boundaries of fully connected ReLU neurons geometrically, we first showed that existing sparsity-based attacks are fundamentally limited by their need to separate a sample from all other points in the batch. We then developed a different strategy in which parallel hyperplanes progressively partition the input space and isolate individual records across communication rounds. Given a sufficient communication budget, our \emph{Cutting Through Privacy} attack recovers the complete client dataset, overcoming the degradation of existing analytical attacks as the batch size grows.
+Several directions remain for future research. First, a more systematic evaluation against differential privacy mechanisms, including gradient clipping and calibrated noise, would help characterize their effectiveness against adaptive malicious servers. Second, extending the attack to more general local training procedures, particularly multiple local epochs, would require accounting for the evolution of the malicious hyperplanes throughout the local optimization trajectory. Finally, developing analytical end-to-end reconstruction methods for more complex architectures, as well as extending the gradient-control mechanism beyond classification, could broaden the applicability of the proposed geometric approach.
 
-The results presented in this chapter also motivate several directions for extending the attack beyond the setting considered in its original formulation. One important question concerns the interaction with stronger client-side privacy mechanisms. Our experiments in Section~\ref{sec:exp_results} show that Gaussian perturbations alone reduce reconstruction performance but do not necessarily prevent leakage against an adaptive malicious server. A natural next step is therefore to evaluate CTP against complete differential privacy mechanisms, in which gradient clipping and calibrated noise are jointly employed to satisfy a prescribed privacy budget. Such an analysis would provide a more systematic characterization of the privacy-utility trade-off required to prevent reconstruction.
-
-Another open question concerns more general local training procedures. Our preliminary experiments already depart from full-batch FedSGD by considering several minibatch updates within a single local epoch, showing that reconstruction remains possible despite the resulting displacement of the malicious hyperplanes. Extending the attack to multiple local epochs would require tracking or compensating for this progressive evolution throughout the entire local optimization trajectory and constitutes an important step toward more general federated optimization settings.
-
-Finally, the attack could be extended to broader architectures and tasks. When the first fully connected layer operates on an intermediate representation, CTP can be combined with existing model inversion methods~\cite{kariyappaCocktailPartyAttack2023, ZHANG2023119421} to recover the original input. However, this second inversion step generally loses the exact-reconstruction property. Developing analytical end-to-end reconstruction methods for more complex architectures, as well as extending the gradient-control mechanism beyond classification, remains an important direction for future work.
 
 
 
