@@ -9,8 +9,8 @@
 \definecolor{vgiagray}{HTML}{75818B}
 \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
   every node/.style={font=\small},
-  boundary/.style={draw=vgiablue,line width=1pt},
-  newcut/.style={draw=vgiablue,dashed,line width=1.1pt},
+  boundary/.style={draw=black!60,line width=1pt},
+  newcut/.style={draw=black!60,dashed,line width=1.1pt},
   sample/.style={circle,fill=black!75,inner sep=2pt},
   recovered/.style={circle,draw=vgiagreen,fill=vgiagreen!15,line width=1pt,inner sep=2.5pt},
   note/.style={align=center,text width=4.1cm,font=\footnotesize},
@@ -38,24 +38,24 @@
   \end{scope}
   \begin{scope}[xshift=4.65cm,yshift=3.8cm]
     \fill[black!4] (.543,0)--(2.343,0)--(1.857,2.7)--(.057,2.7)--cycle;
-    \fill[vgiaamber!13] (2.343,0)--(4.143,0)--(3.657,2.7)--(1.857,2.7)--cycle;
+    \fill[vgiablue!13] (2.343,0)--(4.143,0)--(3.657,2.7)--(1.857,2.7)--cycle;
     \draw[boundary] (.543,0)--(.057,2.7);
     \draw[boundary] (4.143,0)--(3.657,2.7);
     \draw[newcut] (2.343,0)--(1.857,2.7);
     \node[text=vgiagray] at (1.05,1.4) {$\slice_{k+1}^{t+1}$};
-    \node[text=vgiaamber] at (3.05,1.45) {$\slice_k^{t+1}$};
+    \node[text=vgiablue] at (3.05,1.45) {$\slice_k^{t+1}$};
   \end{scope}
   \begin{scope}[xshift=9.3cm,yshift=3.8cm]
     \fill[black!4] (.543,0)--(2.343,0)--(1.857,2.7)--(.057,2.7)--cycle;
-    \fill[vgiagreen!10] (2.343,0)--(3.243,0)--(2.757,2.7)--(1.857,2.7)--cycle;
-    \fill[vgiagreen!20] (3.243,0)--(4.143,0)--(3.657,2.7)--(2.757,2.7)--cycle;
+    \fill[vgiagreen!13] (2.343,0)--(3.243,0)--(2.757,2.7)--(1.857,2.7)--cycle;
+    \fill[vgiaviolet!13] (3.243,0)--(4.143,0)--(3.657,2.7)--(2.757,2.7)--cycle;
     \draw[vgiagray,dotted] (.543,0)--(.057,2.7);
     \draw[boundary] (2.343,0)--(1.857,2.7);
     \draw[boundary] (4.143,0)--(3.657,2.7);
     \draw[newcut] (3.243,0)--(2.757,2.7);
     \node[text=vgiagray] at (1.05,1.4) {$\slice_{k+1}^{t+1}$};
     \node[text=vgiagreen,font=\footnotesize] at (2.54,1.4) {$\slice_{k+1}^{t+2}$};
-    \node[text=vgiagreen,font=\footnotesize] at (3.44,1.4) {$\slice_k^{t+2}$};
+    \node[text=vgiaviolet,font=\footnotesize] at (3.44,1.4) {$\slice_k^{t+2}$};
   \end{scope}
   \foreach \offset in {0,4.65,9.3} {
     \begin{scope}[xshift=\offset cm,yshift=3.8cm]
@@ -70,50 +70,56 @@
   }
 
   \begin{scope}[verification panel]
+    \node[font=\footnotesize\bfseries] at (1.65,2.55) {Initial observation};
     \draw[->,black!25] (0,0)--(3.3,0);
     \draw[->,black!25] (0,0)--(0,2.25);
     \draw[vec,vgiaamber] (0,0)--(2.6,.85) node[above] {$\slice_k^t$};
     \node[note] at (1.65,-.55)
-      {$\slice_k^t=\beta_1^t\x_1+\beta_2^t\x_2$};
-    % \node[note,text=vgiaamber] at (1.65,-1.2)
-    %   {Not yet certified.};
+      {$\textcolor{vgiaamber}{\slice_k^t}=\beta_1^t\x_1+\beta_2^t\x_2$};
+    % \node[note,text=vgiaamber] at (1.65,-1.02)
+    %   {Not yet verified};
   \end{scope}
   \begin{scope}[xshift=4.65cm,verification panel]
+    \node[font=\footnotesize\bfseries] at (1.65,2.55) {Test a one-dimensional span};
     \draw[->,black!25] (0,0)--(3.3,0);
     \draw[->,black!25] (0,0)--(0,2.25);
-    \draw[vgiablue!45,line width=4pt] (0,0)--(3.25,1.56);
-    \draw[vec,vgiablue] (0,0)--(2.5,1.2) node[right] {$\slice_k^{t+1}$};
-    \draw[vec,vgiaamber] (0,0)--(2.6,.85) node[right] {$\slice_k^t$};
+    \draw[<->,vgiablue!65,line width=.65pt] (-.22,-.1056)--(3.25,1.56);
+    \node[text=vgiablue,font=\footnotesize,anchor=south east] at (3.2,1.68)
+      {$\operatorname{span}\{\slice_k^{t+1}\}$};
+    \draw[vec,vgiablue] (0,0)--(2.5,1.2) node[above left] {$\slice_k^{t+1}$};
+    \draw[vec,vgiaamber] (0,0)--(2.6,.85) node[below right] {$\slice_k^t$};
+    \draw[densely dotted,vgiaamber,line width=.9pt] (2.6,.85)--(2.44473,1.17347);
     \node[note] at (1.65,-.55)
-      {$\slice_k^t\notin\operatorname{span}\{\mathbf 0,\slice_k^{t+1}\}$};
-    % \node[note,text=vgiaamber] at (1.65,-1.2)
-    %   {Fail: refine again.};
+      {$\textcolor{vgiaamber}{\slice_k^t}\notin\operatorname{span}\{\textcolor{vgiagray}{\mathbf 0},\textcolor{vgiablue}{\slice_k^{t+1}}\}$};
+    % \node[note,text=vgiaamber] at (1.65,-1.02)
+    %   {Outside the span: refine again};
   \end{scope}
   \begin{scope}[xshift=9.3cm,verification panel]
-    % \fill[vgiagreen!8] (0,0) rectangle (3.3,2.25);
+    \node[font=\footnotesize\bfseries,align=center] at (1.65,2.55)
+      {Test a two-dimensional span};
     % R = A + B, with A = a s_{k+1}^{t+2}, B = b s_k^{t+2}.
     % Coefficients for this schematic: a=.6887676692, b=.7556603942.
-    \coordinate (sumA) at (1.10202827,.25431369);
     \coordinate (sumB) at (1.39797173,.94568631);
     \coordinate (sumR) at (2.5,1.2);
-    % \fill[vgiagreen!17] (0,0)--(sumA)--(sumR)--(sumB)--cycle;
     \draw[->,black!25] (0,0)--(3.3,0);
     \draw[->,black!25] (0,0)--(0,2.25);
-    \draw[vec,vgiagreen] (0,0)--(1.6,.36923) node[below] {$\slice_{k+1}^{t+2}$};
-    \draw[vec,vgiaviolet] (0,0)--(1.85,1.25147) node[above left] {$\slice_k^{t+2}$};
-    \draw[->,dashed,line width=1pt,vgiagreen] (sumB)--(sumR)
-      node[midway,above,font=\footnotesize] {$a\slice_{k+1}^{t+2}$};
-    \draw[->,dashed,line width=1pt,vgiaviolet] (sumA)--(sumR)
-      node[midway,right,font=\footnotesize] {$b\slice_k^{t+2}$};
-    \draw[vec,vgiablue] (0,0)--(sumR) node[right] {$\slice_k^{t+1}$};
+    \draw[vec,vgiagreen] (sumB)--(sumR)
+      node[midway,above] {$a\slice_{k+1}^{t+2}$};
+    \draw[vec,vgiaviolet] (0,0)--(sumB)
+      node[midway,above left] {$b\slice_k^{t+2}$};
+    \draw[vec,vgiablue,line width=1.6pt] (0,0)--(sumR)
+      node[pos=.8,below right] {$\slice_k^{t+1}$};
+    \fill[vgiablue] (sumR) circle (1.5pt);
+    % \node[font=\footnotesize,anchor=south,text=black!65] at (2.5,1.4)
+    %   {Same endpoint};
     \node[note] at (1.65,-.55)
-      {$\slice_k^{t+1}=\textcolor{vgiagreen}{a\slice_{k+1}^{t+2}}+\textcolor{vgiaviolet}{b\slice_k^{t+2}}$};
-    % \node[note,text=vgiagreen] at (1.65,-1.2)
-    %   {Pass: two singletons.};
+      {$\textcolor{vgiablue}{\slice_k^{t+1}}=\textcolor{vgiagreen}{a\slice_{k+1}^{t+2}}+\textcolor{vgiaviolet}{b\slice_k^{t+2}}$};
+    % \node[note,text=vgiagreen] at (1.65,-1.02)
+    %   {Span test satisfied};
   \end{scope}
   % True input vectors: one common display scale (.85) in all three panels.
   % In the last frame, shorter green vectors lie on these same two rays.
-  \foreach \offset in {0,4.65,9.3} {
+  \foreach \offset in {0} {
     \begin{scope}[xshift=\offset cm,verification panel]
       \draw[->,dashed,black!60,line width=.8pt] (0,0)--(2.21,.51)
         node[below right,font=\footnotesize,text=black!75] {$\x_1$};

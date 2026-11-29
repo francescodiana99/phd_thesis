@@ -1,0 +1,184 @@
+\newpage
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\noindent
+Table~\ref{tab:dra_comparison} compares the attack and leakage-analysis papers discussed above.
+Numerical batch sizes are reported experimental settings, not universal upper bounds or claims that every sample was recovered.
+For FedAvg, local dataset size is distinguished from mini-batch size.
+Representative-generation and update-isolation methods are identified explicitly rather than assigned a misleading batch limit.
+
+\smallskip
+\noindent
+\textbf{Legend.} HBC: honest-but-curious; Mal: malicious (server unless specified);
+Init.: prescribed model initialization.
+Auxiliary inputs: Data = an external or attacker-owned dataset; Prior = a pretrained generative, language, or image-prior model;
+Stats = projection-distribution information; Optional = not indispensable in all variants; surr. = surrogate.
+Variant indicates different requirements across the methods in that row.
+Parameter changes concern the model sent to clients, not the attacker's reconstruction model;
+Local denotes malicious local training by a participant.
+Tabular: Yes = evaluated on tabular datasets; NE = not evaluated as a tabular reconstruction attack in the checked paper, not evidence of impossibility.
+Known model information, feature schemas, labels, batch-normalization statistics, and other side information are not all captured by the auxiliary-input column.
+In rank restrictions, $d$ and $N$ denote the input dimension and hidden width of the attacked fully connected layer.
+
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{0.245\linewidth}
+    >{\raggedright\arraybackslash}p{0.080\linewidth}
+    >{\raggedright\arraybackslash}p{0.315\linewidth}
+    >{\raggedright\arraybackslash}p{0.110\linewidth}
+    >{\raggedright\arraybackslash}p{0.085\linewidth}
+    >{\centering\arraybackslash}p{0.090\linewidth}@{}}
+\caption[Comparison of data reconstruction attacks]{Comparison of the data reconstruction attacks and related leakage analyses discussed in this subsection. Requirements and reconstruction scope are qualified rather than treated as uniform guarantees.}\label{tab:dra_comparison}\\
+\toprule
+\textbf{Paper / method} & \textbf{Threat} & \textbf{Batch restriction / reported scope} & \textbf{Auxiliary inputs} & \textbf{Model edits} & \textbf{Tabular}\\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l}{\tablename~\thetable\ (continued)}\\
+\toprule
+\textbf{Paper / method} & \textbf{Threat} & \textbf{Batch restriction / reported scope} & \textbf{Auxiliary inputs} & \textbf{Model edits} & \textbf{Tabular}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r@{}}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{6}{@{}l}{\textbf{Optimization-based attacks and related analyses}}\\*
+\addlinespace[2pt]
+\textbf{DLG}\newline\cite{dlg} & HBC & $B\leq 8$ in the reported experiments & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Inverting Gradients}\newline\cite{geiping_ig} & HBC & Selected images from $B=100$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{iDLG}\newline\cite{zhaoIDLGImprovedDeep2020} & HBC & $B=1$ for guaranteed label extraction & No & No & NE \\
+\addlinespace[3pt]
+\textbf{iLRG}\newline\cite{maINSTANCEWISEBATCHLABEL2023} & HBC & Labels at $B=4096$; not full input recovery & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Improved Gradient Inversion}\newline\cite{gengImprovedGradientInversion2024} & HBC & Examples at $B=64,128$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{High-Fidelity GI}\newline\cite{yeHighFidelityGradientInversion2024} & HBC & Examples at $B=64$ & Data & No & NE \\
+\addlinespace[3pt]
+\textbf{Temporal GI}\newline\cite{liTemporalGradientInversion2025a} & HBC & Examples up to $B=128$; temporal updates & No & No & NE \\
+\addlinespace[3pt]
+\textbf{GradInversion}\newline\cite{yinSeeGradientsImage2021} & HBC & Examples up to $B=48$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{GradViT}\newline\cite{hatamizadehGradViTGradientInversion2022} & HBC & Examples at $B=30,48$ & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{E2EGI}\newline\cite{liE2EGIEndtoEndGradient2023} & HBC & Examples up to $B=256$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{FedLeak}\newline\cite{Fan_fedleak} & HBC & FedAvg; local-step and batch dependent & No & No & NE \\
+\addlinespace[3pt]
+\textbf{SAPAG}\newline\cite{wangVarianceGradientAlso2022} & HBC & Small-batch evaluations; no fixed bound & No & No & NE \\
+\addlinespace[3pt]
+\textbf{LAVP / loss design}\newline\cite{hongForeseeingReconstructionQuality2024} & HBC & $B=1$ in the analysis and experiments & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Cocktail Party Attack}\newline\cite{kariyappaCocktailPartyAttack2023} & HBC & $B\leq$ FC width; examples at $B=1024$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{FedAvg inversion}\newline\cite{dimitrovDataLeakageFederated2022} & HBC & Example: 50 local samples, $B=5$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{SME}\newline\cite{Zhu_sme_gia} & HBC & FedAvg; dataset and local-step dependent & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Non-linear trajectory GI}\newline\cite{xiaNonLinearTrajectoryModeling2025} & HBC & FedAvg; examples with 50 local samples & No & No & NE \\
+\addlinespace[3pt]
+\textbf{TAG}\newline\cite{deng-etal-2021-tag-gradient} & HBC & Single-sequence experiments & No & No & NE \\
+\addlinespace[3pt]
+\textbf{LAMP}\newline\cite{lamp_balunovic} & HBC & Text batches $B=1,4$ & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{TabLeak}\newline\cite{veroTabLeakTabularData2023} & HBC & Examples at $B=128$; partial high accuracy & No & No & Yes \\
+\addlinespace[3pt]
+\textbf{GradFilt}\newline\cite{GradFiltClasswiseTargeted} & Mal & Target-class subset; inversion-dependent & No & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Fishing}\newline\cite{wenFishingUserData2022a} & Mal & Selected targets; examples at $B=256$ & No & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Geminio}\newline\cite{shan2025geminio} & Mal & Semantic targets; examples at $B=256$ & Data + prior & Yes & NE \\
+\addlinespace[3pt]
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Generative-based attacks}}\\*
+\addlinespace[2pt]
+\textbf{Deep Models Under the GAN}\newline\cite{hitajDeepModelsGAN2017a} & Mal. client & Class prototypes; not batch inversion & Data & Local & NE \\
+\addlinespace[3pt]
+\textbf{mGAN-AI}\newline\cite{wangInferringClassRepresentatives2018} & HBC/\newline Mal & Client representatives; not exact batches & Data & Variant & NE \\
+\addlinespace[3pt]
+\textbf{GIAS / GIML}\newline\cite{jeon2021gradient} & HBC & GIAS examples at $B=32$ & Variant & No & NE \\
+\addlinespace[3pt]
+\textbf{GGL}\newline\cite{liAuditingPrivacyDefenses2022a} & HBC & $B=1$ in the main experiments & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{GIFD}\newline\cite{fangGIFDGenerativeGradient2023a} & HBC & Examples at $B=8$ & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{GI-SMN}\newline\cite{qian_gismn} & HBC & Examples at $B=16$ & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{GRNN}\newline\cite{renGRNNGenerativeRegression2022a} & HBC & Examples up to $B=256$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{CGIR}\newline\cite{xuCGIRConditionalGenerative2023} & HBC & Examples up to $B=168$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{CI-Net}\newline\cite{zhangGenerativeGradientInversion2023a} & HBC & Examples at $B=128$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Learning To Invert}\newline\cite{wu2023learning} & HBC & $B=4$ images; $B=1$ text & Data & No & NE \\
+\addlinespace[3pt]
+\textbf{ROG}\newline\cite{Yue_gia2023} & HBC & Examples at $B=128$ & Data + prior & No & NE \\
+\addlinespace[3pt]
+\textbf{FGLA}\newline\cite{xueFastGenerationBasedGradient2023c} & HBC & Examples at $B=256$ & Data & No & NE \\
+\addlinespace[3pt]
+\textbf{Scale-MIA}\newline\cite{shiScaleMIAScalableModel2025} & Mal & Capacity-limited latent bins; large batches & Data & Yes & NE \\
+\addlinespace[3pt]
+\textbf{SEER}\newline\cite{garovHidingPlainSight2024} & Mal & Selected sample; examples at $B=512$ & Data & Yes & NE \\
+\addlinespace[3pt]
+\textbf{GGDM}\newline\cite{guFederatedLearningVulnerabilities2024} & HBC & $B=1$ in the main experiments & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{Gradient-guided diffusion}\newline\cite{huangGradientGuidedConditionalDiffusion2024} & HBC & Single-image study; no batch bound & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{Enhanced conditional diffusion}\newline\cite{mengEnhancedPrivacyLeakage2025} & HBC & Batch-size ablation; quality degrades & Prior & No & NE \\
+\addlinespace[3pt]
+\textbf{GUIDE}\newline\cite{carlettiGUIDEEnhancingGradient2025} & HBC & Inherits the underlying inversion attack & Data & No & NE \\
+\addlinespace[3pt]
+\textbf{Mj\"olnir}\newline\cite{liu2025mjolnirbreakingshieldperturbationprotected} & HBC & Inherits the downstream inversion attack & Data (surr.) & No & NE \\
+\addlinespace[3pt]
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Analytical attacks and related analyses}}\\*
+\addlinespace[2pt]
+\textbf{Unencrypted gradient leakage}\newline\cite{phong_gia} & HBC & $B=1$; nonzero bias gradient & No & No & NE \\
+\addlinespace[3pt]
+\textbf{R-GAP}\newline\cite{zhuRGAPRecursiveGradient2021} & HBC & $B=1$ for exact recursive inversion & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Neuron-exclusivity analysis}\newline\cite{pan_gia} & HBC & Exclusive activations required & No & No & NE \\
+\addlinespace[3pt]
+\textbf{APRIL}\newline\cite{luAPRILFindingAchilles2022} & HBC & $B=1$ for analytical recovery & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Provable tensor inversion}\newline\cite{wang2023reconstructingtrainingdatamodel} & Init. & Rank/width and identifiability conditions & No & Init. & NE \\
+\addlinespace[3pt]
+\textbf{SPEAR}\newline\cite{dimitrovSPEARExactGradient2024} & HBC & $B\leq\min(d,N)$, full rank; examples near $B=25$ & No & No & Yes \\
+\addlinespace[3pt]
+\textbf{SPEAR++}\newline\cite{bakarsky2025spearscalinggradientinversion} & HBC & $B\leq\min(d,N)$, full rank; example at $B=210$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{DAGER}\newline\cite{petrovDAGERExactGradient2024} & HBC & Low-rank token span; examples at $B=128$ & No & No & NE \\
+\addlinespace[3pt]
+\textbf{GRAIN}\newline\cite{drencheva2025grain} & HBC & Discrete features; graph/rank constraints & No & No & NE \\
+\addlinespace[3pt]
+\textbf{Robbing the Fed}\newline\cite{fowlRobbingFedDirectly2021} & Mal & Bin capacity and projection collisions & Stats & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Decepticons}\newline\cite{fowlDecepticonsCorruptedTransformers2022} & Mal & Token-bin capacity; sequence collisions & No & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Panning for Gold}\newline\cite{chu2023panning} & Mal & Number of matching targets / token bins & No & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Sparse linear leakage}\newline\cite{Zhao_cvf} & Mal & Client-local bin capacity; $B=64$ example & Stats & Yes & NE \\
+\addlinespace[3pt]
+\textbf{LOKI}\newline\cite{zhaoLOKILargescaleData2023a} & Mal & Client-local bin capacity; $B=64$ example & Optional & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Trap Weights}\newline\cite{boenischWhenCuriousAbandon2023} & Mal & Exclusive neurons; examples at $B=100$ & Optional & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Large-batch model poisoning}\newline\cite{ZHANG2023119421} & Mal & Examples at $B=64,128,256$ & Data & Yes & NE \\
+\addlinespace[3pt]
+\textbf{MKOR}\newline\cite{wangMaximumKnowledgeOrthogonality2024} & Mal & Singleton labels for individual extraction & No & Yes & NE \\
+\addlinespace[3pt]
+\textbf{Model inconsistency}\newline\cite{pasquiniEludingSecureAggregation2022a} & Mal & Inherits the chosen reconstruction attack & No & Yes & NE \\
+\addlinespace[3pt]
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Attacks introduced in this thesis}}\\*
+\addlinespace[2pt]
+\textbf{CTP}\newline\cite{ctp_paper} & Mal & Multi-round isolation; examples at $B=4096$ & No & Yes & Yes \\
+\addlinespace[3pt]
+\textbf{VGIA}\newline\cite{vgia} & Mal & Multi-round certified isolation & No & Yes & Yes \\
+\end{longtable}
+\endgroup
+

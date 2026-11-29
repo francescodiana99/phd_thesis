@@ -4,8 +4,8 @@ The work presented in this chapter is based on the paper~\citeA{vgia}, currently
 
 \paragraph{Chapter Summary}
 
-The preceding Chapter demonstrated that a malicious server can exploit the geometry of fully connected layers to reconstruct private training data, even from large aggregated batches. However, reconstruction effectiveness alone does not resolve an important practical limitation of many gradient inversion attacks: reconstruction is not enough if an attacker is not able to understand if the reconstruction is correct. Existing attacks are commonly evaluated assuming access to the original data. Human inspection can sometimes provide an indication of reconstruction quality for images or text, but it is costly, difficult to scale, and does not provide a reliable certificate of correctness.
-To address this limitation, we introduced the Verifiable Gradient Inversion Attack (VGIA), an analytical attack that enables a malicious server to certify the isolation of individual records from aggregated gradients. Building on the hyperplane-based geometric approach developed in the previous chapter, VGIA introduces an algebraic subspace test that determines whether a region delimited by parallel hyperplanes contains exactly one input. U
+The preceding Chapter demonstrated that a malicious server can exploit the geometry of fully connected layers to reconstruct private training data, even from large aggregated batches. However, reconstruction effectiveness alone does not resolve an important practical limitation of many gradient inversion attacks: recovery is not enough if an attacker is not able to understand if the reconstruction is correct. Existing attacks are commonly evaluated assuming access to the original data. Human inspection can sometimes provide an indication of reconstruction quality for images or text, but it is costly, difficult to scale, and does not provide a reliable certificate of correctness.
+To address these limitations, we introduced a Verifiable Gradient Inversion Attack (VGIA), an analytical attack that enables a malicious server to certify the isolation of individual records from aggregated gradients. Building on the hyperplane-based geometric approach developed in the previous chapter, VGIA introduces an algebraic subspace test that determines whether a region delimited by parallel hyperplanes contains exactly one input. 
 Unlike CTP, which relies on a user-chosen threshold $\varepsilon$ to terminate the refinement of non-empty regions, VGIA can identify regions whose samples have already been isolated and exclude them from further exploration, adapting the search to the actual distribution of the client's data.
 
 Experiments on image and tabular datasets, covering both regression and classification tasks, demonstrate high reconstruction rates under large-batch aggregation, including regimes where previous methods fail or cannot reliably assess reconstruction fidelity. VGIA also reduces the number of communication rounds required compared with CTP, while allowing the server to automatically distinguish certified reconstructions from unresolved candidates. 
@@ -14,7 +14,7 @@ Experiments on image and tabular datasets, covering both regression and classifi
 \section{Motivation}
 
 
-The previous chapter addressed one of the central challenges in gradient inversion attacks by developing a method for recovering individual records from increasingly large aggregated batches. Our proposed attack pushed the boundaries of existing methods, enabling the full recovery of large batches independently of their size, provided that sufficiently many communication rounds are available. Other research directions have sought to improve the practical effectiveness of reconstruction attacks focusing on other aspects, for example by increasing their robustness to noise~\cite{shiScaleMIAScalableModel2025}, reducing the detectability of malicious model modifications~\cite{garovHidingPlainSight2024}, or extending their applicability to multiple local training steps. Collectively, such advances bring gradient inversion attacks closer to realistic federated learning deployments. However, progress in recovering private data has not been accompanied by comparable attention to understanding how an attacker can determine whether a reconstructed sample actually corresponds to an original training record. Existing attacks generally lack an intrinsic mechanism for distinguishing genuine recoveries from erroneous reconstructions, leaving the adversary unable to reliably assess the correctness of individual samples in a blind setting.
+The previous chapter addressed one of the central challenges in gradient inversion attacks by developing a method for recovering individual records from increasingly large aggregated batches. Our proposed attack pushed the boundaries of existing methods, enabling the full recovery of large batches independently of their size, provided that sufficiently many communication rounds are available. Other research directions have sought to improve the practical effectiveness of reconstruction attacks focusing on complementary aspects, for example by increasing attack robustness to noise~\cite{shiScaleMIAScalableModel2025}, reducing  detectability of malicious model modifications~\cite{garovHidingPlainSight2024}, or extending their applicability to multiple local training steps~\cite{zhaoLOKILargescaleData2023a}. Collectively, such advances bring gradient inversion attacks closer to realistic federated learning deployments. However, progress in recovering private data has not been accompanied by comparable attention to understanding how an attacker can determine whether a reconstructed sample actually corresponds to an original training record. Existing attacks generally lack an intrinsic mechanism for distinguishing genuine recoveries from erroneous reconstructions, leaving the adversary unable to reliably assess the correctness of individual samples in a blind setting.
 
 \begin{figure}
     \centering
@@ -49,33 +49,36 @@ The previous chapter addressed one of the central challenges in gradient inversi
             \bottomrule
         \end{tabular}%
     }
-    \caption[Original samples and erroneous CTP reconstructions]{Original samples and their erroneous reconstruction by CTP~\cite{ctp_paper}. Top: images from CIFAR-10~\cite{cifar10}. Bottom: tabular records from King County Housing.}
+    \caption[Original samples and erroneous CTP reconstructions]{Original samples and their erroneous reconstruction by CTP~\cite{ctp_paper}. Top: images from CIFAR-10~\cite{CIFAR-10}. Bottom: tabular records from King County Housing.}
     \label{fig:verification}
 \end{figure}
 
-Most existing works evaluate reconstruction performance using reference-based metrics, such as PSNR or SSIM. However, such measures do not provide the attacker with an intrinsic guarantee that a recovered sample corresponds to an original training record in a realistic blind scenario. In vision and language domains, this issue is partially mitigated through human inspection. For example,~\cite{aia_fredrikson} rely on Amazon Mechanical Turk to outsource the image recognition task to human evaluators. Nevertheless, in malicious-server attacks, where the adversary must make decisions during the training phase~\cite{wenFishingUserData2022a,ctp_paper} and may have only limited time between communication rounds to decide which reconstructions to trust and how to adapt subsequent queries, human inspection becomes a costly bottleneck and limits the scalability of the attack. While human assessment may still represent a slow and costly possibility for images, the problem is exacerbated for tabular data, which are central to many federated learning tasks~\cite{ProjectAIKYA, OgierduTerrail2025FedECA}, as numerical values do not offer comparable semantic validation methods~\cite[Figure~1]{veroTabLeakTabularData2023}. As noted by~\citeA[Section~3]{veroTabLeakTabularData2023}, an uninformed adversary may find it nearly impossible to assess reconstruction quality in tabular settings, substantially complicating reliable privacy risk estimation. Figure~\ref{fig:verification} illustrates the difficulty of distinguishing genuine records from erroneous reconstructions, such as combinations of multiple samples, without access to the original data.
+Most existing works evaluate reconstruction performance using reference-based metrics, such as PSNR or SSIM. However, such measures do not provide the attacker with an intrinsic guarantee that a recovered sample corresponds to an original training record in a realistic blind scenario. In vision and language domains this issue is partially mitigated through human inspection. For example,~\citeA{aia_fredrikson} rely on Amazon Mechanical Turk to outsource the image recognition task to human evaluators. Nevertheless, in malicious-server attacks, where the adversary must make decisions during the training phase~\cite{wenFishingUserData2022a,ctp_paper} and may have only limited time between communication rounds to decide which reconstructions to trust and how to adapt subsequent queries, human inspection becomes a costly bottleneck and limits the scalability of the attack. The problem is exacerbated for tabular data, which are central to many federated learning tasks~\cite{ProjectAIKYA, OgierduTerrail2025FedECA}, as numerical values do not offer comparable semantic validation methods~\cite[Figure~1]{veroTabLeakTabularData2023}. As noted by~\citeA[Section~3]{veroTabLeakTabularData2023}, an uninformed adversary may find it nearly impossible to assess reconstruction quality in tabular settings, substantially complicating reliable privacy risk estimation. Figure~\ref{fig:verification} illustrates the difficulty of distinguishing genuine records from erroneous reconstructions, such as combinations of multiple samples, without access to the original data.
 
 
-To rigorously audit privacy risks in FL, we present in this Chapter a novel reconstruction attack under the malicious-server threat model. By crafting specific model parameters, the server isolates individual samples within an aggregated batch, while our subspace verification test certifies when this isolation has succeeded. This shows that gradient inversion attacks can be more practically dangerous than previously suggested: the attacker can identify correct reconstructions automatically, without human inspection.
+Therefore, to rigorously audit privacy risks in FL, we present in this Chapter a novel reconstruction attack under the malicious-server threat model. By crafting specific model parameters, the server isolates individual samples within an aggregated batch, while our subspace verification test certifies when this isolation has succeeded. This shows that gradient inversion attacks can be more practically dangerous than previously suggested: the attacker can identify correct reconstructions automatically, without human inspection.
 
 Once a sample is certified, our framework analytically recovers its input features and reconstructs the corresponding target value, resulting in a complete breach of the record.
 
 \begin{itemize}
-    
-    \item We introduce VGIA, the first verifiable gradient inversion attack (VGIA) under a malicious server in FL. VGIA is an analytical  attack that  certifies whether a reconstruction is correct, establishing a more rigorous baseline for privacy auditing than heuristic validation methods.
+    \item We introduce VGIA, the first verifiable gradient inversion attack under the malicious-server threat model in FL. We establish theoretical conditions under which an algebraic subspace test certifies the successful isolation of individual samples, providing a more rigorous basis for privacy auditing than existing heuristic validation methods.
 
-    \item We empirically validate VGIA on  tabular and image datasets, covering both regression and classification tasks. Our results demonstrate exact record recovery under large-batch aggregation across different data modalities. They also show that VGIA requires fewer attack rounds than previous geometric attacks.
+    \item We empirically validate VGIA on tabular and image datasets, covering both regression and classification tasks. Our results demonstrate exact record recovery from large batches under FedSGD across different data modalities. Furthermore, we show that the adaptive search strategy enabled by our verification mechanism reduces the number of communication rounds required compared with previous geometric attacks.
+
+    \item We extend the applicability of VGIA beyond the assumptions underlying its theoretical guarantees, considering FedAvg, smooth activation functions, and more complex architectures. Our results demonstrate that the verification mechanism remains effective as an approximate isolation criterion when its theoretical guarantees no longer strictly hold. 
+
+    \item We investigate the detectability of VGIA under a more restrictive threat model in which clients inspect the model parameters received from the server to identify malicious modifications. We explore strategies to reduce attack detectability and empirically characterize the trade-off between reconstruction effectiveness and stealthiness.
 \end{itemize}
 
 \section{Problem Description and Background}\label{sec:vgia_background}
 
-We consider the same federated learning setting described in Section~\ref{sec:fed_learning}. Here, as discussed in Section~\ref{sec:dra}, data reconstruction attacks aim to recover client's private training data. Several appraoch exist, categorized in three main family: optimization-based, generative-based, and analytical-based. 
+We consider the same federated learning setting described in Section~\ref{sec:fed_learning}. Here, as discussed in Section~\ref{sec:dra}, data reconstruction attacks aim to recover client's private training data. Several approaches exist, categorized in three main families: optimization-based, generative-based, and analytical-based. 
 
 
-Across these families, existing attacks still face an important limitation: the attacker may be unable to determine whether a reconstruction corresponds to a single original training record. The reasons for this uncertainty differ across attack families. Analytical attacks may fail to isolate an individual input, producing spurious reconstructions that correspond to linear combinations of multiple samples, according to Equation~\ref{eq:obs_derivation}. Optimization-based attacks, on the other hand, solve a non-convex reconstruction problem, whose optimization may converge to a suboptimal solution that does not faithfully recover the original input, making it difficult to distinguish genuine recoveries from spurious reconstructions. Similarly, generative-model-based attacks may produce inaccurate reconstructions, making it difficult to determine whether the recovered information originates from a single record or combines contributions from multiple samples. Consequently, the attacker may obtain reconstructions that contain information from several training records without being able to identify which candidates correspond to true inputs. The problem can be significant in practice. For example, \citeA[Figure~6]{shan2025geminio} report that more than 35\% of reconstructed samples are spurious for a CIFAR batch of size 256, while \citeA[Table~5]{boenischWhenCuriousAbandon2023} report more than 48\% for an ImageNet batch of size 100.
+Across these families, existing attacks all face an important limitation: the attacker may be unable to determine whether a reconstruction corresponds to a single original training record. The reasons for this uncertainty differ across attack families. Analytical attacks may fail to isolate an individual input, producing spurious reconstructions that correspond to linear combinations of multiple samples, according to Equation~\ref{eq:obs_derivation}. Optimization-based attacks, on the other hand, solve a non-convex reconstruction problem, whose optimization may converge to a suboptimal solution that does not faithfully recover the original input, making it difficult to distinguish genuine recoveries from spurious reconstructions. Similarly, generative-model-based attacks may produce inaccurate reconstructions, making it difficult to determine whether the recovered information originates from a single record or combines contributions from multiple samples. Consequently, the attacker can obtain reconstructions that contain information from several training records without being able to identify which candidates correspond to true inputs. The problem can be significant in practice. For example, \citeA[Figure~6]{shan2025geminio} report that more than 35\% of reconstructed samples are spurious for a CIFAR-10 batch of size 256, while \citeA[Table~5]{boenischWhenCuriousAbandon2023} report more than 48\% for an ImageNet batch of size 100.
 
 
-This raises a fundamental limitation of how GIAs are typically evaluated. Prior work often reports reconstruction quality using reference-based metrics such as SSIM, PSNR, and LPIPS for image data, or BLEU and ROUGE for text data. These metrics require access to the corresponding ground-truth samples and, as noted by~\citeA{veroTabLeakTabularData2023}, do not reflect the attacker's perspective, since the adversary does not have access to the original batch and therefore cannot use them to verify the correctness of individual reconstructions. Moreover, such metrics may not always reflect the actual quality of the recovered information. A reconstruction can obtain a relatively high score while failing to faithfully represent the original input, potentially leading to an inaccurate assessment of the privacy risk posed by the attack. Figure~\ref{fig:scale_mia_rec} illustrates this limitation through reconstructions obtained through the attack proposed by~\cite{shiScaleMIAScalableModel2025} on CIFAR10 data. In the examples shown, representations containing information from multiple samples can achieve relatively high PSNR values, which, according to the reconstruction success criterion adopted in their work, would be classified as correctly recovered samples, despite failing to recover any recognizable input. Consequently, reference-based metrics alone may provide an incomplete assessment of reconstruction success and of the information actually recovered by the attacker.
+This raises a fundamental limitation of how GIAs are typically evaluated. Prior work often reports reconstruction quality using reference-based metrics such as SSIM, PSNR, and LPIPS for image data, or BLEU and ROUGE for text data. These metrics require access to the corresponding ground-truth samples and, as noted by~\citeA{veroTabLeakTabularData2023}, do not reflect the attacker's perspective, since the adversary does not have access to the original batch and therefore cannot use them to verify the correctness of individual reconstructions. Moreover, such metrics may not always reflect the actual quality of the recovered information. A reconstruction can obtain a relatively high score while failing to faithfully represent the original input, potentially leading to an inaccurate assessment of the privacy risk posed by the attack. Figure~\ref{fig:scale_mia_rec} illustrates this limitation through reconstructions obtained through the attack proposed by~\citeA{shiScaleMIAScalableModel2025} on CIFAR-10 data. In the examples shown, representations containing information from multiple samples can achieve relatively high PSNR values, which, according to the reconstruction success criterion adopted in their work, would be classified as correctly recovered samples, despite failing to recover any recognizable input. Consequently, reference-based metrics alone may provide an incomplete assessment of reconstruction success and of the information actually recovered by the attacker.
 
 \begin{figure*}
     \centering 
@@ -87,7 +90,7 @@ This raises a fundamental limitation of how GIAs are typically evaluated. Prior 
         \includegraphics[width=0.47\linewidth]{assets/chapter_4/cifar/non_isolated_psnr_gt_18_Vit.png}
     }\hspace{0.025\linewidth}
     \caption[Scale-MIA reconstruction examples on CIFAR-10]{
-    Reconstruction examples from the Scale-MIA attack~\protect\cite{shiScaleMIAScalableModel2025} on a batch of $B=1024$ images from CIFAR-10. The left column shows the decoded image with the corresponding PSNR and SSIM values. The other columns show the corresponding true images isolated in the correspondent bins. In both figures, according to the proposed evaluation metric, the attack is claimed to be successful ($\mathrm{PSNR}>18$). (a) Examples of incorrect isolations from a ResNet model. (b) Examples of incorrect isolations from a ViT model.}
+    Reconstruction examples from the Scale-MIA attack~\protect\cite{shiScaleMIAScalableModel2025} on a batch of $B=1024$ images from CIFAR-10. The left column shows the decoded image with the corresponding PSNR and SSIM values. The other columns show the corresponding recovered linear combination of true images. In both figures, according to the proposed evaluation metric, the attack is claimed to be successful ($\mathrm{PSNR}>18$). (a) Examples of incorrect isolations from a ResNet model. (b) Examples of incorrect isolations from a ViT model.}
  \label{fig:scale_mia_rec}
     \end{figure*}
 
@@ -110,7 +113,7 @@ Ideally, GIAs should therefore provide an intrinsic verification mechanism. Desp
 
 
 
-\citeA{veroTabLeakTabularData2023} estimate feature-wise reconstruction uncertainty using entropy across reconstructions obtained from repeated, potentially expensive optimization runs. Thier assessment is empirically validated but does not provide formal certificates of reconstruction correctness, resulting in a costly heuristic rather than a formal guarantee. Analytical attacks from ~\citeA{dimitrovSPEARExactGradient2024} and \citeA{bakarsky2025spearscalinggradientinversion} incorporate internal reconstruction-validation mechanisms, but require the batch size to be smaller than the input dimension—a restrictive condition for tabular data. Moreover, even in high-dimensional settings that permit large batches, these honest-but-curious methods remain limited in their ability to disentangle increasingly large batches from aggregated gradients. In the malicious setting, the Cutting Through Privacy attack developed in Chapter~\ref{chap:ctp} relies on an attacker-detemined tolerance and cannot intrinsically determine whether a sufficiently narrow non-empty region contains one record or several nearby records. Its success criterion therefore depends on an unknown separation between client samples and does not provide a per-reconstruction certificate. (see Section~\ref{subsec:preliminaries}).
+\citeA{veroTabLeakTabularData2023} estimate feature-wise reconstruction uncertainty using entropy across reconstructions obtained from repeated, potentially expensive optimization runs. Their assessment is empirically validated but does not provide formal certificates of reconstruction correctness, resulting in a costly heuristic rather than a formal guarantee. Analytical attacks from ~\citeA{dimitrovSPEARExactGradient2024} and \citeA{bakarsky2025spearscalinggradientinversion} incorporate internal reconstruction-validation mechanisms, but require the batch size to be smaller than the input dimension—a restrictive condition for tabular data. Moreover, even in high-dimensional settings that permit large batches, these honest-but-curious methods remain limited in their ability to disentangle increasingly large batches from aggregated gradients. In the malicious setting, the Cutting Through Privacy attack developed in Chapter~\ref{chap:ctp} relies on an attacker-determined tolerance and cannot intrinsically determine whether a sufficiently narrow non-empty region contains one record or several nearby records. Its success criterion therefore depends on an unknown separation between client samples and does not provide a per-reconstruction certificate. (see Section~\ref{subsec:preliminaries}).
 
 \section{A Verifiable Gradient Inversion Attack}
 \subsection{Threat Model}\label{sec:vgia_threat_model}
@@ -123,7 +126,7 @@ In the following, we focus on clients updating the global model with full-batch 
 
 \subsection{Preliminaries}\label{subsec:preliminaries}
 Our work builds upon the fundamental observation that the gradients of a fully connected (FC) layer followed by a ReLU activation can encode sufficient information to analytically reconstruct the layer inputs, as described in Section~\ref{sec:ctp_background}. 
-To recall the undeline machanism, consider a model whose first (attacked) layer is a linear layer with $N$ neurons, parameterized by weights $\W^a \in \mathbb{R}^{N \times d}$ and biases $\b^a \in \mathbb{R}^N$. For neuron $i$, the post-activation output is
+To recall the underline mechanism, consider a model whose first (attacked) layer is a linear layer with $N$ neurons, parameterized by weights $\W^a \in \mathbb{R}^{N \times d}$ and biases $\b^a \in \mathbb{R}^N$. For neuron $i$, the post-activation output is
 \[
 z_i^a = \mathrm{ReLU}\!\left(\W_i^a \x + b_i^a\right),
 \]
@@ -162,7 +165,8 @@ Figure~\ref{fig:new_ok} illustrates that, by correctly identifying slices that c
 
 We first present VGIA for an $L$-layer fully connected neural network with a single scalar output and ReLU activations. In this setting, the attacked first layer is parameterized by weights $\W^a \in \real^{N\times d}$ and biases $\b^a \in \real^N$, and is followed by a ReLU activation. The last layer is parameterized by weights $\W^L \in \real^{1 \times M}$ and bias $b^{L} \in \real$, where $M$ denotes the number of neurons in layer $L-1$.
 
-Extensions to multi-dimensional output, to FedAvg, to different activation functions such as SiLU and GELU, and to other architectures including convolutional neural networks and transformers are provided in Sections~\ref{sec:multiclass_vgia},~\ref{sec:fedavg_vgia},~\ref{sec:silu_gelu}, and \ref{sec:scalemia_comparison}, respectively. For FedAvg and smooth activations such as SiLU and GELU, our verification is approximate. For CNNs and Transformers, the guarantees apply to suitable intermediate embeddings, while reconstructing the original inputs requires a decoder, as in~\citeA{shiScaleMIAScalableModel2025}.
+Then, we extend the attack to multi-dimensional outputs, including multiclass classification tasks, in Section~\ref{sec:multiclass_vgia}. We also investigate the applicability of VGIA beyond the assumptions underlying its theoretical guarantees, considering FedAvg and smooth activation functions such as SiLU and GELU in Sections~\ref{sec:fedavg_vgia} and~\ref{sec:silu_gelu}, respectively. In both settings, the verification test becomes approximate but remains a principled criterion for assessing successful isolation. Furthermore, in Section~\ref{sec:scalemia_comparison}, we demonstrate how VGIA can be applied to ResNets and ViTs. In these architectures, the verification mechanism operates on intermediate representations, while the recovery of the original inputs relies on a decoder, as in~\citeA{shiScaleMIAScalableModel2025}.
+
 
 
 
@@ -205,15 +209,17 @@ This quantity is computable by the server, which observes the client gradient an
 
 The resulting slice vector therefore directly indicates whether the interval between the two hyperplanes contains any data. If $\activeset_i$ coincides with $\activeset_{i+1}$, no sample lies in the interval and the corresponding slice vector is zero. The server can discard such empty slices and, in subsequent rounds, place new hyperplanes only within intervals associated with nonempty slice vectors. In this way, the attack progressively prunes empty regions of the search space and concentrates its queries on intervals that contain client samples.
 
-The key remaining question is whether a nonzero slice vector corresponds to a single input or to a combination of several inputs. To answer this question, the attacker refines a non-empty slice by placing $q\ge 3$ hyperplanes across it. The resulting $q-1$ sub-slice vectors allow the attacker to certify whether all samples in the parent slice have been isolated. Formally, consider a non-empty slice at round $t$, delimited by the bias values $\hat b_k^{t}$ and $\hat b_{k+1}^{t}$, with slice vector $\slice_k^t$. At round $t+1$, the attacker places $q$ bias values in $[\hat b_k^{t}, \hat b_{k+1}^t]$, that is
+The key remaining question is whether a nonzero slice vector corresponds to a single input or to a combination of several inputs. To answer this question, the attacker refines a non-empty slice by placing $q\ge 3$ hyperplanes across it. The resulting $q-1$ sub-slice vectors allow the attacker to certify whether all samples in the parent slice have been isolated. Formally, consider a non-empty slice at round $t$, delimited by the bias values $\hat b_k^{t}$ and $\hat b_{k+1}^{t}$, with slice vector $\slice_k^t$. At round $t+1$, the attacker places $q$ bias values in
+$[\hat b_k^{t},\hat b_{k+1}^{t}]$, such that
 $
 \hat b_{k}^{t+1} = \hat b_{k}^{t}
-< \hat b_{k+1}^{t+1}
+%< \hat b_{k+1}^{t+1}
 < \cdots
 < \hat b_{k+q-1}^{t+1}
 = \hat b_{k+1}^{t},
 $
-and computes the induced sub-slice vectors $\slice_k^{t+1}, \slice_{k+1}^{t+1}, \dots, \slice_{k+q-2}^{t+1}$. If $\slice_k^t$ is contained in the span of these $q-1$ sub-slice vectors, then each non-empty sub-slice contains exactly one sample, as stated in the following proposition.
+and computes the resulting $q-1$ sub-slice vectors
+$\slice_k^{t+1},\ldots,\slice_{k+q-2}^{t+1}$. The following proposition, whose proof is given in Appendix~\ref{prop:sample_isolation}, provides a criterion for certifying that all samples in the parent slice have been isolated.
 
 \begin{proposition}[Verifiable isolation]
 \label{prop:sample_isolation}
@@ -245,12 +251,7 @@ most $q-1$ inputs.
 
 Proposition~\ref{prop:sample_isolation} provides the criterion used by VGIA to decide whether a slice has been fully resolved. If the span condition holds, each non-empty induced sub-slice contains a single input and can be reconstructed as described below. If the condition does not hold, the slice remains unresolved and is further refined in subsequent rounds.
 
-Note that the assumptions underlying Proposition~\ref{prop:sample_isolation} concern only the slice being verified. In particular, linear independence is required among the inputs contained in that slice, not across the entire batch. The condition on $\frac{\partial \loss_j}{\partial z^L}$ is also satisfied by any loss whose derivative varies with the activation value, such as the logistic, exponential, focal, and squared losses. Since VGIA progressively partitions the batch into increasingly small subsets, the linear-independence condition can remain applicable even when the batch size greatly exceeds the input dimension.
-
-For example, in the experiments of Section~\ref{sec:exp_results}, VGIA successfully attacks batches of $B=2048$ samples with $N=1000$ neurons on low-dimensional datasets such as King County Housing~\cite{kingcountyhousing}, which has only $d=18$ input features. After the initial partition, each slice contains approximately two samples on average. The linear-independence condition therefore needs to hold only within these small local subsets, even though the full batch contains far more than $d$ samples.
-
-Even when linear independence is violated within a slice, an incorrect certification does not necessarily follow. If the span condition fails, VGIA continues refining the slice, and the smaller subsets produced in subsequent rounds may satisfy the assumption. A failure can occur only if the span condition is satisfied while one of the induced sub-slices still contains multiple samples, in which case the resulting reconstruction may be a linear combination of those inputs. Such a failure remains local to the affected slice and does not compromise the verification of other regions of the search space.
- 
+Figure~\ref{fig:vgia_isolation_sequence} illustrates the verification mechanism of Proposition~\ref{prop:sample_isolation} over three consecutive attack rounds. As long as the two inputs remain within the same sub-slice, the span condition is not satisfied, indicating that further refinement is necessary. Once the inputs are separated into distinct sub-slices, the span condition holds, allowing the attacker to certify successful isolation.
 
 Figure~\ref{fig:vgia_isolation_sequence} illustrates the search process over three
 consecutive rounds, separating the geometry of the queried slices from the
@@ -262,6 +263,16 @@ subspace test performed on the observed gradients.
     \caption[Step-by-step isolation and verification in VGIA]{VGIA isolation and verification for two inputs in $\real^2$. The top row shows successive search rounds. The bottom row shows the corresponding slice vectors: verification fails while both inputs share a sub-slice, then succeeds when $\slice_k^{t+1}\in\operatorname{span}\{\slice_{k+1}^{t+2},\slice_k^{t+2}\}$.}
     \label{fig:vgia_isolation_sequence}
 \end{figure}
+
+
+Note that the assumptions underlying Proposition~\ref{prop:sample_isolation} are local to the slice being verified. In particular, linear independence is required only among the inputs contained within the slice, not across the entire batch. The condition on $\frac{\partial \loss_j}{\partial z^L}$ is satisfied by commonly used loss functions, including logistic, exponential, focal, and squared losses, whose derivatives have Lebesgue-null level sets. Since VGIA progressively partitions the input space into increasingly smaller regions, the linear-independence assumption can remain applicable even when the batch size substantially exceeds the input dimension.
+
+For example, in the experiments of Section~\ref{sec:exp_results}, VGIA successfully attacks batches of $B=2048$ samples with $N=1000$ neurons on low-dimensional datasets such as King County Housing~\cite{kingcountyhousing}, which has only $d=18$ input features. After the initial partition, each slice contains approximately two samples on average. The linear-independence condition therefore needs to hold only within these small local subsets, even though the full batch contains far more than $d$ samples.
+
+Moreover, linear dependence within a slice does not necessarily lead to an incorrect certification. If the span condition is not satisfied, VGIA continues refining the slice, and the smaller subsets obtained in subsequent rounds may become linearly independent. Assuming that the remaining conditions of Proposition~\ref{prop:sample_isolation} hold, an incorrect certification may occur when the span condition is satisfied despite at least one of the induced sub-slices containing multiple inputs. In such a case, the resulting reconstruction may correspond to a linear combination of the inputs. Any incorrect certification remains local to the affected slice and does not compromise the verification of other regions of the search space.
+
+The theoretical guarantee of Proposition~\ref{prop:sample_isolation} concerns the exact algebraic criterion. In practice, additional certification errors may arise from finite-precision computations, even when the theoretical assumptions are satisfied. We empirically investigate the reliability of the numerical implementation and its sensitivity to the choice of numerical tolerance in Appendix~\ref{app:numerical_precision}. Finally, Appendix~\ref{app:sample_subsets} extends the individual reconstruction guarantees to settings in which different subsets of samples contribute to the gradients across communication rounds.
+
 
 \subsubsection{Reconstruction}
 Once an isolated slice has been identified, the attacker can recover the corresponding input directly. Suppose that the slice vector $\slice_k^{t+1}$, obtained from the two hyperplanes tested at neurons $i$ and $i+1$, contains a single input $\x_j$. From~\eqref{eq:hp_diff}, we have
@@ -306,17 +317,49 @@ B\beta_j^{t+1}
 \end{equation}
 If the derivative of the loss with respect to the network output is monotone in $y$, as for the squared loss, Problem~\eqref{eq:target_rec} admits a unique solution, allowing the attacker to reconstruct the complete private record $(\x_j,y_j)$. 
 
+% \subsection{Final Algorithm}
+
+% Algorithm~\ref{algo:vgia_parallelattack} presents the full VGIA procedure. As assumed in Section~\ref{sec:vgia_threat_model}, the attacker knows bounds on the input features. These bounds induce an initial interval $[l,u]$ for the projections $\mathbf w \x$, and therefore for the bias values to be queried.
+% The procedure \textsc{SetHyperplanes} (Algorithm~\ref{algo:set_hp_biases}) constructs the $N$ hyperplanes queried by the attacker, one per attacked neuron. During the first communication round, the biases associated with each hyperplanes partition the initial search interval $[l,u]$ into $N-1$ slices. From the second round onward, each selected interval is queried with at least three hyperplanes, including its two boundary hyperplanes and at least one new interior hyperplane. The boundary hyperplanes must be queried again at each round to compute the new slice vectors, because, unlike CTP, the parameters $\W^{a+1:L}$ are not required to remain fixed throughout the attack and can be updated between rounds to make the attack less detectable (Section~\ref{sec:detectability}). Consequently, the gradients associated with the same neuron in~\eqref{eq:weight_gradient} vary across rounds.
+
+% The procedure \textsc{CheckIsolation} (Algorithm~\ref{algo:check_isolation}) applies the verification criterion of Proposition~\ref{prop:sample_isolation} to the refined slice vectors. When the span condition is satisfied, the non-empty sub-slices are added to the list $\mathcal{R}$ of certified slices and passed to the reconstruction procedure. Empty slices are identified through their null slice vectors and discarded, while unresolved non-empty sub-slices are retained for further exploration. By progressively removing both empty and certified slices from the search space, VGIA reallocates the available hyperplanes to unresolved regions, avoiding unnecessary refinement of already isolated samples.
+
+% In practice, the span-membership condition is evaluated through an orthogonal projection. Let $\slice$ denote a nonzero parent slice vector and let $\Q$ be a matrix whose columns form an orthonormal basis of the subspace spanned by the corresponding nonzero refined slice vectors. We compute the relative projection residual
+% \begin{equation}
+%     \rho =
+%     \frac{\|\slice-\Q\Q^\top\slice\|_2}{\|\slice\|_2}.
+%     \label{eq:vgia_projection_residual}
+% \end{equation}
+% The span condition is considered satisfied when $\rho < \tau$, where $\tau>0$ is a numerical tolerance. Normalizing the residual by the norm of the parent slice vector makes the criterion relative to its magnitude. The numerical implementation and the impact of the tolerance and numerical precision on verification reliability are discussed in Appendix~\ref{app:numerical_precision}.
+
+% The search terminates when no unresolved intervals remain or when the available attack-round budget is exhausted. Unlike CTP, VGIA does not require a predefined minimum slice width to determine when an input has been isolated. Instead, the termination of the search within each region is governed by the verification criterion.
+
 \subsection{Final Algorithm}
 
-Algorithm~\ref{algo:vgia_parallelattack} presents the full VGIA procedure. As assumed in Section~\ref{sec:vgia_threat_model}, the attacker knows bounds on the input features. These bounds induce an initial interval $[l,u]$ for the projections $\mathbf w \x$, and therefore for the bias values to be queried.
-The procedure \textsc{SetHyperplanes} (Algorithm~\ref{algo:set_hp_biases}) constructs the $N$ hyperplanes queried by the attacker, one per attacked neuron. During the first communication round, the biases associated with each hyperplanes partition the initial search interval $[l,u]$ into $N-1$ slices. From the second round onward, each selected interval is queried with at least three hyperplanes, including its two boundary hyperplanes and at least one new interior hyperplane. The boundary hyperplanes must be queried again at each round to compute the new slice vectors, because, unlike CTP, the parameters $\W^{a+1:L}$ are not required to remain fixed throughout the attack and can be updated between rounds to make the attack less detectable (Section~\ref{sec:detectability}). 
+Algorithm~\ref{algo:vgia_parallelattack} presents the full VGIA procedure. As assumed in Section~\ref{sec:threat_model}, the attacker knows bounds on the input features. These bounds induce an initial interval $[l,u]$ for the projections $\mathbf w \x$, and therefore for the bias values to be queried.
+The procedure \textsc{SetHyperplanes} (Algorithm~\ref{algo:set_hp_biases}) constructs the $N$ hyperplanes queried by the attacker, one per attacked neuron. During the first communication round, the biases associated with the hyperplanes partition the initial search interval $[l,u]$ into $N-1$ slices. From the second round onward, each selected interval is queried with at least three hyperplanes, including its two boundary hyperplanes and at least one new interior hyperplane. Unlike CTP, the parameters of the downstream layers are independently resampled across rounds, as required by Proposition~\ref{prop:sample_isolation}. Changing these parameters also provides additional flexibility in reducing attack detectability (Section~\ref{sec:detectability}). Consequently, the gradients associated with the same hyperplane in~\eqref{eq:weight_gradient} may vary across rounds, and the boundary hyperplanes must be queried again to compute the refined slice vectors.
 
-Consequently, the gradients associated with the same neuron in~\eqref{eq:weight_gradient} may vary across rounds.
-The procedure \textsc{CheckIsolation} in Algorithm~\ref{algo:check_isolation} uses Proposition~\ref{prop:sample_isolation} to certify when a slice contains exactly one sample. Certified slices are added to $\mathcal R$ and are ready for reconstruction. The same procedure also detects empty slices through a null slice vector, in which case the corresponding interval is discarded.
+The procedure \textsc{CheckIsolation} (Algorithm~\ref{algo:check_isolation}) applies the verification criterion of Proposition~\ref{prop:sample_isolation} to the refined slice vectors using the numerical span-membership test described below. When the span condition is satisfied, the non-empty sub-slices are added to the list $\mathcal{R}$ of certified slices and passed to the reconstruction procedure. The same procedure also detects empty slices through their null slice vectors, in which case the corresponding intervals are discarded. The remaining unresolved slices are retained for further exploration.
+
+By progressively removing empty and certified slices from the search space, VGIA reallocates the available hyperplanes to unresolved regions, avoiding unnecessary refinement of already isolated samples. The search terminates when no unresolved intervals remain or when the available attack-round budget is exhausted. Unlike CTP, the termination of the search within each region is governed by the verification criterion, without requiring a predefined minimum slice width.
+
+\paragraph{Numerical Span-Membership Test}
+\label{sec:span_membership}
+In practice, the span-membership condition used by \textsc{CheckIsolation} (Algorithm~\ref{algo:check_isolation}) is evaluated by comparing a relative projection residual against a numerical tolerance. Consider a non-empty slice at round $t$ with slice vector $\slice_k^t$ and the corresponding refined slice vectors $\slice_k^{t+1},\ldots,\slice_{k+q-2}^{t+1}$ obtained at round $t+1$. Let $\mathbf{V}$ be the matrix whose columns are the nonzero refined slice vectors collected in $\mathcal{V}_{\textrm{temp}}$ in Algorithm~\ref{algo:check_isolation}. In exact arithmetic, the verification criterion of Proposition~\ref{prop:sample_isolation} is equivalent to
+$\operatorname{rank}(\mathbf{V})=\operatorname{rank}([\mathbf{V},\slice_k^t])$,
+which is expressed in the algorithm as an equality between subspace dimensions. To evaluate this condition numerically, we rely on an orthogonal projection.
+
+Our implementation uses standard Gram--Schmidt orthogonalization of the columns of $\mathbf{V}$ to construct an orthonormal basis $\mathbf{Q}=[\mathbf{q}_1,\ldots,\mathbf{q}_r]$ for their span, with $\mathbf{Q}^\top\mathbf{Q}=I_r$. We project the parent slice vector $\slice_k^t$ onto the subspace spanned by the refined children slice vectors and compute the relative projection residual
+\begin{equation}
+    \rho =
+    \frac{\|\slice_k^t-\mathbf{Q}\mathbf{Q}^\top\slice_k^t\|_2}
+    {\|\slice_k^t\|_2}.
+    \label{eq:span_relative_residual}
+\end{equation}
+In exact arithmetic, the span-membership condition holds if and only if $\rho=0$. In practice, we consider the condition satisfied when $\rho<\tau$, where $\tau>0$ is a numerical tolerance. Consequently, rounding errors and the use of a nonzero tolerance can lead to incorrect certifications, even when the assumptions of the proposition are satisfied. Appendix~\ref{app:span_precision} empirically investigates the reliability of the numerical test under different floating-point precisions, gradient computation strategies, and values of $\tau$. 
 
 %Theoretically, 
 \subsection{Round Complexity}\label{sec:round_complexity_vgia}
-\francesco{Verify and integrate the new proof}
  Under the same assumptions of Proposition~\ref{prop:sample_isolation},
 if $N \geq 3B$, our algorithm can verify all inputs in a batch with high probability in at most
 $
@@ -327,24 +370,47 @@ rounds, where $\eps_{\mathbf w}$ is the minimum distance between two samples aft
 \begin{algorithm2e}[H]
 \caption{Verifiable Gradient Inversion Attack (VGIA)}
 \label{algo:vgia_parallelattack}
-\KwInput{$[l, u]$ initial search space of bias values, total attack rounds $T$}
+\KwInput{$[l,u]$ initial search space of bias values, total attack rounds $T$}
 
-$\mathcal I \leftarrow (([l, u],))$
-\tcp*[r]{$\mathcal I$ is used to track the searched slices and corresponding slice vectors}
+$\mathcal I \leftarrow (([l,u],))$
+\tcp*[r]{$\mathcal I$ tracks the searched slices and corresponding slice vectors}
+
 Draw a vector $\mathbf{w}\in \real^d$ and set each row of $\W^a$ to $\mathbf{w}$\;
-\For{$t \in \{1,...,T\}$}{
-    $(\b^a, \mathcal I) \leftarrow$ \hyperref[algo:set_hp_biases]{$\textsc{SetHyperplanes}(\mathcal{I})$}
+
+\For{$t\in\{1,\ldots,T\}$}{
+
+    $(\b^a,\mathcal I)\leftarrow$
+    \hyperref[algo:set_hp_biases]{$\textsc{SetHyperplanes}(\mathcal I)$}
     \tcp*[r]{Set malicious bias values w.r.t. $\mathcal I$}
     \label{line:vgia_update_hyperplane}
-    Server sends malicious parameters $\theta$ to the client\;
-    Server receives gradient updates $\frac{\partial{\loss}}{\partial{\W^{a}}}$ and $\frac{\partial{\loss}}{\partial{\b^a}}$\;
-    Server computes $\slice_k^{t}$ using \eqref{eq:hp_diff} and $\beta_k^t$ using \eqref{eq:rec_coeff} for $k\in \{1,2,...,N-1\}$\;
-    $\mathcal{S} \leftarrow ( (b_1^a,b_{2}^a, \slice_1^t, \beta_1^t),\dots, (b_{N-1}^a,b_{N}^a, \slice_{N-1}^t, \beta_{N-1}^t) )$
+
+    Server independently samples the parameters of the downstream layers and sends the malicious parameters $\theta$ to the client\;
+
+    Server receives gradient updates
+    $\frac{\partial\loss}{\partial\W^a}$ and
+    $\frac{\partial\loss}{\partial\b^a}$\;
+
+    Server computes $\slice_k^t$ using \eqref{eq:hp_diff} and
+    $\beta_k^t$ using \eqref{eq:rec_coeff} for
+    $k\in\{1,2,\ldots,N-1\}$\;
+
+    $\mathcal S\leftarrow
+    ((b_1^a,b_2^a,\slice_1^t,\beta_1^t),\ldots,
+    (b_{N-1}^a,b_N^a,\slice_{N-1}^t,\beta_{N-1}^t))$
     \tcp*[r]{Collect all the sub-slices}
-    $(\mathcal{I}, \mathcal{R}) \leftarrow$ \hyperref[algo:check_isolation]{$\textsc{CheckIsolation}(\mathcal{I}, \mathcal{S})$}
-    \tcp*[r]{Verify slices by Prop.~\ref{prop:sample_isolation}, put verified ones to $\mathcal R$}
-    \If{$\mathcal R\not = \emptyset$}{
-        Server reconstructs the inputs and targets in $\mathcal{R}$ from \eqref{eq:hp_diff}, \eqref{eq:rec_coeff}, and \eqref{eq:target_rec}\;
+
+    $(\mathcal I,\mathcal R)\leftarrow$
+    \hyperref[algo:check_isolation]{$\textsc{CheckIsolation}(\mathcal I,\mathcal S)$}
+    \tcp*[r]{Verify slices by Prop.~\ref{prop:sample_isolation}, put verified ones in $\mathcal R$}
+
+    \If{$\mathcal R\neq\emptyset$}{
+        Server reconstructs the inputs and targets in $\mathcal R$ from
+        \eqref{eq:hp_diff}, \eqref{eq:rec_coeff}, and
+        \eqref{eq:target_rec}\;
+    }
+
+    \If{$\mathcal I=\emptyset$}{
+        \textbf{break}\;
     }
 }
 \end{algorithm2e}
@@ -352,17 +418,30 @@ Draw a vector $\mathbf{w}\in \real^d$ and set each row of $\W^a$ to $\mathbf{w}$
 \begin{algorithm2e}[H]
 \caption{SetHyperplanes}
 \label{algo:set_hp_biases}
-\KwInput{search intervals $\mathcal{I}=(([l_1,u_1],\slice_1),...,([l_{|\mathcal{I}|},u_{|\mathcal{I}|}],\slice_{|\mathcal{I}|}) )$}
 
-sort $\mathcal{I}$ so that $l_1 < l_2 < \dots < l_{|\mathcal I|}$\;
-$M\leftarrow \min(|\mathcal{I}|, \lfloor N / 3 \rfloor);\quad r \leftarrow N \bmod M;\quad j \leftarrow 1$\;
-\For{$k=1,\dots,M$}{
-    $q \leftarrow \lfloor N/M \rfloor + \indicator_{k\leq r}$\;
-    $\b^a_{j:j+q-1} \gets \begin{cases}
-    \{ l_{k} + i \frac{u_{k} - l_{k}}{q} | i = 1, \dots, q \} & \textbf{if}\; k > 1 \textbf{ and } l_{k} = u_{k-1}\\
-    \{ l_{k} + i \frac{u_{k} - l_{k}}{q - 1} | i = 0, \dots, q-1 \} & \textbf{otherwise}
+\KwInput{search intervals
+$\mathcal I=(([l_1,u_1],\slice_1),\ldots,
+([l_{|\mathcal I|},u_{|\mathcal I|}],\slice_{|\mathcal I|}))$}
+
+Sort $\mathcal I$ so that $l_1<l_2<\ldots<l_{|\mathcal I|}$\;
+
+$M\leftarrow\min(|\mathcal I|,\lfloor N/3\rfloor);
+\quad r\leftarrow N\bmod M;
+\quad j\leftarrow 1$\;
+
+\For{$k=1,\ldots,M$}{
+
+    $q\leftarrow\lfloor N/M\rfloor+\indicator_{k\leq r}$\;
+
+    $\b^a_{j:j+q-1}\gets
+    \begin{cases}
+        \left(l_k+i\frac{u_k-l_k}{q}\right)_{i=1}^{q}
+        & \textbf{if}\; k>1 \textbf{ and } l_k=u_{k-1}\\
+        \left(l_k+i\frac{u_k-l_k}{q-1}\right)_{i=0}^{q-1}
+        & \textbf{otherwise}
     \end{cases}$\;
-    $j \leftarrow j+q-1$\;
+
+    $j\leftarrow j+q$\;
 }
 \Return{$\b^a$, $\mathcal I$}\;
 \end{algorithm2e}
@@ -373,26 +452,30 @@ $M\leftarrow \min(|\mathcal{I}|, \lfloor N / 3 \rfloor);\quad r \leftarrow N \bm
 \label{algo:check_isolation}
 
 \KwInput{search intervals $\mathcal I$, list of sub-slices
-$\mathcal S=(\mathcal S_1,\mathcal S_2,\dots)$}
+$\mathcal S=(\mathcal S_1,\mathcal S_2,\ldots)$}
 
-$\mathcal I_{\mathrm{new}} \leftarrow (); \quad \mathcal R \leftarrow ()$\;
+$\mathcal I_{\mathrm{new}}\leftarrow();
+\quad \mathcal R\leftarrow()$\;
 
-\While{$|\mathcal S|>0$}{
+$M\leftarrow\min(|\mathcal I|,\lfloor N/3\rfloor)$\;
+
+\For{$k=1,\ldots,M$}{
 
     $(([l,u],\slice'),\mathcal I)
     \leftarrow
-    \left(\mathcal I_1,(\mathcal I_2,\dots,\mathcal I_{|\mathcal I|})\right)$
+    \left(\mathcal I_1,
+    (\mathcal I_2,\ldots,\mathcal I_{|\mathcal I|})\right)$
     \tcp*[r]{Pop the first interval and its slice vector}
 
-    $\mathcal R_{\mathrm{temp}} \leftarrow (); \quad
-     \mathcal I_{\mathrm{temp}} \leftarrow (); \quad
-     \mathcal V_{\mathrm{temp}} \leftarrow ()$\;
+    $\mathcal R_{\mathrm{temp}}\leftarrow();
+    \quad \mathcal I_{\mathrm{temp}}\leftarrow();
+    \quad \mathcal V_{\mathrm{temp}}\leftarrow()$\;
 
-    $(b',b'',\slice,\beta)\leftarrow \mathcal S_1$\;
+    \ForEach{$(b',b'',\slice,\beta)\in\mathcal S$
+    such that $l\leq b'<b''\leq u$}{
 
-    \While{$b''\in[l,u]$}{
-
-        \If{$\slice\neq \mathbf 0$}{
+        \If{$\slice\neq\mathbf 0$}{
+            \label{line:search_cond}
 
             $\mathcal V_{\mathrm{temp}}
             \leftarrow
@@ -406,40 +489,28 @@ $\mathcal I_{\mathrm{new}} \leftarrow (); \quad \mathcal R \leftarrow ()$\;
             \leftarrow
             (\mathcal I_{\mathrm{temp}},([b',b''],\slice))$\;
         }
-
-        $((b',b'',\slice,\beta),\mathcal S)
-        \leftarrow
-        \left(
-        \mathcal S_1,
-        (\mathcal S_2,\dots,\mathcal S_{|\mathcal S|})
-        \right)$\;
     }
 
     \tcp{Collect the non-empty sub-slices contained in $[l,u]$}
 
     \If{$|\mathcal V_{\mathrm{temp}}|>0$}{
 
-        \If{$
-        \dim\!\left(\mathrm{span}\!\left(\mathcal V_{\mathrm{temp}}\right)\right)
+        \eIf{
+        $\dim\!\left(\mathrm{span}\!\left(\mathcal V_{\mathrm{temp}}\right)\right)
         =
-        \dim\!\left(
-        \mathrm{span}\!\left(\mathcal V_{\mathrm{temp}},\slice'\right)
-        \right)
-        $}{
+        \dim\!\left(\mathrm{span}\!\left(\mathcal V_{\mathrm{temp}},\slice'\right)\right)$}{
 
             $\mathcal R
             \leftarrow
             (\mathcal R,\mathcal R_{\mathrm{temp}})$
             \tcp*[r]{Verified isolation by Prop.~\ref{prop:sample_isolation}}
 
-        }
-        \Else{
+        }{
 
             $\mathcal I_{\mathrm{new}}
             \leftarrow
             (\mathcal I_{\mathrm{new}},\mathcal I_{\mathrm{temp}})$
             \tcp*[r]{Keep unresolved sub-slices for future exploration}
-
         }
     }
 }
@@ -450,9 +521,11 @@ $\mathcal I_{\mathrm{new}} \leftarrow (); \quad \mathcal R \leftarrow ()$\;
 
 \subsection{VGIA for Multiclass Classification Tasks}\label{sec:multiclass_vgia}
 
-While the proposed attack is naturally formulated for scalar-output tasks, its core mechanism can be extended to multiclass classification. In this setting, the model outputs a vector $\z^{L} \in \mathbb{R}^C$, and the loss is typically the cross-entropy between $\z^{L}$ and a one-hot target vector $\mathbf{y} \in \mathbb{R}^C$.
+While the proposed attack is naturally formulated for scalar-output tasks, its core mechanism can be extended to multiclass classification. 
 
-A direct application of the attack is not possible in this case. Indeed, the gradient signal backpropagated to the attacked layer is a linear combination of error terms from all $C$ classes, weighted by the downstream network. 
+In this setting, the model outputs a vector of logits $\z^{L}\in\mathbb{R}^C$, and the loss is typically the cross-entropy between the corresponding softmax probabilities and a one-hot target vector $\mathbf{y}\in\mathbb{R}^C$.
+
+The attack cannot generally be applied directly in this case. Indeed, the gradient signal backpropagated to the attacked layer is a linear combination of error terms from all $C$ classes, weighted by the downstream network. 
 In particular, the gradient with respect to a bias $b_i^a$ for a given sample $\x_j$ takes the form
 \begin{equation}\label{eq:grad_fact}
     \frac{\partial \mathcal{L}_j}{\partial b_i^a} = \sum_{c=1}^{C} \frac{\partial \mathcal{L}_j}{\partial z_c^{L}} g_{c,i} \indicator_{z_{i,j}^{a}>0},
@@ -470,26 +543,41 @@ Thus, for each class $c$, for a given sample $\x_j$, the output of the model bec
     z_{j,c}^L=c_c\mathbf{u}^{\top} \z^{L-1}_j + b_c^L.
 \end{equation}
 
-Let us define the scalar projection $r_j := \mathbf{u}^{\top}\z^{L-1}_j$, then we have $z_{j,c}^L=c_cr_j+b_j^L$.
-Through our model modifications, the attacker can fix the parameters of all the intermedaiate layers to make them behave as an affine function. Hence, the map from $\z_j^a$ to $r_j$ is fixed and the derivative respect to neuron $i$ in the attack layer is the scalar:
+Let us define the scalar projection $r_j := \mathbf{u}^{\top}\z^{L-1}_j$, then we have $z_{j,c}^L=c_cr_j+b_c^L$.
+Through our model modifications, the attacker can fix the parameters of all the intermediate layers to make them implement an affine mapping. Hence, the map from $\z_j^a$ to $r_j$ is affine within each attack round, and the attacker can ensure that the derivative with respect to neuron $i$ in the attacked layer is a nonzero scalar:
 \begin{equation}
-    \frac{\partial \z^L_j}{\partial z_i^a}=g_i = \left[\mathbf{u}^{\top}\prod_{\ell=a+1}^{L-1}\mathbf{D}_j^{\ell}\W^{\ell} \right]_i,
+    \frac{\partial r_j}{\partial z_{i,j}^a}
+    =g_i=
+    \left[
+    \mathbf{u}^{\top}
+    \mathbf{D}^{L-1}\W^{L-1}
+    \cdots
+    \mathbf{D}^{a+1}\W^{a+1}
+    \right]_i,
 \end{equation}
-where  $\mathbf{D}_j^{\ell}$ is the diagonal matrix of activation derivatives at layer $\ell$ and does not depend on $\x_j$. If we denote by $\mathbf{p}_j \in \real^C$ the output of the model after the softmax layer, then
+where $\mathbf{D}^{\ell}$ is the diagonal matrix of activation derivatives at layer $\ell$, which is independent of the input $\x_j$. If we denote by $\mathbf{p}_j \in \real^C$ the output of the model after the softmax layer, then
 \begin{equation}
     \frac{\partial \loss_j}{\partial z_{j,c}^{L}} = p_{j,c}-y_{j,c},
 \end{equation}
 therefore
 \begin{equation}
-    \frac{\partial z_{j,c}^{L}}{\partial z_{j,i}^a} = c_c \frac{\partial r_j}{\partial z_{j,i}^a}= c_c g_i.
+    \frac{\partial z_{j,c}^{L}}{\partial z_{i,j}^a}
+    = c_c \frac{\partial r_j}{\partial z_{i,j}^a}
+    = c_c g_i.
 \end{equation}
-Applying the chain rule, the gradient of the loss for sample $\x_j$ respect to $b_i$ is
+Applying the chain rule, the gradient of the loss for sample $\x_j$ with respect to $b_i$ is
 \begin{equation}
     \frac{\partial \loss_j}{\partial b_i^a}
     =
     \sum_{c=1}^C
     (p_{j,c}-y_{j,c})
-    \frac{\partial z_{j,c}^{L}}{\partial b_i^a} = g_i  \left( \sum_{c=1}^C (p_{j,c}-y_{j,c}) \right ) c_c  \indicator_{z_{i,j}^a>0}
+    \frac{\partial z_{j,c}^{L}}{\partial b_i^a}
+    =
+    g_i
+    \left(
+    \sum_{c=1}^C c_c(p_{j,c}-y_{j,c})
+    \right)
+    \indicator_{z_{i,j}^a>0}.
 \end{equation}
 
 Define
@@ -504,13 +592,19 @@ Thus, \eqref{eq:hp_diff} becomes:
 \begin{equation}
     \frac{1}{g_{i+1}}\frac{\partial \loss}{\partial \W_{i+1}^a}-\frac{1}{g_i}\frac{\partial \loss}{\partial \W_i^a}=\frac{1}{B}\sum_{\substack{j\in\activeset_{i+1}\\j\notin\activeset_i}} \rho_j\x_j.
 \end{equation}
-The same process applies to $\beta_j$ in Equation~\eqref{eq:rec_coeff} and allows perfect isolation and recovery of the input. Additionally, target recovery can be performed by directly solving Equation~\eqref{eq:target_rec}, evaluating each candidate label $\hat{y}_k$ and selecting the one that minimizes the reconstruction error.
+The same process applies to $\beta_j$ in Equation~\eqref{eq:rec_coeff} and enables exact reconstruction of the input once isolation has been certified. Additionally, target recovery can be performed by directly solving Equation~\eqref{eq:target_rec}, evaluating each candidate label $\hat{y}_k$ and selecting the one that minimizes the reconstruction error.
 
-\section{Extensions of VGIA}
+\subsection{Alternative VGIA Model Modifications}
+In the previous sections, VGIA has been presented under the simple modifications where all the intermediate parameters from the attacked one $a$, to the last one are set to be positive. In practice, another possibility allows the attack to modify only a subset of the parameters, while maintaining effectiveness and providing a more flexible model construction that can be more easily adapted to the FedAvg case, described in Section~\ref{sec:fedavg_vgia}, and to reduce the detectability of the attack~\ref{sec:detectability}.
+
+
+\section{VGIA Beyond Exact Verification}
+
+In the previous section, we introduced VGIA in a setting where sample isolation can be certified under precise mathematical assumptions. However, some of these assumptions may no longer hold under more general federated learning configurations or neural network architectures. In this section, we investigate how VGIA can be adapted to such settings. Although exact input certification guarantees may no longer hold, the verification criterion can still serve as an effective heuristic to guide the search, improve its efficiency, and reduce the number of erroneous reconstructions while maintaining high reconstruction recall and precision.
 
 \subsection{Extension to SiLU and GELU}\label{sec:silu_gelu}
+So far, we have considered ReLU-based fully-connected layers. Here, we extend VGIA to smooth activation functions such as SiLU and GELU, commonly used in modern architectures, including Transformer-based models. VGIA, like other isolation-based analytical attacks~\cite{fowlRobbingFedDirectly2021, fowlDecepticonsCorruptedTransformers2022, boenischWhenCuriousAbandon2023, shiScaleMIAScalableModel2025,ctp_paper}, exploits the sparsity induced by ReLU to cancel gradient contributions from samples outside a slice. For a generic differentiable activation function $\phi$, assuming input-independent downstream factors $g_i$, Equation~\eqref{eq:hp_diff} becomes
 
-So far, we have considered ReLU-based fully-connected layers. Here, we demonstrate that our attack can be extended to smooth activation functions such as SiLU and GELU, which are commonly used in modern architectures, including Transformer-based models. Our attack, as well as other isolation-based analytical attacks~\cite{fowlRobbingFedDirectly2021, fowlDecepticonsCorruptedTransformers2022, boenischWhenCuriousAbandon2023, shiScaleMIAScalableModel2025,ctp_paper}, relies on the sparsity induced by the ReLU activation function. In particular, ReLU induces hard activation regions, which enable the exact cancellation of gradient contributions in Eq.~\eqref{eq:hp_diff}. For smooth activation functions, this exact sparsity is lost. Samples with negative pre-activation can still contribute to the aggregated gradient, and Eq.~\eqref{eq:hp_diff} no longer holds in its original form. Let $\phi$ denote a generic differentiable activation function. We have
 \begin{equation}
 \slice_k
 =
@@ -535,152 +629,152 @@ h_{i,j}
 \W_i^a \x_j + b_i^a.
 \end{equation}
 
-For ReLU, the term
-$\phi'(h_{i+1,j})-\phi'(h_{i,j})$
-reduces to an indicator of whether $\x_j$ lies between the two hyperplanes. Hence, only samples inside the corresponding slice contribute to $\slice_k$. For SiLU and GELU, instead, this difference can be nonzero for every sample in the batch, so even an empty slice may contain a residual contribution.
+For ReLU, the difference between the activation derivatives reduces to an indicator of whether $\x_j$ lies between the two hyperplanes. For smooth activation functions such as SiLU and GELU, samples outside the slice may also contribute to $\slice_k$, producing nonzero slice vectors even for empty intervals.
 
-The attacker first mitigates this effect by increasing the norm of the attack direction $\w$. Since SiLU and GELU behave increasingly like ReLU away from the origin, this scaling moves most pre-activations farther from the smooth transition region and reduces contributions from samples outside the slice. However, residual leakage remains; therefore, we adapt both the search process and the verification mechanism to distinguish it from the signal generated by samples inside the slice.
+The attacker mitigates this effect by increasing the norm of the attack direction $\w$. Since SiLU and GELU approximate ReLU away from the origin, this scaling moves most pre-activations farther from the smooth transition region and reduces gradient signal from samples outside the slice. To account for the remaining out-of-slice gradient contributions, we adapt both empty-slice detection and span verification using empirical calibration.
 
-In the ReLU case, an empty slice can be detected exactly by checking whether $\slice_k=\mathbf{0}$. For SiLU and GELU, we instead initialize a leakage calibration set from the slice norms observed during the first attack round. We sort the positive norms in logarithmic scale and identify the largest gap separating the low- and high-norm populations. Exact zero norms and values below this gap are treated as initial empty-slice observations. The split is accepted only if both populations contain sufficiently many observations; otherwise, the corresponding decisions are deferred until additional calibration data become available.
+\paragraph{Empty-Slice Detection}
 
-For each empty slice $k$ of width $\Delta_k$, we store its width-normalized leakage
+In the ReLU case, empty slices yield null slice vectors. For smooth activation functions, the attacker instead estimates the magnitude of out-of-slice gradient contributions through empirical calibration. During the first attack round, slice norms are sorted on a logarithmic scale, and the largest gap is used to separate low- and high-norm populations. Slices with zero norms or norms below the gap are initially classified as empty.
+
+Calibration observations are maintained across rounds in an ordered list $\mathcal{E}$, where each entry $\mathcal{E}_r=([l_r,u_r],\slice_r)$ contains an interval classified as empty and its associated slice vector. For each observation, we define its width-normalized gradient residual as
 \begin{equation}
-\eta_k
-=
-\frac{\lVert \slice_k\rVert_2}{\Delta_k}.
+    \eta_r=\frac{\|\slice_r\|_2}{\Delta_r},
+    \qquad
+    \Delta_r=u_r-l_r.
 \end{equation}
-The normalization accounts for the first-order dependence of the smooth-activation leakage on the slice width, since, for small $\Delta$, $\phi'(h+\Delta)-\phi'(h)\approx\phi''(h)\Delta$. The normalized leakage can nevertheless vary across the search space because $\phi''(h)$ depends on the pre-activation and is most significant close to the smooth transition region. 
-These calibration observations are retained across communication rounds. To keep the calibration representative as the search progresses, the attacker also reserves a small set of spatially distributed empty intervals as calibration probes. The motivation is that since any subinterval of a known-empty interval is also empty, the additional probing provides more precise estimations at the positions and widths explored throughout the search.
+The normalization follows from the first-order approximation
+$\phi'(h+\Delta)-\phi'(h)\approx\phi''(h)\Delta$.
+Since the magnitude of out-of-slice contributions also depends on the pre-activation through $\phi''(h)$, calibration is performed locally, accounting for both the position and width of the queried slices.
 
-For a candidate slice $k$, the attacker selects calibration observations with similar positions and widths. Let $\mathcal{N}_k$ denote this local calibration set. The corresponding empty-slice threshold is\begin{equation}
-\tau_k^{\mathrm{empty}}
-=
-\Delta_k
-Q_q
-\left(
-\left\{
-\eta_\ell:
-\ell\in\mathcal{N}_k
-\right\}
-\right),
-\end{equation}
-where $Q_q$ denotes the empirical quantile of order $q$. The slice is classified as empty if
-\begin{equation*}
-\lVert \slice_k\rVert_2
-\leq
-\tau_k^{\mathrm{empty}},
-\end{equation*}
-and as non-empty if
-\begin{equation*}
-\lVert \slice_k\rVert_2
->
-3
-\tau_k^{\mathrm{empty}}.
-\end{equation*}
-Slices whose norms fall between these two thresholds are marked as uncertain and remain in the search. This three-way decision prevents the attacker from prematurely discarding or reconstructing slices whose signal cannot be reliably distinguished from smooth-activation leakage.
+The calibration list is progressively enriched with newly classified empty slices. The attacker also reserves a small number of intervals classified as empty as calibration probes, whose subsequent subdivision provides additional observations at progressively finer widths.
 
-The verification mechanism must also account for the leakage introduced by
-smooth activations. Consider a parent interval $k$ at round $t$. After removing
-the children classified as empty, let $n_k$ be the number of remaining
-non-empty child slices at round $t+1$. The attacker collects the non-empty child-slice
-vectors in
+Consider a candidate slice $k$ at round $t$, with width $\Delta_k^t=\hat b_{k+1}^t-\hat b_k^t$. Let $\mathcal{N}_k^t$ denote the indices of the observations in $\mathcal{E}$ with positions and widths similar to those of the candidate slice. The corresponding empty-slice threshold is
 \begin{equation}
-\mathbf{S}_k^{t+1}
-=
-\begin{bmatrix}
-\slice_{k,1}^{t+1}
-&
-\cdots
-&
-\slice_{k,n_k}^{t+1}
-\end{bmatrix}.
+    \tau_k^{\mathrm{empty},t}
+    =
+    \Delta_k^t Q_q
+    \left(
+        \left\{\eta_r:r\in\mathcal{N}_k^t\right\}
+    \right),
 \end{equation}
-With ReLU, empty children are exactly zero and do not introduce additional
-directions into the column space of $\mathbf{S}_k^{t+1}$. With SiLU or GELU,
-instead, smooth leakage can produce small nonzero singular directions even
-when no sample lies in the corresponding intervals. Retaining these directions
-would enlarge the estimated child subspace and could make the span test accept
-an invalid parent interval.
+where $Q_q$ denotes the empirical quantile of order $q$.
+The slice is classified as empty if
+$\|\slice_k^t\|_2\leq\tau_k^{\mathrm{empty},t}$,
+non-empty if
+$\|\slice_k^t\|_2>3\tau_k^{\mathrm{empty},t}$,
+and uncertain otherwise. This three-way decision prevents the attacker from prematurely discarding or reconstructing slices whose signal cannot be reliably distinguished from smooth-activation
+gradient residual.
 
-We therefore calibrate the child-subspace threshold against an empirical reference distribution. For parent $k$, the attacker constructs a collection of null matrices
-$\mathbf{E}_{k,r}$ with the same dimensions as $\mathbf{S}_k^{t+1}$. Each null
-matrix contains one known-empty vector for each child column. The vectors are
-selected from nearby empty intervals and rescaled to the widths of the
-corresponding children. The attacker
-constructs at most $64$ sibling matrices and $64$ resampled matrices, and
-defers verification if fewer than $16$ null matrices are available.
 
-For each null matrix, the attacker records its largest singular value. The SVD
-threshold is
+\paragraph{Approximate Span Verification}
+The verification mechanism must also account for the gradient residual introduced by
+smooth activations. Consider a parent slice $k$ at round $t$ and let
 \begin{equation}
-\tau_k^{\mathrm{SVD}}
-=
-Q_{0.99}
-\left(
-\left\{
-\sigma_{\max}\!\left(\mathbf{E}_{k,r}\right)
-\right\}_{r=1}^{R_k}
-\right),
+    \mathbf{S}_k^{t+1}
+    =
+    \begin{bmatrix}
+        \slice_{k,1}^{t+1} & \cdots & \slice_{k,n_k}^{t+1}
+    \end{bmatrix}
 \end{equation}
-where $R_k$ is the number of available null matrices. This distribution
-represents the strongest singular direction that empty-slice leakage can
-produce. The attacker computes the SVD of $\mathbf{S}_k^{t+1}$ and retains
-only the left singular vectors whose singular values exceed
-$\tau_k^{\mathrm{SVD}}$.
-Let $\mathbf{Q}_k$ be an orthonormal basis of the retained directions.
+collect its $n_k$ non-empty child-slice vectors. In the presence of smooth activations, out-of-slice residual can introduce spurious singular directions into the column space of $\mathbf{S}_k^{t+1}$. Retaining such directions may artificially enlarge the estimated child subspace, increasing the likelihood that the span-membership test is satisfied even when some children contain multiple samples.
 
-The attacker then calibrates the parent residual against an empirical
-distribution obtained from locally matched empty-slice vectors. It first requires
+To distinguish directions associated with actual sample contributions from those induced by smooth-activation residuals, the attacker calibrates a singular-value threshold against an empirical reference distribution. Specifically, for each parent slice $k$, the attacker constructs a collection of $R_k$ null matrices $\mathbf{E}_{k,r}$ with the same dimensions as $\mathbf{S}_k^{t+1}$. Each column of a null matrix is obtained by selecting a nearby empty-slice vector and rescaling it to the width of the corresponding child. The resulting matrices approximate the contributions that smooth-activation residuals alone could produce under comparable search conditions.
+
+For each null matrix, the attacker records its largest singular value, to measure the strength of its dominant smooth residual direction. The SVD threshold is then defined as
 \begin{equation}
-\left\|\slice_k^t\right\|_2
->
-\tau_k^{\mathrm{empty}},
+    \tau_k^{\mathrm{SVD}}
+    =
+    Q_{0.99}
+    \left(
+        \left\{
+            \sigma_{\max}(\mathbf{E}_{k,r})
+        \right\}_{r=1}^{R_k}
+    \right).
 \end{equation}
-which prevents a leakage-dominated parent from passing the test. It then
-computes the absolute parent residual
+The attacker computes the SVD of $\mathbf{S}_k^{t+1}$ and constructs an orthonormal basis $\mathbf{Q}_k$ from the left singular vectors whose singular values exceed $\tau_k^{\mathrm{SVD}}$.
+
+Provided that $\|\slice_k^t\|_2>\tau_k^{\mathrm{empty}}$, the attacker computes the parent projection residual
 \begin{equation}
-r_k
-=
-\left\|
-\left(
-\mathbf{I}
--
-\mathbf{Q}_k\mathbf{Q}_k^{\top}
-\right)
-\slice_k^t
-\right\|_2.
+    r_k=
+    \left\|
+        (\mathbf{I}-\mathbf{Q}_k\mathbf{Q}_k^\top)
+        \slice_k^t
+    \right\|_2.
 \end{equation}
-To calibrate this residual, the attacker selects nearby known-empty vectors,
-rescales them to the parent width, and projects them onto the same basis.
-If $\widetilde{\mathbf e}_{k,r}$ denotes one such vector, its null residual is
+To estimate the residual attributable to out-of-slice samples, nearby empty-slice vectors $\widetilde{\mathbf{e}}_{k,r}$ are rescaled to the parent width and projected onto the same subspace. The resulting span threshold is
 \begin{equation}
-r_{k,r}^{\mathrm{null}}
-=
-\left\|
-\left(
-\mathbf{I}
--
-\mathbf{Q}_k\mathbf{Q}_k^{\top}
-\right)
-\widetilde{\mathbf e}_{k,r}
-\right\|_2.
+    \tau_k^{\mathrm{span}}
+    =
+    Q_{0.99}
+    \left(
+        \left\{
+        \left\|
+            (\mathbf{I}-\mathbf{Q}_k\mathbf{Q}_k^\top)
+            \widetilde{\mathbf{e}}_{k,r}
+        \right\|_2
+        \right\}_r
+    \right).
 \end{equation}
-The span threshold is therefore
-\begin{equation}
-\tau_k^{\mathrm{span}}
-=
-Q_{0.99}
-\left(
-\left\{
-r_{k,r}^{\mathrm{null}}
-\right\}
-\right).
-\end{equation}
-The parent is verified if
-$r_k<\tau_k^{\mathrm{span}}$,
-rejected if
-$r_k>2\tau_k^{\mathrm{span}}$,
-and marked as uncertain otherwise. 
+The parent is verified if $r_k<\tau_k^{\mathrm{span}}$,
+rejected if $r_k>2\tau_k^{\mathrm{span}}$,
+and marked as uncertain otherwise.
+
+Additional details on the calibration procedures and a complete algorithm  are provided in Appendix~\ref{app:smooth_activation_calibration}.
+% Let $\mathbf{Q}_k$ be an orthonormal basis of the retained directions.
+
+% The attacker then calibrates the parent residual against an empirical
+% distribution obtained from locally matched empty-slice vectors. It first requires
+% \begin{equation}
+% \left\|\slice_k^t\right\|_2
+% >
+% \tau_k^{\mathrm{empty}},
+% \end{equation}
+% which prevents a leakage-dominated parent from passing the test. It then
+% computes the absolute parent residual
+% \begin{equation}
+% r_k
+% =
+% \left\|
+% \left(
+% \mathbf{I}
+% -
+% \mathbf{Q}_k\mathbf{Q}_k^{\top}
+% \right)
+% \slice_k^t
+% \right\|_2.
+% \end{equation}
+% To calibrate this residual, the attacker selects nearby known-empty vectors,
+% rescales them to the parent width, and projects them onto the same basis.
+% If $\widetilde{\mathbf e}_{k,r}$ denotes one such vector, its null residual is
+% \begin{equation}
+% r_{k,r}^{\mathrm{null}}
+% =
+% \left\|
+% \left(
+% \mathbf{I}
+% -
+% \mathbf{Q}_k\mathbf{Q}_k^{\top}
+% \right)
+% \widetilde{\mathbf e}_{k,r}
+% \right\|_2.
+% \end{equation}
+% The span threshold is therefore
+% \begin{equation}
+% \tau_k^{\mathrm{span}}
+% =
+% Q_{0.99}
+% \left(
+% \left\{
+% r_{k,r}^{\mathrm{null}}
+% \right\}
+% \right).
+% \end{equation}
+% The parent is verified if
+% $r_k<\tau_k^{\mathrm{span}}$,
+% rejected if
+% $r_k>2\tau_k^{\mathrm{span}}$,
+% and marked as uncertain otherwise. 
 
 
 \subsection{Extension to FedAvg}\label{sec:fedavg_vgia}
@@ -710,6 +804,7 @@ $\tau_{\mathrm{empty}}$. Similarly, we accept the span relation whenever
 the norm of the corresponding projection residual is below a threshold
 $\tau_{\mathrm{span}}$.
 
+\francesco{Decide which ones to keep, probably willupdate all tobe unifotm}
 For regression tasks, we use the same model construction as in the FedSGD
 setting. The factorization is exact at the beginning of the local
 trajectory, while subsequent local parameter updates introduce residual
@@ -940,34 +1035,13 @@ To demonstrate that our attack generalizes to different model architectures unde
 At a high level, Scale-MIA leverages the linear leakage block introduced by~\cite{fowlRobbingFedDirectly2021} to disentangle gradient contributions in a latent space, thereby recovering input embeddings. These embeddings are then passed through a decoder, trained on $\mathcal{D}_{aux}$, to reconstruct the corresponding inputs.
 We adapt the attack using our VGIA search strategy at the place of the linear leakage CDF estimation process proposed in the original paper. Under this threat model, our attack still provides guarantees on the isolation of the embedding of a sample, even if later the reconstruction is not perfect, as generated through a decoder. However, the attacker still has some form of verifiable guarantee in this setting.
 
-
-\subsubsection{Extension to Decepticons attack}
-
-\francesco{Check if to keep this or not}
-Then, we also extend our attack to text Transformers, combining the approach of \citeA{fowlDecepticonsCorruptedTransformers2022} with VGIA.
- Let $\mathbf{h}_j\in\mathbb{R}^{d_{l}}$ denote the intermediate representation of token $j$ entering the first linear layer of the first feed-forward block of the model. The attack manipulates the Transformer so that these representations retain information about the original token and its position in the input sequence $\x$. In addition, the attention mechanism is modified to imprint sequence-specific information into the intermediate representations, allowing representations originating from the same input sequence to be associated through clustering after reconstruction. The targeted feed-forward layer is then configured following the VGIA approach.
-
-We apply VGIA directly to the intermediate representations $\mathbf{h}_j$, treating them as the inputs of the attacked layer. For two consecutive hyperplanes, the corresponding normalized gradient difference yields a slice vector
-\[
-    \mathbf{s}_k
-    =
-    \sum_{j\in\mathcal{S}_k}
-    \beta_j \mathbf{h}_j,
-\]
-where $\mathcal{S}_k$ contains the token representations lying between the two hyperplanes. We use the VGIA subspace test to determine whether the representations within a slice have been successfully isolated and adaptively refine unresolved slices across communication rounds. Once a slice containing a single intermediate representation is certified, it can be recovered as
-\[
-    \mathbf{h}_j = \frac{\mathbf{s}_k}{\beta_j}.
-\]
-Then, thanks to the attention modifications of the Decepticons approach, the information imprinted by the attention mechanism is used to associate reconstructed representations belonging to the same input sequence, while the retained positional information determines their ordering within the sequence. The corresponding token values are then recovered by matching the reconstructed representations against the known token and positional embedding matrices, which is assumed to be known by the attacker.
-
-
 \section{Experimental Evaluation}
 \subsection{Experimental Setup}
 \subsubsection{Datasets}
 \francesco{Remove the sentence on text dataset if eventually you remove text data}
-We evaluate the attacks on six datasets spanning tabular, image, and text modalities. For tabular data, we consider ACS Income~\cite{income_dataset} and King County Housing~\cite{kingcountyhousing} for regression, and HARUS~\cite{harus} for classification. For image classification, we use CIFAR10~\cite{cifar10} and ImageNet~\cite{imagenet}, while Wikitext\cite{wikitext} is used for the text experiments with the Decepticons modifications. Unless stated otherwise, each client trains a three-layer fully connected neural network (FC-NN) with ReLU activations, comprising \(N=1000\) neurons in the first hidden layer and 100 neurons in the second. Clients perform full-batch FedSGD updates.
+We evaluate the attacks on six datasets spanning tabular, image, and text modalities. For tabular data, we consider ACS Income~\cite{income_dataset} and King County Housing~\cite{kingcountyhousing} for regression, and HARUS~\cite{harus} for classification. For image classification, we use CIFAR-10~\cite{CIFAR-10} and ImageNet~\cite{imagenet}, while Wikitext\cite{wikitext} is used for the text experiments with the Decepticons modifications. Unless stated otherwise, each client trains a three-layer fully connected neural network (FC-NN) with ReLU activations, comprising \(N=1000\) neurons in the first hidden layer and 100 neurons in the second. Clients perform full-batch FedSGD updates.
 \subsubsection{Baselines}
-We compare VGIA against CAH~\cite{boenischWhenCuriousAbandon2023} and CTP~\cite{ctp_paper}, the state-of-the-art attack under the malicious threat model presented in Chapter.~\ref{chap:ctp}. 
+We compare VGIA against CAH~\cite{boenischWhenCuriousAbandon2023} and CTP~\cite{ctp_paper}, the state-of-the-art attack under the malicious threat model presented in Chapter~\ref{chap:ctp}. 
 We also compare against Scale-MIA~\cite{shiScaleMIAScalableModel2025} on ResNet and ViT,
 adapting VGIA to a stronger threat model that allows architecture
 modifications and access to auxiliary data, and against Decepticons~\cite{fowlDecepticonsCorruptedTransformers2022}, adapting VGIA to Transformer architectures for text data.
@@ -988,11 +1062,11 @@ VGIA provides a provable certificate of reconstruction correctness through Propo
 \subsection{Experimental Results}
 \subsubsection{Results on FedSGD}\label{sec:exp_main_vgia}
 
-We first compare VGIA and CTP under different attack-round budgets. On ACS Income and CIFAR10, using batches of $B=2048$, VGIA recovers and certifies all samples within $12$ rounds, while CTP$_{=}$, which assumes the favorable case $\varepsilon=\varepsilon_{\mathbf w}$, requires $20$ rounds (Figs.~\ref{fig:income_good_epsilon} and~\ref{fig:cifar_good_epsilon}). CTP can recover more correct samples during the first few rounds, but these reconstructions cannot be reliably distinguished from spurious ones. For example, on ACS Income, after $4$ rounds CTP reconstructs $970$ correct samples together with approximately $451$ spurious reconstructions, corresponding to a reconstruction error of  $31\%$; after $8$ rounds, it recovers $1768$ correct samples but still produces $136$ spurious ones. VGIA, in contrast, produces no spurious reconstructions in this experiment, empirically confirming the reliability of its verification procedure in the presence of numerical errors. Similar trends are observed on HARUS and King County Housing (Figs.~\ref{fig:harus_good_epsilon} and~\ref{fig:king_county_good_epsilon}): VGIA recovers most of the HARUS dataset within $11$ rounds and more than $99\%$ of King County Housing within the same budget, while CTP continues refining already isolated regions. 
+We first compare VGIA and CTP under different attack-round budgets. On ACS Income and CIFAR-10, using batches of $B=2048$, VGIA recovers and certifies all samples within $12$ rounds, while CTP$_{=}$, which assumes the favorable case $\varepsilon=\varepsilon_{\mathbf w}$, requires $20$ rounds (Figs.~\ref{fig:income_good_epsilon} and~\ref{fig:cifar_good_epsilon}). CTP can recover more correct samples during the first few rounds, but these reconstructions cannot be reliably distinguished from spurious ones. For example, on ACS Income, after $4$ rounds CTP reconstructs $970$ correct samples together with approximately $451$ spurious reconstructions, corresponding to a reconstruction error of  $31\%$; after $8$ rounds, it recovers $1768$ correct samples but still produces $136$ spurious ones. VGIA, in contrast, produces no spurious reconstructions in this experiment, empirically confirming the reliability of its verification procedure in the presence of numerical errors. Similar trends are observed on HARUS and King County Housing (Figs.~\ref{fig:harus_good_epsilon} and~\ref{fig:king_county_good_epsilon}): VGIA recovers most of the HARUS dataset within $11$ rounds and more than $99\%$ of King County Housing within the same budget, while CTP continues refining already isolated regions. 
 
 The limitation of CTP becomes more evident when its stopping threshold overestimates the true projected separation, i.e., $\varepsilon>\varepsilon_{\mathbf w}$. With $\varepsilon=10^{-4}$, CTP$_{>}$ fails to recover all samples on ACS Income regardless of the available attack budget and approximately $8\%$ of its reconstructions remain spurious while satisfying its heuristic stopping criterion (Fig.~\ref{fig:income_bad_epsilon}). On King County Housing, where projected samples can be particularly close, CTP$_{>}$ recovers at most $972$ samples and produces approximately $442$ spurious reconstructions, whereas VGIA achieves near-complete recovery within $12$ rounds (Fig.~\ref{fig:king_county_bad_epsilon}). The dependence on $\varepsilon$ is also visible on HARUS (Fig.~\ref{fig:harus_bad_epsilon}), illustrating that selecting a suitable threshold requires dataset-dependent calibration that is unavailable to an attacker under our threat model. 
 
-We further assess the cost of choosing $\varepsilon$ conservatively in Figs.~\ref{fig:income_efficiency} and~\ref{fig:cifar_efficiency}, where target client datasets are repeatedly sampled from the full dataset $\mathcal S$. The resulting ground-truth separation $\varepsilon_{\mathbf w}$ ranges from $\varepsilon_{\min}=6.9\times10^{-10}$ to $2.9\times10^{-5}$ on ACS Income and from $\varepsilon_{\min}=3.6\times10^{-10}$ to $9.6\times10^{-4}$ on CIFAR10. Since CTP can certify all samples only when $\varepsilon\leq\varepsilon_{\mathbf w}$, and $\varepsilon_{\mathbf w}$ is unknown for the target dataset, we give CTP additional knowledge of its CDF and consider either $\varepsilon=\varepsilon_{\min}$, which guarantees correct verification for any dataset sampled from $\mathcal S$ (CTP$_{<\mathrm{sure}}$), or the $0.1$-quantile of the CDF, which provides a $90\%$ probability of correct verification (CTP$_{<90\%}$). Even with this additional information, both variants require at least twice the attack budget of VGIA to verify all samples across the evaluated ACS Income and CIFAR10 datasets. The same behavior is observed on HARUS, King County Housing, and ImageNet (Figs.~\ref{fig:harus_efficiency}, \ref{fig:kch_efficiency}, and~\ref{fig:imagenet_efficiency}): VGIA saves at least $10$ communication rounds on HARUS, while on King County Housing CTP may require more than $40$ rounds and VGIA saves almost $30$. Finally, on ImageNet, evaluated with $B=1024$ because of its substantially higher input dimensionality and consequenly computational demand, VGIA recovers entire batch within approximately $7$ rounds, showing that its efficiency is not restricted to low-dimensional or tabular data. In the conservative setting, CTP$_{<\mathrm{sure}}$ requires nearly four times as many communication rounds as VGIA and CTP$_{<90\%}$ more than three times as many (Fig.~\ref{fig:imagenet_efficiency}). 
+We further assess the cost of choosing $\varepsilon$ conservatively in Figs.~\ref{fig:income_efficiency} and~\ref{fig:cifar_efficiency}, where target client datasets are repeatedly sampled from the full dataset $\mathcal S$. The resulting ground-truth separation $\varepsilon_{\mathbf w}$ ranges from $\varepsilon_{\min}=6.9\times10^{-10}$ to $2.9\times10^{-5}$ on ACS Income and from $\varepsilon_{\min}=3.6\times10^{-10}$ to $9.6\times10^{-4}$ on CIFAR-10. Since CTP can certify all samples only when $\varepsilon\leq\varepsilon_{\mathbf w}$, and $\varepsilon_{\mathbf w}$ is unknown for the target dataset, we give CTP additional knowledge of its CDF and consider either $\varepsilon=\varepsilon_{\min}$, which guarantees correct verification for any dataset sampled from $\mathcal S$ (CTP$_{<\mathrm{sure}}$), or the $0.1$-quantile of the CDF, which provides a $90\%$ probability of correct verification (CTP$_{<90\%}$). Even with this additional information, both variants require at least twice the attack budget of VGIA to verify all samples across the evaluated ACS Income and CIFAR-10 datasets. The same behavior is observed on HARUS, King County Housing, and ImageNet (Figs.~\ref{fig:harus_efficiency}, \ref{fig:kch_efficiency}, and~\ref{fig:imagenet_efficiency}): VGIA saves at least $10$ communication rounds on HARUS, while on King County Housing CTP may require more than $40$ rounds and VGIA saves almost $30$. Finally, on ImageNet, evaluated with $B=1024$ because of its substantially higher input dimensionality and consequenly computational demand, VGIA recovers entire batch within approximately $7$ rounds, showing that its efficiency is not restricted to low-dimensional or tabular data. In the conservative setting, CTP$_{<\mathrm{sure}}$ requires nearly four times as many communication rounds as VGIA and CTP$_{<90\%}$ more than three times as many (Fig.~\ref{fig:imagenet_efficiency}). 
 
 \begin{figure}[p]
 \centering
@@ -1026,7 +1100,7 @@ We further assess the cost of choosing $\varepsilon$ conservatively in Figs.~\re
 \subfloat[\label{fig:imagenet_bad_epsilon}]{\vgiaPanel{assets/chapter_4/imagenet/1024_potential_imagenet_1e-2.pdf}} &
 \subfloat[\label{fig:imagenet_efficiency}]{\vgiaPanel{assets/chapter_4/imagenet/efficiency_imagenet.pdf}}
 \end{tabular}
-\caption[VGIA comparisons across datasets]{Attack performance of VGIA, CAH, and CTP  when the target client trains a three-layer fully connected neural network, using full-batch FedSGD, on a local dataset of $B=2048$ samples from ACS Income, CIFAR10, HARUS and King County Housing. Results on ImageNet are on a local dataset of $B=1024$ samples. (a,b,d,e,g,h,j,k,m,n) Number of correct samples and reconstruction error under varying attack-round budgets. (c,f,i,l,o) Number of rounds required for the adversary to identify all samples (i.e., achieve verifiability) across target datasets with different values of $\varepsilon_{\mathbf w}$. CTP$_{=}$ assumes  knowledge of $\varepsilon_{\mathbf w}$.
+\caption[VGIA comparisons across datasets]{Attack performance of VGIA, CAH, and CTP  when the target client trains a three-layer fully connected neural network, using full-batch FedSGD, on a local dataset of $B=2048$ samples from ACS Income, CIFAR-10, HARUS and King County Housing. Results on ImageNet are on a local dataset of $B=1024$ samples. (a,b,d,e,g,h,j,k,m,n) Number of correct samples and reconstruction error under varying attack-round budgets. (c,f,i,l,o) Number of rounds required for the adversary to identify all samples (i.e., achieve verifiability) across target datasets with different values of $\varepsilon_{\mathbf w}$. CTP$_{=}$ assumes  knowledge of $\varepsilon_{\mathbf w}$.
 %(the minimum absolute distance between the projections of any two samples along direction $\mathbf{w}$). 
 CTP$_{>}$ corresponds to an overly optimistic choice of $\varepsilon=10^{-4} > \varepsilon_{\mathbf w}$ for all datasets but ImageNet, where $\varepsilon=10^{-2} > \varepsilon_{\mathbf w}$. 
 CTP$_{<}$ corresponds to a conservative choice, with $\varepsilon$ such that $\varepsilon < \varepsilon_{\mathbf w}$.}
@@ -1080,13 +1154,13 @@ To test the performance of VGIA with SiLU and GELU activations, we evaluate the 
 
 \subsubsection{Results on FedAvg}\label{sec:fedavg_vgia_exp}
 
-We test the performance under FedAvg on CIFAR10, HARUS, ACS Income, and King County Housing. We set the learning rate to $10^{-4}$ and consider a local dataset of 1024 samples. We use scaled RMSE to account for differences in feature scale across datasets and consider reconstructions with scaled RMSE below $0.1$ as successful, since empirically they showed no perceptible difference from the corresponding original samples. Results in Tables~\ref{tab:fedavg_cifar10_rmse01}, \ref{tab:fedavg_harus_rmse01}, \ref{tab:fedavg_income_rmse01}, and \ref{tab:fedavg_kingcounty_rmse01} confirm that, as expected, increasing the amount of local computation degrades the attack's accuracy, as isolating individual samples becomes more challenging.
+We test the performance under FedAvg on CIFAR-10, HARUS, ACS Income, and King County Housing. We set the learning rate to $10^{-4}$ and consider a local dataset of 1024 samples. We use scaled RMSE to account for differences in feature scale across datasets and consider reconstructions with scaled RMSE below $0.1$ as successful, since empirically they showed no perceptible difference from the corresponding original samples. Results in Tables~\ref{tab:fedavg_cifar10_rmse01}, \ref{tab:fedavg_harus_rmse01}, \ref{tab:fedavg_income_rmse01}, and \ref{tab:fedavg_kingcounty_rmse01} confirm that, as expected, increasing the amount of local computation degrades the attack's accuracy, as isolating individual samples becomes more challenging.
 
-Nevertheless, VGIA remains effective under FedAvg. Across all tested configurations, it reconstructs between $11\%$ and $72\%$ of the client dataset. In particular, it recovers up to $54\%$ of the samples on CIFAR10, $49\%$ on HARUS, $72\%$ on ACS Income, and $65\%$ on King County Housing. As discussed earlier, multiple local updates introduce parameter-drift-induced signals that interfere with both isolation and verification. As a result, the attack may generate spurious reconstructions, and the same sample can be reconstructed multiple times due to local drift in the search process.
+Nevertheless, VGIA remains effective under FedAvg. Across all tested configurations, it reconstructs between $11\%$ and $72\%$ of the client dataset. In particular, it recovers up to $54\%$ of the samples on CIFAR-10, $49\%$ on HARUS, $72\%$ on ACS Income, and $65\%$ on King County Housing. As discussed earlier, multiple local updates introduce parameter-drift-induced signals that interfere with both isolation and verification. As a result, the attack may generate spurious reconstructions, and the same sample can be reconstructed multiple times due to local drift in the search process.
 
 We compare VGIA with CTP's specific adaptation to FedAvg, designed to mitigate hyperplane drift~\cite[Appendix~F.1]{ctp_paper}. 
 CTP is substantially less effective under FedAvg, recovering only about $1$--$10\%$ of the client dataset across the tested configurations.
-VGIA consistently outperforms CTP, reconstructing at least \(7.8\times\), \(4.6\times\), \(9.6\times\), and \(2.4\times\) more correct samples on CIFAR10, HARUS, ACS Income, and King County Housing, respectively. At the same time, CTP produces at least \(7.3\times\), \(22.0\times\), \(286\times\), and \(6.1\times\) more spurious candidates, respectively.
+VGIA consistently outperforms CTP, reconstructing at least \(7.8\times\), \(4.6\times\), \(9.6\times\), and \(2.4\times\) more correct samples on CIFAR-10, HARUS, ACS Income, and King County Housing, respectively. At the same time, CTP produces at least \(7.3\times\), \(22.0\times\), \(286\times\), and \(6.1\times\) more spurious candidates, respectively.
 
 \begin{table*}[t]
     \centering
@@ -1347,7 +1421,7 @@ VGIA consistently outperforms CTP, reconstructing at least \(7.8\times\), \(4.6\
 
 \subsubsection{Results on Scale-MIA Attack}
 
-Using the authors’ implementation\footnote{\url{https://github.com/unknown123489/Scale-MIA}} and the provided encoder and decoder weights, we evaluate our attack on both ViT and ResNet architectures and compare it with Scale-MIA on CIFAR10. In all experiments, the attack layer has $N=512$ neurons.
+Using the authors’ implementation\footnote{\url{https://github.com/unknown123489/Scale-MIA}} and the provided encoder and decoder weights, we evaluate our attack on both ViT and ResNet architectures and compare it with Scale-MIA on CIFAR-10. In all experiments, the attack layer has $N=512$ neurons.
 
 Results in Table~\ref{tab:vgia_vs_scalemia} show that VGIA correctly isolates more than $99\%$ of the original images in the embedding space for both architectures, achieving over a $6\times$ improvement compared to the baseline. In terms of reconstruction quality, VGIA improves SSIM by more than $160\%$ on ResNet and over $20\%$ on ViT. Similarly, PSNR increases by more than $20\%$ on ResNet and over $70\%$ on ViT, consistently outperforming the baseline. VGIA also increases the proportion of samples with $\text{PSNR} > 18$, the heuristic threshold used in~\cite{shiScaleMIAScalableModel2025} to determine reconstruction success. However, this criterion remains arbitrary and does not reliably reflect true recovery. To support this claim, Figure~\ref{fig:scale_mia_rec} presents examples of baseline reconstructions with $\text{PSNR} > 18$ that would be considered successful under this metric. In practice, these outputs often correspond to pure noise for ResNet and low-quality images for ViT, lacking meaningful semantic content. Such artifacts typically arise from linear combinations of multiple samples rather than accurate reconstructions. In contrast, VGIA provides a principled and automatic verification mechanism by certifying the isolation of individual embeddings. This yields a more meaningful measure of attack success, without relying on heuristic thresholds, human inspection, or access to the original private data.
 
@@ -1355,7 +1429,7 @@ Finally, Figure~\ref{fig:vgia_scale_mia_results} reports performance as the batc
 \begin{table}[t]
 \centering
 \small
-\caption{Attack performance on ResNet and Transformer models on CIFAR10 for $B=1024$.}
+\caption{Attack performance on ResNet and Transformer models on CIFAR-10 for $B=1024$.}
 
 \begin{tabular}{lcc|cc|cc|cc}
 \toprule
@@ -1412,13 +1486,10 @@ ViT & \textbf{99.71} & 15.03 & \textbf{86.23} & 13.18 & \textbf{20.16} & 11.50 &
     \subfloat[ViT ]{%
         \includegraphics[width=1\linewidth]{assets/chapter_4/cifar/recon_vit.png}
     }\vspace{0.025\linewidth}
-    \caption{Examples of reconstructed images from VGIA on a batch of $B=1024$ CIFAR10 samples. }
+    \caption{Examples of reconstructed images from VGIA on a batch of $B=1024$ CIFAR-10 samples. }
     \label{fig:rec_examples}
      \end{figure*}
 
-\subsubsection{Results on Decepticons Attack}
-
-\francesco{check if to keep it or not}
 \subsection{Preliminary Defense Evaluation}\label{sec:vgia_defenses}
 
 We conduct preliminary experiments to evaluate the robustness of our attack under common perturbation mechanisms, focusing on gradient clipping and additive Gaussian noise.
@@ -1497,7 +1568,7 @@ threshold is treated as consistent with the span relation.
 % noise. In particular, the empty-slice threshold used in these
 % experiments does not adjust $\hat\sigma$ for the scaling of each slice.
 
-We evaluate the attack on HARUS and CIFAR10 at different Gaussian
+We evaluate the attack on HARUS and CIFAR-10 at different Gaussian
 noise standard deviations. Figure~\ref{fig:noise_effect_vgia} shows
 substantial recovery at the lower tested noise levels, followed by a
 marked decrease as the noise increases. At the lowest tested standard
@@ -1510,11 +1581,11 @@ neurons.
     \subfloat[HARUS]{%
         \includegraphics[width=0.45\linewidth]{assets/chapter_4/harus/noise_harus.png}
     }
-    \subfloat[CIFAR10]{%
+    \subfloat[CIFAR-10]{%
         \includegraphics[width=0.45\linewidth]{assets/chapter_4/cifar/noise_cifar.png}
     }
     \vspace{0.025\linewidth}
-    \caption{Number of reconstructed samples under increasing levels of Gaussian noise with variance $\sigma^2$. (a) Results on HARUS. (b) Results on CIFAR10.}
+    \caption{Number of reconstructed samples under increasing levels of Gaussian noise with variance $\sigma^2$. (a) Results on HARUS. (b) Results on CIFAR-10.}
     \label{fig:noise_effect_vgia}
 \end{figure*}
 
@@ -2293,7 +2364,7 @@ As shown in Figure~\ref{fig:multidir_ctp}, multidirectional CTP successfully rec
     }
 
     \caption{Attack performance of VGIA and CTP using multiple projection
-    directions when the target client trains a three-layer fully connected neural network suing full-batch FedSGD, on a local dataset of $B=2048$ samples from ACS Income, King County Housing, HARUS, and CIFAR10.}
+    directions when the target client trains a three-layer fully connected neural network suing full-batch FedSGD, on a local dataset of $B=2048$ samples from ACS Income, King County Housing, HARUS, and CIFAR-10.}
     \label{fig:multidir_ctp}
 \end{figure}
 
