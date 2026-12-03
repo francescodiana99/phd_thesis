@@ -1560,6 +1560,568 @@ For the CTP baseline, we follow the original implementation descibed in Chapter~
 For the CAH baseline, attack hyperparameters are selected after a tuning process. Specifically, the random attack directions are sampled from $\mathcal{N}(0,\frac{1}{2})$ for Income, HARUS, and ImageNet, and from $\mathcal{N}(0,1)$ for King County Housing and CIFAR10. The scale factor is set to $s=0.3$ for Income and King County Housing, $s=0.99$ for HARUS and ImageNet, and $s=0.9$ for CIFAR10.
 
 All experiments were conducted on a single NVIDIA L40S GPU equipped with 48 GB of VRAM. On average, reconstructing a complete input batch required approximately 30 seconds for the tabular datasets, 56 seconds for CIFAR10, and 220 seconds for ImageNet.
+\section{Existing FedAvg Results}
+Table~\ref{tab:fedavg_prior_attacks} provides an overview of the performance of existing malicious server attack under FedAvg.
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}
+        >{\raggedright\arraybackslash}p{0.30\linewidth}
+        ccc
+        >{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+        \toprule
+        \textbf{Attack and experimental setting}
+        & \shortstack{\textbf{Records}\\\textbf{per client}}
+        & \shortstack{\textbf{Minibatch}\\\textbf{size}}
+        & \textbf{Epochs}
+        & \textbf{Reported recovery per client} \\
+        \midrule
+        Robbing the Fed~\cite{fowlRobbingFedDirectly2021},
+        ImageNet, Fig.~19
+        & 64 & 8 & 1
+        & $\sim45$ (70.31\% reported identifiability) \\
+        \addlinespace[4pt]
+        CAH~\cite{boenischWhenCuriousAbandon2023}, CIFAR-10, Table~7
+        & 50 & 10 & 5
+        & $\sim31$ (62\% reported recall) \\
+        \addlinespace[4pt]
+        CAH, larger local dataset
+        & 100 & 20 & 5
+        & $\sim50.2$ (50.2\% reported recall) \\
+        \addlinespace[4pt]
+        CAH, largest local dataset
+        & 200 & 40 & 5
+        & $\sim55.4$ (27.7\% reported recall) \\
+        \addlinespace[4pt]
+        LOKI~\cite{zhaoLOKILargescaleData2023a}, CIFAR-100, Table~2
+        & 64 & 8 & 5
+        & 52.9 (5,290/6,400 across 100 clients) \\
+        \addlinespace[4pt]
+        Leak and Learn~\cite{leak_and_learn},
+        LOKI on CIFAR-10, Table~4
+        & 64 & 8 & 1
+        & $\sim59$ (estimated from 46,097/50,000) \\
+        \addlinespace[4pt]
+        Scale-MIA~\cite{shiScaleMIAScalableModel2025}, CIFAR-10, Table~IV
+        & 128 & 128 & 3
+        & $\sim60.3$ (approximately 482/1,024 across 8 clients) \\
+        \bottomrule
+    \end{tabular*}
+    \caption{Comparison of reconstruction attacks under multiple local updates.
+    The reported settings differ in datasets, local dataset sizes, architectures,
+    and recovery metrics, and are therefore intended to contextualize the
+    difficulty of the problem rather than provide a direct controlled comparison.}
+    \label{tab:fedavg_prior_attacks}
+\end{table}
+\section{Additional FedAvg Results}\label{app:fedavg_double_prec_res}
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{2pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
+        \toprule
+        $\boldsymbol{E}$ & \textbf{Method} & $\boldsymbol{B=128}$ & $\boldsymbol{B=256}$ & $\boldsymbol{B=512}$ \\
+        \midrule
+        $1$ & CTP & $9.7\!\pm\!10.7\;(0.04\!\pm\!0.05\%)$ & $4.0\!\pm\!2.6\;(0.02\!\pm\!0.02\%)$ & $21.0\!\pm\!21.7\;(0.28\!\pm\!0.33\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $442.0\!\pm\!220.6\;(99.30\!\pm\!0.24\%)$ & $422.3\!\pm\!84.7\;(95.40\!\pm\!3.86\%)$ & $489.3\!\pm\!92.3\;(84.20\!\pm\!5.89\%)$ \\
+        \midrule
+        $2$ & CTP & $4.3\!\pm\!3.2\;(0.02\!\pm\!0.01\%)$ & $10.3\!\pm\!4.7\;(0.04\!\pm\!0.02\%)$ & $5.0\!\pm\!2.6\;(0.03\!\pm\!0.02\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $388.3\!\pm\!262.6\;(99.26\!\pm\!1.04\%)$ & $410.3\!\pm\!197.7\;(98.47\!\pm\!0.73\%)$ & $400.7\!\pm\!214.0\;(89.95\!\pm\!3.93\%)$ \\
+        \midrule
+        $3$ & CTP & $1.0\!\pm\!0.0\;(0.00\!\pm\!0.00\%)$ & $2.7\!\pm\!1.5\;(0.01\!\pm\!0.01\%)$ & $4.7\!\pm\!0.6\;(0.02\!\pm\!0.00\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $425.7\!\pm\!215.2\;(97.98\!\pm\!2.92\%)$ & $349.0\!\pm\!226.3\;(95.21\!\pm\!5.41\%)$ & $314.0\!\pm\!180.7\;(91.80\!\pm\!5.05\%)$ \\
+        \midrule
+        $5$ & CTP & $1.0\!\pm\!0.0\;(0.00\!\pm\!0.00\%)$ & $2.7\!\pm\!2.1\;(0.01\!\pm\!0.01\%)$ & $7.0\!\pm\!8.7\;(0.03\!\pm\!0.04\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $373.7\!\pm\!115.9\;(99.02\!\pm\!1.02\%)$ & $370.0\!\pm\!269.3\;(94.51\!\pm\!4.30\%)$ & $353.0\!\pm\!256.5\;(96.31\!\pm\!2.18\%)$ \\
+        \bottomrule
+    \end{tabular*}
+    \caption{Comparison of VGIA and CTP under FedAvg with different numbers of local epochs $E$ and batch sizes $B$ on HARUS, for $n=1024$. Each entry reports the number of unique correctly reconstructed samples and reconstruction precision (in parentheses), as mean $\pm$ sample standard deviation across three seeds.}
+    \label{tab:fedavg_harus_rmse01}
+\end{table}
+
+
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{2pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
+        \toprule
+        $\boldsymbol{E}$ & \textbf{Method} & $\boldsymbol{B=128}$ & $\boldsymbol{B=256}$ & $\boldsymbol{B=512}$ \\
+        \midrule
+        $1$ & CTP & $1.3\!\pm\!1.5\;(0.01\!\pm\!0.01\%)$ & $2.0\!\pm\!2.6\;(0.03\!\pm\!0.05\%)$ & $2.0\!\pm\!1.0\;(0.04\!\pm\!0.04\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $228.3\!\pm\!33.9\;(75.00\!\pm\!10.74\%)$ & $413.0\!\pm\!68.8\;(81.66\!\pm\!14.29\%)$ & $481.0\!\pm\!83.5\;(87.43\!\pm\!6.52\%)$ \\
+        \midrule
+        $2$ & CTP & $1.7\!\pm\!2.1\;(0.02\!\pm\!0.03\%)$ & $2.7\!\pm\!3.8\;(0.07\!\pm\!0.12\%)$ & $2.0\!\pm\!0.0\;(0.05\!\pm\!0.07\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $132.7\!\pm\!43.7\;(50.18\!\pm\!8.04\%)$ & $234.0\!\pm\!77.1\;(74.79\!\pm\!16.77\%)$ & $335.7\!\pm\!64.1\;(83.65\!\pm\!6.73\%)$ \\
+        \midrule
+        $3$ & CTP & $2.3\!\pm\!3.2\;(0.02\!\pm\!0.02\%)$ & $1.3\!\pm\!2.3\;(0.02\!\pm\!0.04\%)$ & $5.0\!\pm\!5.2\;(0.13\!\pm\!0.20\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $99.3\!\pm\!44.1\;(52.21\!\pm\!18.46\%)$ & $144.3\!\pm\!42.1\;(58.86\!\pm\!13.79\%)$ & $231.0\!\pm\!39.6\;(67.72\!\pm\!18.33\%)$ \\
+        \midrule
+        $5$ & CTP & $1.7\!\pm\!2.1\;(0.01\!\pm\!0.01\%)$ & $2.0\!\pm\!3.5\;(0.05\!\pm\!0.08\%)$ & $5.3\!\pm\!1.5\;(0.09\!\pm\!0.06\%)$ \\
+        \addlinespace[2pt]
+            & VGIA & $75.0\!\pm\!30.0\;(40.00\!\pm\!8.20\%)$ & $105.3\!\pm\!51.9\;(51.66\!\pm\!25.06\%)$ & $153.7\!\pm\!46.4\;(55.93\!\pm\!24.95\%)$ \\
+        \bottomrule
+    \end{tabular*}
+    \caption{Comparison of VGIA and CTP under FedAvg with different numbers of local epochs $E$ and batch sizes $B$ on King County Housing, for $n=1024$. Each entry reports the number of unique correctly reconstructed samples and reconstruction precision (in parentheses), as mean $\pm$ sample standard deviation across three seeds.}
+    \label{tab:fedavg_king_county_rmse01}
+\end{table}
+
+\section{Detectability of VGIA}
+We discuss here implementation details and methods used to reduce the detectability of VGIA. Additional results are also reported below.
+\subsection{Sampling from Realistic Distributions}\label{app:vgia_detectability_weight_dist}
+A first approach consists of constructing the intermediate layers, from layer $a+1$ to layer $L-1$, using parameters sampled from a zero-centered Gaussian distribution. The sampled values are assigned so that weights have relatively small magnitudes, while biases are preferentially selected from the tails of the distribution. 
+
+The attacker configures the parameters so that approximately half of the neurons in each intermediate layer remain permanently active and the other half permanently inactive, independently of the input. The resulting fixed activation pattern preserves the input-independent Jacobian required by VGIA while avoiding the uniformly positive weights and biases used in the original construction. Since the attacker knows the bounds on the input features, it can verify the activation pattern by propagating bounds through the network and checking that each pre-activation maintains the desired sign over the entire input domain.
+
+We empirically validate this initialization strategy on the ACS Income dataset. Figure~\ref{fig:weight_dist} shows that the resulting malicious parameters still follow an approximately zero-mean Gaussian distribution, while Fig.~\ref{fig:vgia_gaussian_weight} shows that this initialization strategy does not affect the reconstruction performance of VGIA.
+
+
+\begin{figure*}
+    \centering 
+    \subfloat[\label{fig:weight_dist}]{%
+        \includegraphics[width=0.45\linewidth]{assets/chapter_4/income_california/weight_dist.pdf}
+    }
+    \subfloat[\label{fig:vgia_gaussian_weight}]{%
+        \includegraphics[width=0.45\linewidth]{assets/chapter_4/income_california/vgia_gaussian_weights.png}
+    }
+    \vspace{0.025\linewidth}
+\caption{(a) Distribution of malicious parameters initialized from $\mathcal{N}(0,1)$. (b) VGIA performance on the ACS Income dataset with a batch size of 2048 under Gaussian parameter initialization.}
+\end{figure*}
+
+\subsection{Perturbing Attack Directions}\label{app:vgia_detectability_perturbation}
+
+In Section~\ref{sec:carrier_construction}, we provided alternative model modifications that restict the number of attacked neurons to $N_a <N$, with the goal of reducing the imprint of the attack in the model parameters, and consequently, its detectability.However, assigning the same direction $\w$ to all attacked
+neurons still introduces a repeated structure in the attacked layer. To reduce
+this regularity, the server can apply a small, independent perturbation to the
+direction of each attacked neuron. This modification affects only the weight
+vectors of the attacked neurons, while the proportional connections introduced
+above remain unchanged.
+
+At each attack round $t$, and for each attacked neuron $i\in\mathcal P$, the
+server samples
+\begin{equation*}
+    \boldsymbol{\xi}_i
+    \sim
+    \mathcal N(\mathbf 0,\mathbf I_d),
+\end{equation*}
+and projects it onto the subspace orthogonal to the reference attack direction
+$\w$. Let
+\begin{equation*}
+    \widehat{\w}
+    =
+    \frac{\w}{\|\w\|}
+\end{equation*}
+denote the normalized attack direction. The orthogonal component is
+\begin{equation*}
+    \boldsymbol{\xi}^{\perp}_i
+    =
+    \boldsymbol{\xi}_i
+    -
+    \left(
+        \boldsymbol{\xi}_i^\top
+        \widehat{\w}
+    \right)
+    \widehat{\w}.
+\end{equation*}
+The server then normalizes this component as
+\begin{equation*}
+    \widehat{\boldsymbol{\xi}}^{\perp}_i
+    =
+    \frac{
+         \boldsymbol{\xi}^{\perp}_i
+    }{
+        \left\|
+             \boldsymbol{\xi}^{\perp}_i
+        \right\|
+    }.
+\end{equation*}
+
+Given a perturbation parameter $p\geq 0$, the server sets the weight vector of each attacked neuron $i\in\mathcal P$ to
+\begin{equation}
+\label{eq:perturbed_direction}
+\W_i^{a}
+=
+\|\w\|
+\frac{
+\widehat{\w}
++
+p \mathbf{\widehat{\boldsymbol{\xi}}^{\perp}_i}
+}{
+\sqrt{1+p^2}
+}.
+\end{equation}
+The parameter $p$ controls the magnitude of the orthogonal perturbation relative to the reference direction. Since
+$\widehat{\boldsymbol{\xi}}^{\perp \top}_i\widehat{\w}=0$ and $\|\widehat{\boldsymbol{\xi}}^{\perp}_i\|=1$, the construction preserves the norm of the original attack direction, and its cosine similarity with $\w$ is
+\begin{equation*}
+\frac{
+\left(\W_i^{a}\right)^\top\w
+}{
+\left\|\W_i^{a}\right\|
+\|\w\|
+}
+=
+\frac{1}{\sqrt{1+p^2}}.
+\end{equation*}
+Hence, the angle between each perturbed direction and the reference direction $\w$ is $\arctan(p)$. The weights of neurons outside $\mathcal P$ are left unchanged.
+
+For $p>0$, however, the hyperplanes associated with the attacked neurons are no longer exactly parallel. Consequently, the active sets $\mathcal A_i$ and $\mathcal A_{i'}$ associated with two consecutive queried neurons are no longer guaranteed to be nested. Their normalized gradient difference becomes
+\begin{equation*}
+\frac{1}{B}
+\sum_{j\in\mathcal A_{i'}\setminus\mathcal A_i}
+\rho_j\x_j
+-
+\frac{1}{B}
+\sum_{j\in\mathcal A_i\setminus\mathcal A_{i'}}
+\rho_j\x_j,
+\end{equation*}
+instead of the single set difference appearing in
+Eq.~\eqref{eq:stealth_slice}. In the parallel case, nesting of the active sets guarantees that the second term vanishes, but under direction perturbation, this property is no longer guaranteed. The VGIA search continues to select the bias values with respect to the reference direction $\w$. However, the perturbed hyperplanes can induce active sets that differ from those implied by the reference search, so the regions
+identified during the search do not necessarily coincide with the regions
+defined by the perturbed neurons. Since the perturbations are independently
+resampled across communication rounds, this mismatch can vary over time.
+As a result, reconstruction performance may degrade as the perturbation
+magnitude $p$ increases. We evaluate this trade-off empirically for different
+values of $p$, and the
+results reported in Figure~\ref{fig:perturbation_results}. As expected,
+reconstruction performance gradually decreases as the perturbation magnitude
+increases. On ACS Income, the fraction of correctly reconstructed samples decreases
+from $100\%$ for $p=0$ to $98\%$ for $p=10^{-6}$ and $66\%$ for
+$p=10^{-4}$. Similarly, on CIFAR-10, it decreases from $100\%$ for $p=0$
+to $88\%$ for $p=10^{-6}$ and $53\%$ for $p=10^{-4}$. We observe a
+similar trend across the remaining datasets.
+
+Importantly, even very small perturbations are sufficient to eliminate thex
+rank deficiency induced by the original parallel construction, yielding a
+full-rank attacked weight matrix.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{assets/chapter_4/iclr_version/vgia_perturbation_crr.pdf}
+\caption{Percentage of correct reconstructions for increasing values of the direction perturbation $p$. Lines show the mean over three random seeds, and shaded regions show one standard deviation. We use \(B=2048\) for all datasets except ImageNet, for which \(B=1024\). Each client computes one full-batch FedSGD gradient per communication round.}    \label{fig:perturbation_results}
+\end{figure}
+
+We next assess whether monitoring the client's training loss is sufficient to
+detect the attack. We set $N_a=100$ and let the server retain the
+client-updated values of all non-attacked parameters across communication
+rounds, modifying only the parameters required by the attack. As shown in
+Table~\ref{tab:training_loss_crr}, with
+$p=10^{-7}$ and a fixed budget of $90$ communication rounds, VGIA recovers
+nearly the entire client dataset with negligible reconstruction error while
+maintaining a full-rank attacked weight matrix. At the same time, the training
+loss continues to decrease during training, showing that loss monitoring alone
+does not provide a reliable indicator of the attack.
+
+\begin{table}[t]
+    \centering
+    \small
+    \caption{Training loss and VGIA correct reconstruction rate across communication rounds. Each cell reports the training loss (top) and the percentage of correct reconstructions (bottom), as mean $\pm$ standard deviation over three random seeds. The attacker uses $N_a=100$ neurons. Each dataset has $B=2048$ samples, except for ImageNet, for which $B=1024$.}
+    \label{tab:training_loss_crr}
+
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.08}
+
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{@{}cccccc@{}}
+        \toprule
+        \textbf{Round}
+        & \textbf{ACS Income}
+        & \textbf{King County Housing}
+        & \textbf{HARUS}
+        & \textbf{CIFAR-10}
+        & \textbf{ImageNet} \\
+        \midrule
+
+        10
+        & \shortstack{$(8.06\pm9.87)\!\times\!10^{-1}$\\ $9.93\pm0.40$}
+        & \shortstack{$1.06\pm0.02$\\ $10.3\pm0.45$}
+        & \shortstack{$1.93\pm0.05$\\ $10.2\pm0.78$}
+        & \shortstack{$2.61\pm0.06$\\ $9.72\pm0.51$}
+        & \shortstack{$12.9\pm0.78$\\ $20.8\pm0.64$} \\
+
+        \addlinespace[0.35em]
+        20
+        & \shortstack{$(4.27\pm4.96)\!\times\!10^{-1}$\\ $22.0\pm0.57$}
+        & \shortstack{$1.03\pm0.03$\\ $22.2\pm0.16$}
+        & \shortstack{$1.80\pm0.05$\\ $22.9\pm0.60$}
+        & \shortstack{$2.48\pm0.03$\\ $22.4\pm0.38$}
+        & \shortstack{$12.7\pm0.77$\\ $45.4\pm1.42$} \\
+
+        \addlinespace[0.35em]
+        30
+        & \shortstack{$(1.89\pm1.79)\!\times\!10^{-1}$\\ $34.6\pm1.15$}
+        & \shortstack{$1.02\pm0.03$\\ $34.3\pm0.71$}
+        & \shortstack{$1.71\pm0.09$\\ $34.8\pm0.50$}
+        & \shortstack{$2.38\pm0.04$\\ $34.8\pm0.50$}
+        & \shortstack{$12.5\pm0.76$\\ $70.7\pm3.20$} \\
+
+        \addlinespace[0.35em]
+        40
+        & \shortstack{$(7.46\pm3.76)\!\times\!10^{-2}$\\ $47.5\pm0.77$}
+        & \shortstack{$1.00\pm0.03$\\ $46.7\pm0.66$}
+        & \shortstack{$1.65\pm0.10$\\ $47.1\pm0.52$}
+        & \shortstack{$2.34\pm0.03$\\ $46.7\pm0.57$}
+        & \shortstack{$12.1\pm0.73$\\ $96.6\pm3.57$} \\
+
+        \addlinespace[0.35em]
+        50
+        & \shortstack{$(3.65\pm0.72)\!\times\!10^{-2}$\\ $59.9\pm0.59$}
+        & \shortstack{$(9.82\pm0.34)\!\times\!10^{-1}$\\ $58.6\pm1.31$}
+        & \shortstack{$1.61\pm0.10$\\ $59.6\pm0.83$}
+        & \shortstack{$2.31\pm0.02$\\ $58.8\pm1.07$}
+        & \shortstack{$12.1\pm0.73$\\ $99.9\pm0.10$} \\
+
+        \addlinespace[0.35em]
+        60
+        & \shortstack{$(2.54\pm0.52)\!\times\!10^{-2}$\\ $72.0\pm0.76$}
+        & \shortstack{$(9.63\pm0.38)\!\times\!10^{-1}$\\ $71.1\pm1.58$}
+        & \shortstack{$1.56\pm0.09$\\ $71.9\pm0.20$}
+        & \shortstack{$2.30\pm0.02$\\ $71.1\pm0.81$}
+        & -- \\
+
+        \addlinespace[0.35em]
+        70
+        & \shortstack{$(2.14\pm0.29)\!\times\!10^{-2}$\\ $84.4\pm0.59$}
+        & \shortstack{$(9.43\pm0.41)\!\times\!10^{-1}$\\ $84.0\pm1.98$}
+        & \shortstack{$1.51\pm0.07$\\ $84.5\pm0.93$}
+        & \shortstack{$2.30\pm0.02$\\ $83.9\pm0.73$}
+        & -- \\
+
+        \addlinespace[0.35em]
+        80
+        & \shortstack{$(1.98\pm0.16)\!\times\!10^{-2}$\\ $97.7\pm1.26$}
+        & \shortstack{$(9.21\pm0.45)\!\times\!10^{-1}$\\ $96.8\pm2.74$}
+        & \shortstack{$1.46\pm0.06$\\ $98.0\pm1.39$}
+        & \shortstack{$2.29\pm0.02$\\ $96.5\pm0.99$}
+        & -- \\
+
+        \addlinespace[0.35em]
+        90
+        & \shortstack{$(1.78\pm0.09)\!\times\!10^{-2}$\\ $99.8\pm0.03$}
+        & \shortstack{$(9.24\pm0.36)\!\times\!10^{-1}$\\ $99.6\pm0.18$}
+        & \shortstack{$1.45\pm0.05$\\ $99.8\pm0.06$}
+        & \shortstack{$2.29\pm0.02$\\ $99.8\pm0.10$}
+        & -- \\
+
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\subsection{Single-Round and Cross-Round Detection}\label{app:per_round_detection}
+
+We complement the analysis in Section~\ref{sec:detectability} by evaluating the ability of each detector to distinguish benign and attacked models without interrupting training upon detection. For the single-round statistics, the empirical null distribution is estimated from 100 independent benign training runs of 100 communication rounds each. The values observed across all rounds and seeds are pooled, yielding 10000 observations per statistic. The central $95\%$ interval of the resulting distribution defines a fixed acceptance region used at every communication round. The null hypothesis $\mathcal{H}_0$ is rejected whenever the observed statistic falls outside this interval.
+
+For cumulative cosine similarity, the statistic is evaluated once over multiple communication rounds. In both cases, the nominal FPR of $5\%$ applies to individual test evaluations and does not control the probability of at least one false positive over the entire training trajectory. The FNR denotes the fraction of evaluations on attacked models or trajectories for which $\mathcal{H}_0$ is not rejected.
+
+\subsubsection{Impact of Opposite Attack Directions}\label{app:vgia_opposite_directions}
+
+We investigate the effect of using two opposite reference directions on the detection metrics introduced in Section~\ref{sec:detectability_metrics}. The experiments are conducted on the ACS Income dataset, with $N_a=10$ attacked neurons per round and perturbation magnitude $p=10^{-7}$. The attacked weight vectors are perturbed according to Equation~\eqref{eq:perturbed_direction}. For cumulative cosine similarity, the statistic is evaluated after $T=10$ communication rounds, with the acceptance region calibrated over benign trajectories of the same length.
+
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{lcc}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{FNR (\%)}} \\
+        \cmidrule(lr){2-3}
+        \textbf{Detector} & \textbf{One direction} & \textbf{Two directions} \\
+        \midrule
+        Diversity ($D$) & 88.16 & 91.07 \\
+        Entropy ($H_{10}$) & 95.16 & 95.05 \\
+        Cosine ($\operatorname{sim}$) & 58.50 & 96.00 \\
+        Cum. cosine ($\operatorname{sim}_{\mathrm{cum}}$) & 55.00 & 95.00 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Detection FNRs on ACS Income for VGIA with one or two opposite reference directions, using $N_a=10$ and $p=10^{-7}$. Cumulative cosine similarity is evaluated after 10 communication rounds.}
+    \label{tab:opposite_directions_detection}
+\end{table}
+
+The results in Table~\ref{tab:opposite_directions_detection} show that introducing a second reference direction has a limited impact on neuron diversity and weight entropy, whose values depend primarily on the distribution and variability of the weight vectors. In contrast, the effectiveness of both cosine-similarity-based detectors decreases substantially. The FNR increases from $58.50\%$ to $96\%$ for mean pairwise cosine similarity and from $55\%$ to $95\%$ for cumulative cosine similarity. The corresponding detection rates are close to the nominal FPR of $5\%$, confirming that the two-direction construction substantially reduces the discriminatory power of both statistics.
+
+
+\subsubsection{Impact of the Number of Attacked Neurons}\label{app:vgia_detectability_tradeoff}
+
+We now investigate the relationship between the number of attacked neurons, reconstruction performance, communication cost, and detectability. The experimental configuration follows Section~\ref{sec:detectability}, using CIFAR-10 with $B=2048$, double-precision arithmetic, two opposite reference directions, and perturbation magnitude $p=10^{-7}$. We consider $N_a\in\{100,50,10\}$ attacked neurons, with maximum communication budgets of 100, 200, and 1000 rounds, respectively. Each configuration is evaluated over 100 independent attack seeds.
+
+The reconstruction metrics are evaluated at attack termination. For neuron diversity, weight entropy, and mean pairwise cosine similarity, the FNR is computed over all communication rounds and attack seeds, including rounds after reconstruction terminates. Cumulative cosine similarity is instead evaluated once at attack termination.
+
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular*}{\linewidth}{@{}l
+        @{\extracolsep{\fill}}r@{\extracolsep{0pt}\,$\pm$\,}l
+        @{\extracolsep{\fill}}r@{\extracolsep{0pt}\,$\pm$\,}l
+        @{\extracolsep{\fill}}r@{\extracolsep{0pt}\,$\pm$\,}l@{}}
+        \toprule
+        \textbf{Metric}
+        & \multicolumn{6}{c}{\textbf{Number of attacked neurons, $N_a$}} \\
+        \cmidrule(l){2-7}
+        & \multicolumn{2}{c}{\textbf{100}}
+        & \multicolumn{2}{c}{\textbf{50}}
+        & \multicolumn{2}{c}{\textbf{10}} \\
+        \midrule
+        \multicolumn{7}{@{}l}{\textbf{Reconstruction performance}} \\
+        \addlinespace[2pt]
+        Round budget
+        & \multicolumn{2}{c}{$100$}
+        & \multicolumn{2}{c}{$200$}
+        & \multicolumn{2}{c}{$1000$} \\
+        Communication rounds
+        & $92.98$ & $6.11$ & $178.44$ & $7.70$ & $951.23$ & $12.90$ \\
+        Correct recon. (\%)
+        & $99.68$ & $0.15$ & $99.71$ & $0.16$ & $99.75$ & $0.13$ \\
+        Recon. error (\%)
+        & $2.23$ & $3.30$ & $0.86$ & $1.87$ & $0.10$ & $0.08$ \\
+        \addlinespace[3pt]
+        \midrule
+        \multicolumn{7}{@{}l}{\textbf{Detection FNR (\%)}} \\
+        \addlinespace[2pt]
+        Diversity ($D$)
+        & \multicolumn{2}{c}{$0.00$}
+        & \multicolumn{2}{c}{$42.01$}
+        & \multicolumn{2}{c}{$96.37$} \\
+        Entropy ($H_{10}$)
+        & \multicolumn{2}{c}{$47.95$}
+        & \multicolumn{2}{c}{$96.81$}
+        & \multicolumn{2}{c}{$96.30$} \\
+        Entropy ($H_{100}$)
+        & \multicolumn{2}{c}{$56.73$}
+        & \multicolumn{2}{c}{$97.43$}
+        & \multicolumn{2}{c}{$96.12$} \\
+        Cosine ($\operatorname{sim}$)
+        & \multicolumn{2}{c}{$93.44$}
+        & \multicolumn{2}{c}{$92.29$}
+        & \multicolumn{2}{c}{$96.15$} \\
+        Cum. cosine ($\operatorname{sim}_{\mathrm{cum}}^t$)
+        & \multicolumn{2}{c}{$93.00$}
+        & \multicolumn{2}{c}{$88.00$}
+        & \multicolumn{2}{c}{$96.00$} \\
+        \bottomrule
+    \end{tabular*}
+    \caption{Reconstruction performance and detectability of VGIA on CIFAR-10 for different numbers of attacked neurons. Reconstruction metrics are reported as mean $\pm$ standard deviation over 100 attack seeds. Detection tests are calibrated to a nominal FPR of $5\%$ per evaluation.}
+    \label{tab:detectability_communication_tradeoff}
+\end{table}
+
+Table~\ref{tab:detectability_communication_tradeoff} shows that the effectiveness of the detection metrics depends substantially on the number of attacked neurons. For $N_a=100$, neuron diversity detects the attack at every evaluated communication round, while the entropy-based detectors identify a substantial fraction of the malicious models. Reducing the number of attacked neurons to 50 particularly affects weight entropy, whose FNR exceeds $96\%$, while neuron diversity remains comparatively effective. In contrast, both cosine-similarity-based detectors exhibit relatively high FNRs across all configurations, consistently with the results obtained using two opposite reference directions in Appendix~\ref{app:vgia_opposite_directions}. For $N_a=10$, the FNR exceeds $95\%$ for every evaluated detector.
+
+The reduction in detectability comes at the cost of additional communication rounds. Although all configurations correctly reconstruct more than $99.6\%$ of the client dataset, the average attack duration increases from approximately 93 rounds for $N_a=100$ to 951 rounds for $N_a=10$. Interestingly, the product of $N_a$ and the average attack duration remains of similar magnitude across all configurations, suggesting that the total number of queried hyperplanes largely determines reconstruction efficiency in the considered setting.
+
+The average reconstruction error also decreases as fewer neurons are attacked, from $2.227\%$ for $N_a=100$ to $0.096\%$ for $N_a=10$. Overall, the experiments highlight a trade-off between detectability and communication efficiency, with the number of attacked neurons controlling how the reconstruction process is distributed across communication rounds.
+
+
+\section{Preliminary Defense Evaluation}\label{sec:vgia_defenses}
+
+We conduct preliminary experiments to evaluate the robustness of our attack under common perturbation mechanisms, focusing on gradient clipping and additive Gaussian noise.
+
+\subsection{Gradient Clipping}
+Gradient clipping aims to bound the magnitude of gradient updates, potentially limiting the information available for reconstruction. However, from Eq.~\eqref{eq:hp_diff}, the effect of clipping can be written as\begin{equation}
+    \frac{1}{B} \sum_{\substack{j \in \activeset_{i+1} \\ j \notin \activeset_{i}}} \gamma_j\frac{\partial \loss_j}{\partial z^{L}} \x_j  \quad \mathrm{where} \quad \gamma_j = \min(1,\; \frac{C}{\|\nabla_\theta \loss_j\|_2}).
+\end{equation}
+Thus, clipping only rescales individual sample contributions. As long as all gradients are clipped, the algebraic structure of the signal is preserved, and the verification condition in Prop.~\ref{prop:sample_isolation} remains valid without modification. In practice, an attacker can enforce this regime by increasing the magnitude of the model parameters, ensuring that all per-sample gradients are clipped. To validate this observation, we evaluate VGIA under different clipping thresholds on the ACS Income dataset with batch size $B=2048$. Results in Table~\ref{tab:clipping} show that the attack performance remains essentially unchanged across clipping levels, achieving near-perfect recovery in all settings.
+
+
+\begin{table}[t]
+\centering
+\caption{Reconstruction performance under different clipping norms on the ACS Income dataset for $B=2048$.}
+
+\begin{tabular}{lcc}
+\toprule
+Clipping Norm & \% Reconstructions & L2 Error \\
+\midrule
+10 & 99.90\% & $1.10 \times 10^{-25}$ \\
+5  & 99.90\% & $1.10 \times 10^{-25}$ \\
+2  & 99.80\% & $2.90 \times 10^{-26}$ \\
+1  & 99.80\% & $2.90 \times 10^{-26}$ \\
+\bottomrule
+\end{tabular}
+\label{tab:clipping}
+\end{table}
+
+
+
+\subsection{Gradient Noise}
+We also evaluate the behavior of our attack under Gaussian noise
+perturbation. In this setting, the server observes noisy linear combinations
+of the inputs. In particular, \eqref{eq:hp_diff} becomes
+\begin{equation}
+    \tilde{\mathbf{s}}_k =
+    \frac{1}{B}
+    \sum_{\substack{j \in \activeset_{i+1} \\ j \notin \activeset_i}}
+    \frac{\partial \loss_j}{\partial z^L}\x_j
+    + \frac{\eta_{i+1}}{g_{i+1}}-\frac{\eta_i}{g_i},
+    \qquad
+    \eta_i,\eta_{i+1}\sim\mathcal{N}(0,\sigma^2 I).
+\end{equation}
+
+Because of this noise, the exact span verification mechanism in
+Prop.~\ref{prop:sample_isolation} cannot be applied. We instead use
+thresholds to identify nonempty slices and to check whether a
+previous-round slice is approximately in the span of its candidate
+child slices. The attacker estimates the standard deviation $\sigma$ in
+an initial calibration round. By placing the attack-layer hyperplanes
+outside the known range of projected inputs, the attacker makes their
+neurons inactive. Their clean weight gradients are therefore zero, and
+the coordinates of the released weight gradients provide samples of
+the added Gaussian noise.
+
+Let $\hat\sigma$ be the estimated per-coordinate standard deviation
+of this noise, and let $d$ be the input dimension. To identify a
+nonempty slice, the implementation compares its norm with
+\begin{equation}
+    \tau_{\mathrm{empty}}
+    = \hat\sigma\left(\sqrt{d}+\frac{1}{\sqrt{2}}\right).
+\end{equation}
+For span verification, we project the previous-round slice onto the
+orthogonal complement of the subspace spanned by its candidate child
+slices. If that subspace has rank $r$, we compare the residual norm with
+\begin{equation}
+    \tau_{\mathrm{span}}
+    = \hat\sigma_{\mathrm{eff}}
+      \left(\sqrt{d-r}+\frac{3}{\sqrt{2}}\right),
+\end{equation}
+where $\hat\sigma_{\mathrm{eff}}$ accounts for the scale factors of the
+observations forming the previous-round slice. A residual below this
+threshold is treated as consistent with the span relation. 
+% %These are
+% approximate checks, rather than the exact certificate available without
+% noise. In particular, the empty-slice threshold used in these
+% experiments does not adjust $\hat\sigma$ for the scaling of each slice.
+
+We evaluate the attack on HARUS and CIFAR-10 at different Gaussian
+noise standard deviations. Figure~\ref{fig:noise_effect_vgia} shows
+substantial recovery at the lower tested noise levels, followed by a
+marked decrease as the noise increases. At the lowest tested standard
+deviation, the attack produces approximately 584 and 779 correct
+reconstructions, respectively, from batches of 1024 inputs using a
+three-layer fully connected neural network with $N=1000$ attack
+neurons.
+\begin{figure*}
+    \centering 
+    \subfloat[HARUS]{%
+        \includegraphics[width=0.45\linewidth]{assets/chapter_4/harus/noise_harus.png}
+    }
+    \subfloat[CIFAR-10]{%
+        \includegraphics[width=0.45\linewidth]{assets/chapter_4/cifar/noise_cifar.png}
+    }
+    \vspace{0.025\linewidth}
+    \caption{Number of reconstructed samples under increasing levels of Gaussian noise with variance $\sigma^2$. (a) Results on HARUS. (b) Results on CIFAR-10.}
+    \label{fig:noise_effect_vgia}
+\end{figure*}
+
 
 
 \section{Reconstruction Examples}\label{app:examples}
