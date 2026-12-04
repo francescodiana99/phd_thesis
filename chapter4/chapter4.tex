@@ -256,7 +256,6 @@ Figure~\ref{fig:vgia_isolation_sequence} illustrates the verification mechanism 
 Figure~\ref{fig:vgia_isolation_sequence} illustrates the search process over three
 consecutive rounds, separating the geometry of the queried slices from the
 subspace test performed on the observed gradients.
-\francesco{adjust the figure down right }
 \begin{figure}[!htbp]
     \centering
     \resizebox{\linewidth}{!}{\input{assets/chapter_4/search_example/isolation_verification_tikz.tex}}
@@ -888,7 +887,7 @@ To account for such deviations, we replace the exact empty-slice test with an ab
 \begin{equation}
     \|\slice_k\|_2 > \tau_{\mathrm{empty}},
 \end{equation}
-where $\tau_{\mathrm{empty}}$ is a fixed threshold. Similarly, the approximate span relation is accepted whenever the norm of the corresponding projection residual is smaller than a threshold $\tau_{\mathrm{span}}$.
+where $\tau_{\mathrm{empty}}$ is a fixed threshold. Similarly, the span condition is considered satisfied whenever the relative projection residual is smaller than a threshold $\tau_{\mathrm{span}}$. To reduce the risk of erroneous certifications, we adopt a more conservative isolation criterion under FedAvg, requiring both that exactly one child slice is classified as non-empty and that the approximate span condition holds. Otherwise, any non-empty child slices are retained for further refinement in subsequent rounds.
 
 To limit the deviations introduced by local training, we adopt the isolated-carrier construction introduced in Section~\ref{sec:carrier_construction} for both regression and multiclass classification tasks. The construction provides exact gradient factorization at the beginning of the local optimization trajectory, but its structure may be progressively altered by local updates. In particular, the connections from attacked neurons to non-carrier neurons, initialized to zero in Equation~\eqref{eq:isolated_carrier}, may become nonzero if the non-carrier neurons receive nonzero loss gradients.
 
@@ -1052,10 +1051,11 @@ To test the performance of VGIA with SiLU and GELU activations, we evaluate the 
 \end{figure*}
 
 \subsubsection{Results on FedAvg}\label{sec:fedavg_vgia_exp}
+\francesco{add a sentence on the span threshold value, or add the ablation in the appendix}
 
 We evaluate the performance of VGIA under FedAvg on CIFAR-10 and ACS Income. Additional results on King County Housing and HARUS are provided in Appendix~\ref{app:fedavg_double_prec_res}. In our experiments, we set the learning rate to $10^{-4}$ and consider a client holding a local dataset of size $n=1024$, performing between $2$ and $40$ local optimization steps per communication round, depending on the batch size and the number of local epochs. We consider a reconstruction successful if its RMSE with respect to a ground-truth sample is below $10^{-3}$. Alongside the number of unique correctly reconstructed samples, we report the reconstruction precision, defined as the fraction of correct reconstructions among all reconstruction candidates, including spurious ones.
 
-Results in Tables~\ref{tab:fedavg_cifar10_rmse01} and~\ref{tab:fedavg_income_rmse01} show that increasing the amount of local computation generally reduces the number of correctly reconstructed samples. As discussed earlier, local parameter drift interferes with the algebraic relations exploited by VGIA, making both isolation and verification more challenging. Nevertheless, VGIA recovers up to $49\%$ of the client's local dataset on CIFAR-10 and $46\%$ on ACS Income. The attack is particularly robust to local optimization on ACS Income, where it still recovers between $29\%$ and $35\%$ of the client's local dataset with five local epochs.
+Results in Tables~\ref{tab:fedavg_cifar10_rmse01} and~\ref{tab:fedavg_income_rmse01} show that increasing the amount of local computation generally reduces the number of correctly reconstructed samples. As discussed earlier, local parameter drift interferes with the algebraic relations exploited by VGIA, making both isolation and verification more challenging. Nevertheless, VGIA recovers up to $49\%$ of the client's local dataset on CIFAR-10 and $46\%$ on ACS Income. 
 
 More importantly, despite the loss of theoretical verification guarantees under FedAvg, VGIA achieves a reconstruction precision above $94\%$ across all configurations evaluated onthe two datasets. Even with five local epochs, precision remains above $97\%$ on CIFAR-10 and $99.6\%$ on ACS Income. Hence, although multiple local optimization steps complicate the reconstruction process and reduce the number of recoverable samples, the approximate verification procedure can remain highly reliable. Additional results in Appendix~\ref{app:fedavg_double_prec_res} show that VGIA remains effective on HARUS, recovering at least $30\%$ of the client's local dataset with a reconstruction precision above $84\%$ across all evaluated configurations. A more pronounced degradation is observed on King County Housing, where, in the most challenging setting ($E=5$ and $B=128$), reconstruction coverage and precision drop to approximately $7\%$ and $40\%$, respectively.
 
@@ -1300,13 +1300,7 @@ Each detector is evaluated independently in terms of its run-level false-negativ
 
 The results in Table~\ref{tab:run_level_detection} suggest that the considered detection statistics provide limited discrimination between benign and attacked training trajectories. Across all detectors, the observed detection rates range from 1\% to 7\%, remaining close to the nominal FPR of 5\%. Neuron diversity is the most effective detector, although VGIA still remains undetected in 93\% of the runs. Its higher detection rate is accompanied by a reduction in both the average attack duration and the fraction of correctly reconstructed samples, which decreases to 92.77\%. 
 
-For the remaining detectors, the impact on reconstruction performance is marginal, with average correct reconstruction rates above 98.7\%. Extending cosine similarity to account for directional regularities across successive models provides no apparent advantage over its single-round counterpart. Across all detectors, the average reconstruction error remains below 0.1\%, even though perturbing the attack directions breaks the exact parallelism required by the theoretical verification guarantees.
-
-Overall, the experiments suggest that VGIA can remain effective even when clients continuously monitor the received models and interrupt training upon detecting malicious modifications. Despite calibration conditions favorable to the client, the evaluated statistics rarely identify the attack before near-complete reconstruction is achieved. Nevertheless, the results concern individual detectors and do not exclude the possibility that combining multiple statistics or exploiting alternative properties of the received models could improve detection.
-
-Additional experiments investigating the trade-off between the number of attacked neurons, attack detectability, and communication cost are presented in Appendix~\ref{app:vgia_detectability_tradeoff}.
-
-\begin{table}[t]
+\begin{table}[!htbp]
     \centering
     \small
     \setlength{\tabcolsep}{4pt}
@@ -1334,6 +1328,12 @@ Additional experiments investigating the trade-off between the number of attacke
     \caption{Detection over complete training runs on CIFAR-10 ($B=2048$, $N_a=10$, $p=10^{-7}$). Each detector is calibrated to a nominal run-level FPR of 5\%. The FNR denotes the percentage of attack runs that remain undetected. The remaining metrics are evaluated at stopping and reported as mean $\pm$ standard deviation over 100 attack runs.}
     \label{tab:run_level_detection}
 \end{table}
+
+For the remaining detectors, the impact on reconstruction performance is marginal, with average correct reconstruction rates above 98.7\%. Extending cosine similarity to account for directional regularities across successive models provides no apparent advantage over its single-round counterpart. Across all detectors, the average reconstruction error remains below 0.1\%, even though perturbing the attack directions breaks the exact parallelism required by the theoretical verification guarantees.
+
+Overall, the experiments suggest that VGIA can remain effective even when clients continuously monitor the received models and interrupt training upon detecting malicious modifications. Despite calibration conditions favorable to the client, the evaluated statistics rarely identify the attack before near-complete reconstruction is achieved. Nevertheless, the results concern individual detectors and do not exclude the possibility that combining multiple statistics or exploiting alternative properties of the received models could improve detection.
+
+Additional experiments investigating the trade-off between the number of attacked neurons, attack detectability, and communication cost are presented in Appendix~\ref{app:vgia_detectability_tradeoff}.
 
 
 \section{ Comparative Analysis of CTP and VGIA}
