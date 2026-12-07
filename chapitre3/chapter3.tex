@@ -816,7 +816,7 @@ In terms of computational overhead, we evaluate our attack in the most computati
 
 
 
-\section{Discussion and Limitations}\label{sec}
+\section{Discussion and Limitations}\label{sec:discussion_ctp}
 
 Secure aggregation~\cite{secure_aggregation_bonawitz} is commonly proposed to protect individual client updates by allowing the server to observe only their aggregate. However, it does not necessarily eliminate the information exploited by our attack: from the attacker's perspective, aggregating the updates of multiple clients increases the number of data points contributing to the observed gradient. Since our method is designed to progressively isolate samples from large aggregated batches, a sufficiently large communication budget may still allow the server to reconstruct the underlying inputs. In this case, however, the reconstructed samples cannot necessarily be associated with the client from which they originated.
 

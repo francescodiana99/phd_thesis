@@ -187,7 +187,7 @@ In our attacks, we used the same initialization strategies for ImageNet and HARU
 
 To test the CAH attack, we draw the weights $\Win \sim \mathcal{N}(0, \frac{1}{2})$ and set the scaling factor $s=0.99$ for ImageNet experiments, following the setup described in \citeA{boenischWhenCuriousAbandon2023}. For experiments on HARUS, we draw the input weights from a normal distribution $\Win \sim \mathcal{N}(0, 1)$ and select $s=0.97$ after a tuning process. For the CIFAR-10 experiments, we set the CAH scaling factor to $s=0.95$, following the configuration proposed in~\citeA{boenischWhenCuriousAbandon2023}.
 
-To minimize reconstruction errors arising from numerical inaccuracy, the results in the main paper are obtained using double precision. However, additional single precision experiments are presented in Appendix.~\ref{app:add_res}.
+To minimize reconstruction errors arising from numerical inaccuracy, the results in the main paper are obtained using double precision. However, additional single precision experiments are presented in Appendix.~\ref{app:add_res_ctp}.
 
 
 \section{Effect of Multiple Local Steps}
@@ -235,7 +235,7 @@ Figure~\ref{fig:noise_effect} reports the reconstruction performance for differe
 
 \section{Impact of Numerical Precision}
 
-\label{app:add_res}
+\label{app:add_res_ctp}
 
 The experiments in the main chapter are performed using double-precision to minimize numerical errors when comparing gradient observations. To evaluate whether the attack relies on this increased numerical precision, we additionally repeat representative experiments using single-precision arithmetic on HARUS and ImageNet, as well as on the convolutional architecture evaluated on CIFAR-10.
 

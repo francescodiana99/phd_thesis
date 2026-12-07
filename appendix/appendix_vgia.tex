@@ -1,4 +1,4 @@
-\chapter{A Verifiable Gradient Inversion Attack In Federated Learning}
+\chapter{A Verifiable Gradient Inversion Attack in Federated Learning}
 
 \section{Proof of Proposition \ref{prop:sample_isolation}}
 \label{app:proof_prop1}
@@ -277,7 +277,7 @@ The downstream parameters at round $t+1$ are independent of this conditioning,
 so, on the event that $\x_a$ and $\x_b$ lie in the same refined sub-slice, the
 pair $(z_a^{L,t+1},z_b^{L,t+1})$ still has a joint density.
 
-Consider the  alignment event $c_b\beta_a^{t+1}-c_a\beta_b^{t+1}=0$. Since $\beta_j^{t+1}=\psi_j(z_j^{L,t+1})$, this event is equivalent to $(z_a^{L,t+1},z_b^{L,t+1})\in S_c$, where
+Consider the alignment event $c_b\beta_a^{t+1}-c_a\beta_b^{t+1}=0$. Since $\beta_j^{t+1}=\psi_j(z_j^{L,t+1})$, this event is equivalent to $(z_a^{L,t+1},z_b^{L,t+1})\in S_c$, where
 \[
 S_c
 =
@@ -287,7 +287,7 @@ c_b\psi_a(u)-c_a\psi_b(v)=0
 \right\}.
 \]
 Because $c_a$ and $c_b$ are not both zero almost surely, the set $S_c$ has
-two-dimensional Lebesgue measure zero. To see this, suppose for example that
+two-dimensional Lebesgue measure zero. To see this, suppose, for example, that
 $c_a\neq 0$. Then for each fixed $u$, the vertical section of $S_c$ is
 \[
 \left\{
@@ -372,190 +372,157 @@ equal to the number of non-null induced slice vectors. Since there are only
 $q-1$ induced sub-slices, this number is at most $q-1$.
 \end{proof}
 
+\subsection{Verification Guarantees under Varying Sample Subsets}\label{app:changing_subsets}
+
+Our default full-batch FedSGD setting uses the same local records in each round. Processing an integer number of complete local epochs likewise includes the entire local dataset, even when mini-batches are reshuffled. Here we instead consider updates formed from different subsets of a client's records, while retaining the exact slice-vector model of Eq.~\eqref{eq:hp_diff}. The separate effect of parameter drift during local optimization is addressed in App.~\ref{app:fedavg_model_modifications}.
+
+Let $B_t$ and $B_{t+1}$ denote the sets of samples contributing to the updates at rounds $t$ and $t+1$. Let $\mathcal X$ contain all client records in the parent slice, partitioned into the refined sub-slices $\{\mathcal X_r\}_{r=k}^{k+q-2}$, and write
+\[
+\mathcal =(B_t\cup B_{t+1})\cap\mathcal X,
+\qquad
+\tilde{\mathcal X}_r=\tilde{\mathcal X}\cap\mathcal X_r.
+\]
+The observed slice vectors are
+\[
+\slice_k^t=\sum_{\x_j\in B_t\cap\mathcal X}\beta_j^t\x_j,
+\qquad
+\slice_r^{t+1}=\sum_{\x_j\in B_{t+1}\cap\mathcal X_r}\beta_j^{t+1}\x_j,
+\]
+where $\beta_j^\tau$ includes the averaging factor for the update at round $\tau$, which may differ between rounds. The original span condition no longer guarantees that every nonzero refined slice vector corresponds to a single record: a refined sub-slice containing only records absent at round $t$ may contain several records without violating that condition. The following result identifies which vectors can still be certified.
+
+\begin{proposition}[Verifiable isolation with changing sample subsets]\label{prop:changing_subsets}
+Assume the conditions of Proposition~\ref{prop:sample_isolation}, applied to the inputs in $\tilde{\mathcal X}$; in particular, these inputs are linearly independent and $|\tilde{\mathcal X}|\le d$. If the span condition holds, choose coefficients satisfying
+\begin{equation}
+\slice_k^t=\sum_{r=k}^{k+q-2}\alpha_r\slice_r^{t+1},
+\qquad
+\alpha_r=0\ \text{when }\slice_r^{t+1}=\mathbf 0.
+\label{eq:changing_subsets_span}
+\end{equation}
+Then, almost surely, every sub-slice with $\alpha_r\ne0$ contains exactly one record from $B_t\cup B_{t+1}$, namely $\tilde{\mathcal X}_r=\{\x_j\}$ for some $\x_j\in B_t\cap B_{t+1}$. This record can be reconstructed exactly from $\slice_r^{t+1}$ and the corresponding bias gradients, as in Eq.~\eqref{eq:rec_coeff}.
+\end{proposition}
+
+\begin{proof}
+The preceding proof shows that the participating coefficients $\beta_j^\tau$ are nonzero almost surely and that two distinct records in the same refined sub-slice have nonproportional coefficients across rounds almost surely. Round-dependent nonzero averaging factors do not change these properties. Expanding Eq.~\eqref{eq:changing_subsets_span} and using linear independence of $\tilde{\mathcal X}$ yields, for each $\x_j\in\tilde{\mathcal X}$,
+\begin{equation}
+\indicator_{\{\x_j\in B_t\}}\beta_j^t
+=\alpha_{r(j)}\indicator_{\{\x_j\in B_{t+1}\}}\beta_j^{t+1},
+\label{eq:changing_subsets_coefficients}
+\end{equation}
+where $r(j)$ indexes the refined sub-slice containing $\x_j$. A record in $(B_t\setminus B_{t+1})\cap\mathcal X$ would give a nonzero left-hand side and a zero right-hand side, so no such record can be present when the span condition holds.
+
+Now fix $r$ with $\alpha_r\ne0$. Its slice vector is nonzero by the convention in Eq.~\eqref{eq:changing_subsets_span}, so $\tilde{\mathcal X}_r$ is nonempty. A record in $\tilde{\mathcal X}_r\cap(B_{t+1}\setminus B_t)$ would give a zero left-hand side and a nonzero right-hand side in Eq.~\eqref{eq:changing_subsets_coefficients}. Thus every record in $\tilde{\mathcal X}_r$ belongs to both participating sets. If two distinct records $\x_a,\x_b$ belonged to $\tilde{\mathcal X}_r$, their coefficient identities would imply
+\[
+\beta_b^t\beta_a^{t+1}-\beta_a^t\beta_b^{t+1}=0,
+\]
+an event of probability zero by the preceding proof. Taking a finite union over pairs gives the singleton conclusion simultaneously for all such sub-slices. Finally, $\slice_r^{t+1}=\beta_j^{t+1}\x_j$ with $\beta_j^{t+1}\ne0$, so the usual reconstruction formula applies.
+\end{proof}
+
+When $B_t=B_{t+1}$, Eq.~\eqref{eq:changing_subsets_coefficients} forces $\alpha_r\ne0$ for every nonzero refined slice vector. Proposition~\ref{prop:sample_isolation} is therefore recovered as a corollary for the common contributing set.
+
+\paragraph{Implications for the search procedure.}
+With changing subsets, only vectors with nonzero coefficients in Eq.~\eqref{eq:changing_subsets_span} receive the above certificate. A sub-slice with $\alpha_r=0$ may still contain multiple records observed only at round $t+1$. Moreover, even a certified sub-slice may contain other client records absent from both updates. Thus, the correctness of individual certified reconstructions does not imply that all records in a sub-slice, or in the parent slice, have been recovered. An extension of the search procedure would need to mark certified sub-slices as tentatively resolved and revisit them, along with intervals whose observed vectors are zero, in later rounds to recover records missing from the previously observed gradients.
+
+
 \section{Bounding the Number of Rounds}\label{app:vgia_bound}
 
-In this section we consider theoretical bounds on the number of rounds that our attack takes.
-Assume that $N/3 \geq B$, i.e., there are at least three times as many neurons in the attack layer as there are points in the batch.
-The upper bound on the number of rounds for our attack can be derived in an analogous way as for the CTP attack \cite[Appendix D]{ctp_paper}, with two differences:
+In this section, we consider theoretical bounds on the number of rounds required by our attack.
+Assume that $N/3 \geq B$, i.e., there are at least three times as many neurons in the attacked layer as there are points in the batch.
+The upper bound on the number of rounds for our attack can be derived in the same way as for the CTP attack \cite[Appendix D]{ctp_paper}, with two differences:
 \begin{enumerate}
-    \item As opposed to CTP, we need to re-send hyperplanes in each round, while CTP can re-use the information from previous rounds.
-    Hence our upper bound on the number of rounds has an additional factor of 3, as our approach needs 3 hyperplanes for a single isolated slice in which we want to search in the worst case, while CTP only needs a single hyperplane.
-    Note though that if we have many consecutive slices that contain points, then this constant tends to be closer to 2.
-    \item On the other hand, recall that in CTP a parameter $\eps$ that is a bound on the slice width until which we search has to be provided.
+    \item VGIA must query the hyperplanes again in each round, whereas CTP can reuse information from previous rounds.
+    Hence our upper bound on the number of rounds has an additional factor of 3 because, in the worst case, VGIA needs three hyperplanes to refine one slice, whereas CTP needs only one.
+    If many consecutive slices contain points, this factor tends to be closer to 2.
+    \item CTP requires a stopping threshold $\eps$ for the slice width.
     If $\eps$ is chosen too large in CTP, their approach fails to reconstruct part of the batch, as shown in Figs. \ref{fig:income_bad_epsilon}, \ref{fig:harus_bad_epsilon}, \ref {fig:king_county_bad_epsilon}, and \ref {fig:cifar_bad_epsilon}.
     Hence, to make full reconstruction more probable, a small $\eps$ should be chosen.
-    This in turn leads to more rounds, as their tight bound on the number of rounds is $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$.
-    On the other hand, our approach does not require a parameter $\eps$ but instead detects if a slice contains only a single point and hence does not search further.
+    This, in turn, leads to more rounds, as CTP's tight bound on the number of rounds is $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$.
+    On the other hand, our approach does not require a parameter $\eps$ because it can detect when a slice contains a single point and stop refining that slice.
 \end{enumerate}
 
-The above implies that while CTP needs $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$ rounds in the worst case, our approach needs $3 \cdot \left(\left\lceil \log_2 \left(\frac{W}{N \cdot \eps_{\mathbf w}}\right) \right\rceil \right) + 1$ rounds in the worst case, where $\eps_{\mathbf w}$ is the minimum distance between two points after projection to the hyperplane search direction and $W$ is the width of the initial interval.
+The above implies that while CTP needs $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$ rounds in the worst case, our approach needs $3 \cdot \left(\left\lceil \log_2 \left(\frac{W}{N \cdot \eps_{\mathbf w}}\right) \right\rceil \right) + 1$ rounds in the worst case, where $\eps_{\mathbf w}$ is the minimum distance between two points after projection onto the hyperplane search direction and $W$ is the width of the initial interval.
 Thus, at the latest when $\eps \leq \frac{\eps_{\mathbf w}^3 N^2}{W^2}$, our approach takes at most as many rounds as CTP and fewer if $\eps$ is chosen even smaller.
-In particular, note that $\eps$ can be arbitrarily smaller than $\eps_{\mathbf w}$ as a good value for $\eps$ cannot be known a priori and has to be guessed in CTP.
+In particular, $\eps$ can be arbitrarily smaller than $\eps_{\mathbf w}$ because a suitable value of $\eps$ is unknown a priori and has to be estimated in CTP.
 
 \section{Limitations of CTP with Multiple Projection Directions}
 \label{app:multiple-ctp-directions}
 
-\subsection{Motivation}
-\label{app:multiple-ctp-directions:motivation}
+As discussed in Section~\ref{sec:vgia_vs_ctp_verifiability}, agreement between CTP reconstructions obtained along independent projection directions does not necessarily imply successful sample isolation. Under the CTP approximation, the same subset of inputs produces the same weighted combination across projection directions. The corresponding ambiguity can therefore persist whenever multiple inputs remain grouped within the same slice under every direction.
 
-A natural extension of CTP is to use several projection directions in
-order to construct a stronger adaptive baseline and mitigate the
-problem of spurious reconstructions. Note that
-certification by comparison across several independently chosen
-projection directions is not discussed in the original CTP
-construction \cite{ctp_paper}, and therefore constitutes a new extension of
-the method.
-
-One possible implementation is to run CTP using several independent
-projection directions and compare the reconstructions obtained from
-the corresponding families of slices. A reconstructed vector could
-then be certified whenever the same vector is obtained under several
-directions. The intuition behind this procedure is that two distinct
-subsets of samples should be unlikely to generate exactly the same
-observation under independently chosen projections.
-
-This intuition, however, overlooks an important property of the
-coefficients appearing in CTP. In contrast to our VGIA construction,
-the coefficients of the linear combinations observed by CTP are not
-absolutely continuous random variables. Absolute continuity is the
-property that allows us to prove that VGIA certifies correctly
-reconstructed samples with probability one: a nontrivial equality
-between independently generated random linear combinations occurs only
-on an event of probability zero.
-
-In CTP, the corresponding coefficients are instead deterministic.
-This follows from the approximation underlying CTP, formalized as
-Assumption~4.1 in the original paper \cite{ctp_paper}. Roughly speaking, this
-assumption requires the derivative of the loss with respect to the
-bias of the attacked neuron to be independent of the bias value $b^{a}_i$. In the practical implementation of CTP, the following approximation holds~\citeA[Eq. (10)]{ctp_paper}:
-\begin{equation}
-    \frac{\partial \mathcal L_j}{\partial b^{a}_i} \approx -w^{c}_{y_j,i} + \sum_{k \in \mathcal C} w^{c}_{k,i}\frac{1}{|\mathcal C|},
-\end{equation}
-where $\mathcal C$ is the set of possible labels and $W^{c}$ is the weight matrix of the classification layer. Moreover, in order to parallelize the attack across different neurons and across different attack rounds, the columns of  $W^{c}$ need to be identical and  $W^{c}$ should not change from one round to the other. We then define
-\begin{equation}
-    \gamma_j \coloneq -w^{c}_{y_j,i} + \sum_{k \in \mathcal C} w^{c}_{k,i}\frac{1}{|\mathcal C|}.
-\end{equation}
-After the normalization used by CTP, let $\mathcal A$ denote the set of indices of  samples contained in a given slice. The observation
-associated with a slice is
-\begin{equation}
-    \frac{\sum_{j \in\mathcal{A}} \gamma_j x_j}{\sum_{j \in\mathcal{A}} \gamma_j}.
-    \label{eq:ctp-slice-observation}
-\end{equation}
-Note how the coefficients are constant values.
-
-As a consequence, agreement between observations obtained from
-different projection directions does not necessarily imply that an
-individual sample has been reconstructed. Consider, for example, two
-samples $x_1$ and $x_2$. If two slices under two different attack directions contain exactly the same two samples ($x_1$ and $x_2$), then the corresponding reconstructions are
-\begin{equation}
-    \frac{1}{\gamma_1 + \gamma_2}(\gamma_1 x_1+ \gamma_2 x_2)
-    \label{eq:ctp-two-sample-combination}
-\end{equation}
-under both directions. Agreement between the two observations
-therefore does not certify either $x_1$ or $x_2$ individually. It may
-simply indicate that the same unresolved combination has appeared
-under both directions.
-
-The relevant geometric event is that no selected hyperplane lies
-between $x_1$ and $x_2$. For a fixed projection direction, the two points
-belong to the same slice precisely when none of the hyperplanes
-associated with that direction intersects the segment $[x_1,x_2]$, up to
-boundary events of probability zero. If this occurs for every
-projection direction, then the pair remains unresolved by the entire
-multi-direction construction.
-
-In the following, we quantify the probability of this ambiguity.
-We assume that the samples belong to the unit-side hypercube
-$[0,1]^d$ and that, for each projection direction, the hyperplanes are
-placed at equally spaced bias values in
-$[-\sqrt{d},\sqrt{d}]$. We consider a fixed total budget of $N$
-hyperplanes divided equally among $k$ independent directions. Thus,
-each direction is assigned
-\[
-    m:=\frac{N}{k}
-\]
-hyperplanes.
-
-The result shows that, for two sufficiently close samples, the
-probability that all $k$ projection families fail to separate them can
-remain close to one. In a two-sample ambiguity configuration, an
-agreement-based certification rule may therefore repeatedly observe
-the same vector~\eqref{eq:ctp-two-sample-combination} and incorrectly
-interpret this agreement as evidence of an individual reconstruction.
-
+In the following, we characterize the probability of such an event for a pair of inputs under a fixed hyperplane budget. 
 
 \subsection{Geometric setup and main result}
+We consider the geometric setting introduced in Proposition~\ref{prop:ctp_multidir_err}. Before deriving the probability bounds, we formalize the hyperplane construction and introduce additional notation required for the analysis.
 \label{app:multiple-ctp-directions:result}
 
-Let $x_1,x_2\in[0,1]^d$ be two distinct points and define
+Let $\x_1,\x_2\in[0,1]^d$ be two distinct points and define
 \begin{equation}
-    r:=\|x_1-x_2\|_2.
+    r\coloneqq \|\x_1-\x_2\|_2.
     \label{eq:pair-distance}
 \end{equation}
 Let
 \begin{equation}
-    \ell_{x_1,x_2}
-    :=
-    \{x_1+t(x_2-x_1):t\in\mathbb{R}\}
+    \ell_{\x_1,\x_2}
+    \coloneqq
+    \{\x_1+t(\x_2-\x_1):t\in\real\}
     \label{eq:affine-line}
 \end{equation}
-be the affine line passing through $x_1$ and $x_2$, and let
+be the affine line passing through $\x_1$ and $\x_2$, and let
 \begin{equation}
     \beta
-    :=
-    \operatorname{dist}(0,\ell_{x_1,x_2})
+    \coloneqq
+    \operatorname{dist}(0,\ell_{\x_1,\x_2})
     \label{eq:beta-definition}
 \end{equation}
 be its distance from the origin.
 
 Equivalently, if
 \[
-    e:=\frac{x_2-x_1}{\|x_2-x_1\|_2},
+    \mathbf{e}\coloneqq \frac{\x_2-\x_1}{\|\x_2-\x_1\|_2},
 \]
 then
 \begin{equation}
     \beta
     =
     \left\|
-        x_1-\langle x_1,e\rangle e
+        \x_1-\langle \x_1,\mathbf{e}\rangle \mathbf{e}
     \right\|_2
     =
     \left\|
-        x_1-
-        \frac{\langle x_1,x_2-x_1\rangle}
-             {\|x_2-x_1\|_2^2}(x_2-x_1)
+        \x_1-
+        \frac{\langle \x_1,\x_2-\x_1\rangle}
+             {\|\x_2-\x_1\|_2^2}(\x_2-\x_1)
     \right\|_2.
     \label{eq:beta-explicit}
 \end{equation}
 
 We use the notation
 \[
-    [a]_+:=\max\{a,0\}.
+    [a]_+\coloneqq \max\{a,0\}.
 \]
 
 \begin{theorem}[Persistence of pairwise ambiguity under multiple directions]
 \label{thm:multiple-directions}
 
-Let $d\geq 4$, and let $x_1,x_2\in[0,1]^d$ be distinct points satisfying
+Let $d\geq 4$, and let $\x_1,\x_2\in[0,1]^d$ be distinct points satisfying
 $\beta>0$. Let $N$ and $k$ be positive integers such that $k$ divides
 $N$, and set
 \begin{equation}
-    m:=\frac{N}{k}.
+    m\coloneqq \frac{N}{k}.
     \label{eq:m-definition}
 \end{equation}
 Assume that $m\geq2$.
 
 Let
 \[
-    U_1,\ldots,U_k
+    \w_1,\ldots,\w_k
     \overset{\mathrm{i.i.d.}}{\sim}
     \operatorname{Unif}(\mathbb{S}^{d-1})
 \]
 be $k$ independent random projection directions. For each direction,
-use exactly $m$ equally spaced bias values
+use exactly $m$ equally spaced projection offsets
 \begin{equation}
     b_j
-    :=
+    \coloneqq
     -\sqrt{d}
     +
     \frac{2j\sqrt{d}}{m-1},
@@ -566,64 +533,65 @@ use exactly $m$ equally spaced bias values
 For $i=1,\ldots,k$ and $j=0,\ldots,m-1$, define the hyperplane
 \begin{equation}
     H_{i,j}
-    :=
+    \coloneqq
     \left\{
-        z\in\mathbb{R}^d:
-        \langle U_i,z\rangle=b_j
+        \z\in\real^d:
+        \langle \w_i,\z\rangle=b_j
     \right\}.
     \label{eq:ctp-hyperplanes}
 \end{equation}
+Here $b_j$ is a projection offset: the corresponding additive bias in the hyperplane notation of Chapters~\ref{chap:ctp} and~\ref{chap:vgia} is $-b_j$.
 
-Let $\mathcal{F}_{k,N}(x_1,x_2)$ denote the event that none of the $k$
-families of hyperplanes separates $x_1$ and $x_2$, namely
+Let $\mathcal{F}_{k,N}(\x_1,\x_2)$ denote the event that none of the $k$
+families of hyperplanes separates $\x_1$ and $\x_2$, namely
 \begin{equation}
-    \mathcal{F}_{k,N}(x_1,x_2)
-    :=
+    \mathcal{F}_{k,N}(\x_1,\x_2)
+    \coloneqq
     \bigcap_{i=1}^k
     \left\{
-        H_{i,j}\cap[x_1,x_2]=\varnothing
+        H_{i,j}\cap[\x_1,\x_2]=\varnothing
         \text{ for every }j=0,\ldots,m-1
     \right\}.
     \label{eq:failure-event}
 \end{equation}
-Thus, on $\mathcal{F}_{k,N}(x_1,x_2)$, the two points remain in the same
+Thus, on $\mathcal{F}_{k,N}(\x_1,\x_2)$, the two points remain in the same
 slice under every projection direction.
 
 Define the midpoint
 \[
-    \overline{x}:=\frac{x_1+x_2}{2},
+    \overline{\x}\coloneqq \frac{\x_1+\x_2}{2},
 \]
-the set of bias values
+the set of projection offsets
 \[
-    \mathcal{B}_m:=\{b_0,\ldots,b_{m-1}\},
+    \mathcal{B}_m\coloneqq \{b_0,\ldots,b_{m-1}\},
 \]
 and the one-direction separation probability
 \begin{align}
-    p_m(x_1,x_2)
-    &:=
-    \mathbb{P}_U
+    p_m(\x_1,\x_2)
+    &\coloneqq
+    \mathbb{P}_{\w}
     \left(
         \exists j\in\{0,\ldots,m-1\}:
-        \{z:\langle U,z\rangle=b_j\}
-        \cap[x_1,x_2]\neq\varnothing
+        \{\z:\langle \w,\z\rangle=b_j\}
+        \cap[\x_1,\x_2]\neq\varnothing
     \right)
     \nonumber\\
     &=
     \int_{\mathbb{S}^{d-1}}
-    \mathbf{1}
+    \indicator
     \left\{
         \operatorname{dist}
         \bigl(
-            \langle u,\overline{x}\rangle,
+            \langle \w,\overline{\x}\rangle,
             \mathcal{B}_m
         \bigr)
         \leq
         \frac{1}{2}
         \left|
-            \langle u,x_1-x_2\rangle
+            \langle \w,\x_1-\x_2\rangle
         \right|
     \right\}
-    \,d\sigma_{d-1}(u),
+    \,d\sigma_{d-1}(\w),
     \label{eq:exact-one-direction-probability}
 \end{align}
 where $\sigma_{d-1}$ is the uniform probability measure on
@@ -633,9 +601,9 @@ Then the exact probability that the two points remain in the same
 slice for all $k$ directions is
 \begin{equation}
     \boxed{
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     =
-    \bigl(1-p_m(x_1,x_2)\bigr)^k.
+    \bigl(1-p_m(\x_1,\x_2)\bigr)^k.
     }
     \label{eq:exact-multiple-direction-probability}
 \end{equation}
@@ -643,14 +611,14 @@ slice for all $k$ directions is
 Moreover, defining
 \begin{equation}
     c_d
-    :=
+    \coloneqq
     \frac{\Gamma(d/2)}
          {\sqrt{\pi}\,\Gamma((d+1)/2)},
     \label{eq:cd-definition}
 \end{equation}
 the one-direction separation probability satisfies
 \begin{equation}
-    p_m(x_1,x_2)
+    p_m(\x_1,\x_2)
     \leq
     \min
     \left\{
@@ -664,7 +632,7 @@ the one-direction separation probability satisfies
 Consequently,
 \begin{equation}
     \boxed{
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \left[
         1-
@@ -679,7 +647,7 @@ Consequently,
 A linear lower bound obtained from the union bound is
 \begin{equation}
     \boxed{
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \left[
         1-
@@ -701,7 +669,7 @@ at the cost of a slightly weaker bound.
 Under the assumptions of
 Theorem~\ref{thm:multiple-directions},
 \begin{equation}
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \left[
         1-
@@ -714,7 +682,7 @@ Theorem~\ref{thm:multiple-directions},
 In particular,
 \begin{equation}
     \boxed{
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \left[
         1-
@@ -743,7 +711,7 @@ Therefore, for every $\varepsilon\in(0,1)$, if
 then
 \begin{equation}
     \boxed{
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     1-\varepsilon.
     }
@@ -755,7 +723,7 @@ The bound should be interpreted as
 \begin{equation}
     \mathbb{P}
     \left(
-        \text{$x_1$ and $x_2$ are not separated by any direction}
+        \text{$\x_1$ and $\x_2$ are not separated by any direction}
     \right)
     \geq
     1-
@@ -781,15 +749,15 @@ unimodal function on a regular lattice.
 \begin{lemma}[Sampling an even unimodal function on a lattice]
 \label{lem:lattice-sampling}
 
-Let $\varphi:\mathbb{R}\to[0,\infty)$ be integrable, even, and
+Let $\varphi:\real\to[0,\infty)$ be integrable, even, and
 nonincreasing on $[0,\infty)$. Then, for every $\delta>0$ and every
-$c\in\mathbb{R}$,
+$c\in\real$,
 \begin{equation}
     \sum_{j\in\mathbb{Z}}
     \varphi(c+j\delta)
     \leq
     \frac{1}{\delta}
-    \int_{\mathbb{R}}\varphi(t)\,dt
+    \int_{\real}\varphi(t)\,dt
     +
     \varphi(0).
     \label{eq:lattice-sampling-bound}
@@ -804,9 +772,9 @@ not change the sum. We may therefore assume that
 \]
 Set
 \[
-    s:=c,
+    s\coloneqq c,
     \qquad
-    t:=\delta-c.
+    t\coloneqq \delta-c.
 \]
 Then $s+t=\delta$. Using the evenness of $\varphi$,
 \begin{equation}
@@ -855,7 +823,7 @@ It follows that
 
 Let
 \[
-    I:=\int_0^\infty\varphi(u)\,du.
+    I\coloneqq \int_0^\infty\varphi(u)\,du.
 \]
 Then
 \begin{align}
@@ -909,7 +877,7 @@ Consequently,
     (s+t)\varphi(0)
     \nonumber\\
     &=
-    \int_{\mathbb{R}}\varphi(u)\,du
+    \int_{\real}\varphi(u)\,du
     +
     \delta\varphi(0).
     \label{eq:lattice-final}
@@ -925,16 +893,16 @@ Theorem~\ref{thm:multiple-directions}.
 \begin{lemma}[One-direction separation bound]
 \label{lem:one-direction-bound}
 
-Let $d\geq4$, let $x_1,x_2\in[0,1]^d$ be distinct, and let
-$r=\|x_1-x_2\|_2$. Suppose that the affine line through $x_1$ and $x_2$ has
+Let $d\geq4$, let $\x_1,\x_2\in[0,1]^d$ be distinct, and let
+$r=\|\x_1-\x_2\|_2$. Suppose that the affine line through $\x_1$ and $\x_2$ has
 distance $\beta>0$ from the origin.
 
-Let $U$ be uniformly distributed on $\mathbb{S}^{d-1}$, and consider
+Let $\w$ be uniformly distributed on $\mathbb{S}^{d-1}$, and consider
 a regular grid of hyperplanes
 \begin{equation}
-    H_j(U)
-    :=
-    \{z:\langle U,z\rangle=b_0+jh\},
+    H_j(\w)
+    \coloneqq
+    \{\z:\langle \w,\z\rangle=b_0+jh\},
     \qquad
     j\in\mathbb{Z},
     \label{eq:infinite-hyperplane-grid}
@@ -946,7 +914,7 @@ Then
     \mathbb{P}
     \left(
         \exists j\in\mathbb{Z}:
-        H_j(U)\cap[x_1,x_2]\neq\varnothing
+        H_j(\w)\cap[\x_1,\x_2]\neq\varnothing
     \right)
     \leq
     \min
@@ -965,82 +933,82 @@ Then
 \begin{proof}
 Let
 \[
-    e:=\frac{x_2-x_1}{r}.
+    \mathbf{e}\coloneqq \frac{\x_2-\x_1}{r}.
 \]
-Let $p$ be the point on the affine line through $x_1$ and $x_2$ closest
+Let $\mathbf{p}$ be the point on the affine line through $\x_1$ and $\x_2$ closest
 to the origin. Then
 \[
-    p\perp e,
+    \mathbf{p}\perp \mathbf{e},
     \qquad
-    \|p\|_2=\beta.
+    \|\mathbf{p}\|_2=\beta.
 \]
 Since $\beta>0$, define
 \[
-    q:=\frac{p}{\beta}.
+    \mathbf{q}\coloneqq \frac{\mathbf{p}}{\beta}.
 \]
-The vectors $e$ and $q$ are orthonormal.
+The vectors $\mathbf{e}$ and $\mathbf{q}$ are orthonormal.
 
 Set
 \[
-    \alpha:=\langle x_1,e\rangle.
+    \alpha\coloneqq \langle \x_1,\mathbf{e}\rangle.
 \]
 Then
 \[
-    x_1=p+\alpha e,
+    \x_1=\mathbf{p}+\alpha \mathbf{e},
     \qquad
-    x_2=p+(\alpha+r)e,
+    \x_2=\mathbf{p}+(\alpha+r)\mathbf{e},
 \]
 and hence
 \begin{equation}
-    [x_1,x_2]
+    [\x_1,\x_2]
     =
     \{
-        p+\tau e:
+        \mathbf{p}+\tau \mathbf{e}:
         \tau\in[\alpha,\alpha+r]
     \}.
     \label{eq:segment-parameterization}
 \end{equation}
 
-For the random direction $U$, define
+For the random direction $\w$, define
 \[
-    A:=\langle U,e\rangle,
+    A\coloneqq \langle \w,\mathbf{e}\rangle,
     \qquad
-    C:=\langle U,q\rangle.
+    C\coloneqq \langle \w,\mathbf{q}\rangle.
 \]
 For every $\tau\in[\alpha,\alpha+r]$,
 \begin{equation}
-    \langle U,p+\tau e\rangle
+    \langle \w,\mathbf{p}+\tau \mathbf{e}\rangle
     =
     \beta C+\tau A.
     \label{eq:projected-line}
 \end{equation}
 
-Let $M(U)$ be the number of grid hyperplanes intersecting the segment:
+Let $M(\w)$ be the number of grid hyperplanes intersecting the segment:
 \begin{equation}
-    M(U)
-    :=
+    M(\w)
+    \coloneqq
     \#
     \left\{
         j\in\mathbb{Z}:
-        H_j(U)\cap[x_1,x_2]\neq\varnothing
+        H_j(\w)\cap[\x_1,\x_2]\neq\varnothing
     \right\}.
     \label{eq:intersection-count}
 \end{equation}
 Since
 \[
-    \mathbf{1}_{\{M(U)\geq1\}}
+    \indicator_{\{M(\w)\geq1\}}
     \leq
-    M(U),
+    M(\w),
 \]
 we have
 \begin{equation}
-    \mathbb{P}(M(U)\geq1)
+    \mathbb{P}(M(\w)\geq1)
     \leq
-    \mathbb{E}[M(U)].
+    \E[M(\w)].
     \label{eq:probability-by-count}
 \end{equation}
 
-Because $e$ and $q$ are orthonormal and $U$ is uniformly distributed
+Because $\mathbf{e}$ and $\mathbf{q}$ are orthonormal and $\w$ is uniformly distributed
 on $\mathbb{S}^{d-1}$, the pair $(A,C)$ has joint density
 \begin{equation}
     g_d(a,c)
@@ -1050,7 +1018,7 @@ on $\mathbb{S}^{d-1}$, the pair $(A,C)$ has joint density
     \left(
         1-a^2-c^2
     \right)^{(d-4)/2}
-    \mathbf{1}_{\{a^2+c^2<1\}}.
+    \indicator_{\{a^2+c^2<1\}}.
     \label{eq:two-coordinate-density}
 \end{equation}
 Equivalently,
@@ -1061,7 +1029,7 @@ Equivalently,
     \left(
         1-a^2-c^2
     \right)^{(d-4)/2}
-    \mathbf{1}_{\{a^2+c^2<1\}}.
+    \indicator_{\{a^2+c^2<1\}}.
     \label{eq:two-coordinate-density-simple}
 \end{equation}
 
@@ -1081,10 +1049,10 @@ and the change of variables
 \]
 whose absolute Jacobian is $|a|/\beta$, we obtain
 \begin{align}
-    \mathbb{E}[M(U)]
+    \E[M(\w)]
     &=
     \int_{\alpha}^{\alpha+r}
-    \int_{\mathbb{R}}
+    \int_{\real}
     \frac{|a|}{\beta}
     \sum_{j\in\mathbb{Z}}
     g_d
@@ -1098,13 +1066,13 @@ whose absolute Jacobian is $|a|/\beta$, we obtain
 
 For fixed $a$, define
 \[
-    \varphi_a(c):=g_d(a,c).
+    \varphi_a(c)\coloneqq g_d(a,c).
 \]
 Since $d\geq4$, the exponent $(d-4)/2$ is nonnegative. Thus
 $\varphi_a$ is even and nonincreasing on $[0,\infty)$. Applying
 Lemma~\ref{lem:lattice-sampling} with lattice spacing
 \[
-    \delta:=\frac{h}{\beta}
+    \delta\coloneqq \frac{h}{\beta}
 \]
 gives
 \begin{align}
@@ -1116,7 +1084,7 @@ gives
     \right)
     &\leq
     \frac{\beta}{h}
-    \int_{\mathbb{R}}g_d(a,c)\,dc
+    \int_{\real}g_d(a,c)\,dc
     +
     g_d(a,0).
     \label{eq:density-lattice-bound}
@@ -1124,31 +1092,31 @@ gives
 
 Substitution into~\eqref{eq:expected-intersection-count} yields
 \begin{align}
-    \mathbb{E}[M(U)]
+    \E[M(\w)]
     &\leq
     \int_{\alpha}^{\alpha+r}
     \left[
         \frac{1}{h}
-        \int_{\mathbb{R}}
+        \int_{\real}
         |a|
         \left(
-            \int_{\mathbb{R}}g_d(a,c)\,dc
+            \int_{\real}g_d(a,c)\,dc
         \right)
         da
         +
         \frac{1}{\beta}
-        \int_{\mathbb{R}}
+        \int_{\real}
         |a|g_d(a,0)\,da
     \right]
     d\tau.
     \label{eq:expected-count-two-terms}
 \end{align}
 
-The first integral is $\mathbb{E}|A|$. The marginal distribution of
+The first integral is $\E|A|$. The marginal distribution of
 $A$ is the distribution of one coordinate of a uniform vector on
 $\mathbb{S}^{d-1}$, and therefore
 \begin{equation}
-    \mathbb{E}|A|
+    \E|A|
     =
     \frac{\Gamma(d/2)}
          {\sqrt{\pi}\,\Gamma((d+1)/2)}
@@ -1160,7 +1128,7 @@ $\mathbb{S}^{d-1}$, and therefore
 For the second integral, using
 \eqref{eq:two-coordinate-density-simple},
 \begin{align}
-    \int_{\mathbb{R}}
+    \int_{\real}
     |a|g_d(a,0)\,da
     &=
     \frac{d-2}{\pi}
@@ -1180,7 +1148,7 @@ For the second integral, using
 Since the interval $[\alpha,\alpha+r]$ has length $r$,
 \eqref{eq:expected-count-two-terms} becomes
 \begin{equation}
-    \mathbb{E}[M(U)]
+    \E[M(\w)]
     \leq
     \frac{r}{h}c_d
     +
@@ -1193,40 +1161,40 @@ Combining this estimate with~\eqref{eq:probability-by-count} proves
 
 
 \begin{proof}[Proof of Theorem~\ref{thm:multiple-directions}]
-For a fixed direction $u\in\mathbb{S}^{d-1}$, the projection of the
-segment $[x_1,x_2]$ is
+For a fixed direction $\w\in\mathbb{S}^{d-1}$, the projection of the
+segment $[\x_1,\x_2]$ is
 \begin{equation}
-    I_u
-    :=
+    I_{\w}
+    \coloneqq
     \left[
-        \min\{\langle u,x_1\rangle,\langle u,x_2\rangle\},
-        \max\{\langle u,x_1\rangle,\langle u,x_2\rangle\}
+        \min\{\langle \w,\x_1\rangle,\langle \w,\x_2\rangle\},
+        \max\{\langle \w,\x_1\rangle,\langle \w,\x_2\rangle\}
     \right].
     \label{eq:projected-segment}
 \end{equation}
 The center of this interval is
 \[
     \left\langle
-        u,\frac{x_1+x_2}{2}
+        \w,\frac{\x_1+\x_2}{2}
     \right\rangle
     =
-    \langle u,\overline{x}\rangle,
+    \langle \w,\overline{\x}\rangle,
 \]
 and its length is
 \[
-    |\langle u,x_1-x_2\rangle|.
+    |\langle \w,\x_1-\x_2\rangle|.
 \]
-Hence $I_u$ contains at least one bias value in $\mathcal{B}_m$ if
+Hence $I_{\w}$ contains at least one bias value in $\mathcal{B}_m$ if
 and only if
 \[
     \operatorname{dist}
     \bigl(
-        \langle u,\overline{x}\rangle,
+        \langle \w,\overline{\x}\rangle,
         \mathcal{B}_m
     \bigr)
     \leq
     \frac{1}{2}
-    |\langle u,x_1-x_2\rangle|.
+    |\langle \w,\x_1-\x_2\rangle|.
 \]
 This proves the integral representation
 \eqref{eq:exact-one-direction-probability}.
@@ -1234,34 +1202,34 @@ This proves the integral representation
 For each $i=1,\ldots,k$, define
 \begin{equation}
     E_i
-    :=
+    \coloneqq
     \left\{
         \exists j\in\{0,\ldots,m-1\}:
-        H_{i,j}\cap[x_1,x_2]\neq\varnothing
+        H_{i,j}\cap[\x_1,\x_2]\neq\varnothing
     \right\}.
     \label{eq:direction-separation-event}
 \end{equation}
-The event $E_i$ depends only on $U_i$. Since
-$U_1,\ldots,U_k$ are independent, the events
+The event $E_i$ depends only on $\w_i$. Since
+$\w_1,\ldots,\w_k$ are independent, the events
 $E_1,\ldots,E_k$ are independent. They are identically distributed,
 with
 \[
-    \mathbb{P}(E_i)=p_m(x_1,x_2).
+    \mathbb{P}(E_i)=p_m(\x_1,\x_2).
 \]
 Moreover,
 \[
-    \mathcal{F}_{k,N}(x_1,x_2)
+    \mathcal{F}_{k,N}(\x_1,\x_2)
     =
     \bigcap_{i=1}^k E_i^c.
 \]
 Consequently,
 \[
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     =
     \prod_{i=1}^k
     \mathbb{P}(E_i^c)
     =
-    \bigl(1-p_m(x_1,x_2)\bigr)^k,
+    \bigl(1-p_m(\x_1,\x_2)\bigr)^k,
 \]
 which proves~\eqref{eq:exact-multiple-direction-probability}.
 
@@ -1281,19 +1249,19 @@ the infinite lattice
     j\in\mathbb{Z},
 \]
 that lie in $[-\sqrt{d},\sqrt{d}]$. Hyperplanes corresponding to
-lattice points outside this interval cannot intersect $[x_1,x_2]$.
-Indeed, for every $z\in[0,1]^d$,
+lattice points outside this interval cannot intersect $[\x_1,\x_2]$.
+Indeed, for every $\z\in[0,1]^d$,
 \[
-    |\langle U,z\rangle|
+    |\langle \w,\z\rangle|
     \leq
-    \|U\|_2\|z\|_2
+    \|\w\|_2\|\z\|_2
     \leq
     \sqrt{d}.
 \]
 Therefore, Lemma~\ref{lem:one-direction-bound}, with the spacing in
 \eqref{eq:grid-spacing}, gives
 \begin{align}
-    p_m(x_1,x_2)
+    p_m(\x_1,\x_2)
     &\leq
     \min
     \left\{
@@ -1318,24 +1286,24 @@ This proves~\eqref{eq:one-direction-bound}.
 Set
 \[
     q_m
-    :=
+    \coloneqq
     \frac{mr}{2\sqrt{d}}c_d
     +
     \frac{r}{\pi\beta}.
 \]
 Since
 \[
-    p_m(x_1,x_2)\leq\min\{1,q_m\},
+    p_m(\x_1,\x_2)\leq\min\{1,q_m\},
 \]
 we have
 \[
-    1-p_m(x_1,x_2)
+    1-p_m(\x_1,\x_2)
     \geq
     [1-q_m]_+.
 \]
 The exact formula therefore implies
 \[
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     [1-q_m]_+^k,
 \]
@@ -1345,7 +1313,7 @@ For the linear estimate, the union bound gives
 \begin{align}
     \mathbb{P}
     \bigl(
-        \mathcal{F}_{k,N}(x_1,x_2)^c
+        \mathcal{F}_{k,N}(\x_1,\x_2)^c
     \bigr)
     &=
     \mathbb{P}
@@ -1357,7 +1325,7 @@ For the linear estimate, the union bound gives
     \sum_{i=1}^k\mathbb{P}(E_i)
     \nonumber\\
     &=
-    kp_m(x_1,x_2)
+    kp_m(\x_1,\x_2)
     \nonumber\\
     &\leq
     kq_m.
@@ -1365,7 +1333,7 @@ For the linear estimate, the union bound gives
 \end{align}
 Consequently,
 \begin{align}
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     &\geq
     [1-kq_m]_+
     \nonumber\\
@@ -1384,14 +1352,14 @@ Since $km=N$, we have~\eqref{eq:union-bound-exact-constants}.
 
 \begin{proof}[Proof of Corollary~\ref{cor:elementary-small-distance-bound}]
 The quantity $c_d$ is the expected absolute value of one coordinate
-of a uniformly distributed vector on $\mathbb{S}^{d-1}$. By the
+of a uniformly distributed direction $\w$ on $\mathbb{S}^{d-1}$. By the
 Cauchy--Schwarz inequality and rotational symmetry,
 \begin{equation}
     c_d
     =
-    \mathbb{E}|U_1|
+    \E|(\w)_1|
     \leq
-    \sqrt{\mathbb{E}[U_1^2]}
+    \sqrt{\E[(\w)_1^2]}
     =
     \frac{1}{\sqrt{d}}.
     \label{eq:cd-elementary-bound}
@@ -1403,7 +1371,7 @@ Moreover,
 Applying these inequalities to
 \eqref{eq:union-bound-exact-constants} yields
 \[
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \left[
         1-
@@ -1422,7 +1390,7 @@ Finally,
 \]
 Therefore,
 \[
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \left[
         1-
@@ -1449,7 +1417,7 @@ If
 then the expression inside the positive part is at least
 $1-\varepsilon>0$. Hence
 \[
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     1-\varepsilon.
 \]
@@ -1474,7 +1442,7 @@ As $d\to\infty$,
 \end{equation}
 Therefore, the sharper union-bound estimate has the asymptotic form
 \begin{align}
-    \mathbb{P}\bigl(\mathcal{F}_{k,N}(x_1,x_2)\bigr)
+    \mathbb{P}\bigl(\mathcal{F}_{k,N}(\x_1,\x_2)\bigr)
     \geq
     \Biggl[
         1
@@ -1497,14 +1465,14 @@ Therefore, the sharper union-bound estimate has the asymptotic form
 \label{rem:role-of-beta}
 
 The dependence on $\beta$ reflects the fixed phase of the deterministic
-bias grid. When the affine line through $x_1$ and $x_2$ passes close to
+bias grid. When the affine line through $\x_1$ and $\x_2$ passes close to
 the origin, a zero-intercept or near-zero-intercept hyperplane can
 separate the points with substantial probability even when $r$ is
 small. The bound therefore becomes uninformative as $\beta$ approaches
 zero.
 
 This behavior cannot be removed by a bound depending only on
-$r=\|x_1-x_2\|_2$. Two pairs of points at the same Euclidean distance can
+$r=\|\x_1-\x_2\|_2$. Two pairs of points at the same Euclidean distance can
 have very different separation probabilities depending on the
 position of their affine lines relative to the origin.
 \end{remark}
@@ -1514,29 +1482,16 @@ position of their affine lines relative to the origin.
 \label{app:multiple-ctp-directions:implications}
 
 Theorem~\ref{thm:multiple-directions} identifies a geometric ambiguity
-that persists under multiple independent projection directions. In
-particular, suppose that $x_1$ and $x_2$ are the two samples contributing
-to the relevant slice observations. On the event
-$\mathcal{F}_{k,N}(x_1,x_2)$, they belong to the same slice under every
-direction. CTP therefore observes the same deterministic combination
-\[
-    \frac{1}{\gamma_1+ \gamma_2
-    }(\gamma_1 x_1+ \gamma_2 x_2)
-\]
-under all $k$ directions. A rule that certifies a reconstruction only
-because the corresponding vectors agree across directions may
-consequently certify this unresolved combination as though it were an
-individual sample.
-
-The theorem does not claim that every unresolved pair necessarily
+that persists under multiple independent projection directions. It does not claim that every unresolved pair necessarily
 produces an erroneous certificate in an arbitrary full batch. Other
 samples may also belong to the corresponding slices, and the precise
 outcome depends on the implementation of the reconstruction and
 certification rules. Rather, the result establishes that
 cross-direction agreement is not, by itself, a mathematically valid
-certificate of individual reconstruction. There exists a natural
-configuration in which the same non-singleton combination is repeated
-under all directions with probability bounded below by
+certificate of individual reconstruction. When the two inputs are the only samples contributing to
+the corresponding slice observations, the same non-singleton
+combination is recovered across all directions under the CTP
+approximation, with probability bounded below by
 \eqref{eq:simple-lower-bound}.
 
 The distinction from VGIA is the nature of the coefficients. In VGIA,
@@ -1550,137 +1505,876 @@ be interpreted as an exact certificate.
 
 \section{Attack Configuration}\label{app:exp_setup}
 
-To reduce the impact of numerical instabilities, all experiments are performed in double precision and gradients are computed sample-wise and then aggregated. 
+Unless otherwise specified, experiments are conducted in double precision, with gradients computed sample-wise and then aggregated to reduce the impact of numerical instabilities.
 For all datasets, VGIA samples one vector $\mathbf{w}\sim\mathcal{N}\left(\mathbf{0},10^{-4}\mathbf{I}_d\right)$
 and assigns this vector to each row of the attacked weight matrix $\mathbf{W}^a$. For the classification datasets, namely HARUS, CIFAR-10, and ImageNet, all weights and biases in the intermediate layers after layer $a$ are independently sampled from $\mathcal{U}[0,1]$. For the output layer, the server independently samples $\mathbf{c}\sim\mathcal{N}\left(\mathbf{0},10^{-4}\mathbf{I}\right)$ and $
 \mathbf{u}\sim\mathcal{N}\left(\mathbf{0},10^{-4}\mathbf{I}\right),$ and sets $\mathbf{W}^{L}=\mathbf{c}\mathbf{u}^{\top}$. It also samples the output-layer biases from a zero-mean Gaussian distribution with variance $10^{-4}$. For the King County Housing and Income regression tasks, all weights and biases after the attacked layer, including those of the output layer, are independently sampled from $\mathcal{U}[0,1]$. These parameters are sampled again at each attack round.
 
-For the CTP baseline, we follow the original implementation descibed in Chapter~\ref{chap:ctp}. In all datasets, the attack direction is sampled from $\mathcal{N}(0,10^{-4})$, and intermediate-layer weights are initialized from the same distribution. Intermediate-layer biases are independently drawn from $\mathcal{N}(0,10^{-8})$, while the final-layer bias is fixed to $\mathbf{b}^{L} = 10^{30}$. For regression settings, the output-layer weights are sampled from $\mathcal{N}(0,10^{-8})$ when required by the original implementation.
+For the CTP baseline, we follow the original implementation described in Chapter~\ref{chap:ctp}. For all datasets, the attack direction is sampled from $\mathcal{N}(0,10^{-4})$, and intermediate-layer weights are initialized from the same distribution. Intermediate-layer biases are independently drawn from $\mathcal{N}(0,10^{-8})$, while the final-layer bias is fixed to $\mathbf{b}^{L} = 10^{30}$. For regression settings, the output-layer weights are sampled from $\mathcal{N}(0,10^{-8})$ when required by the original implementation.
 
-For the CAH baseline, attack hyperparameters are selected after a tuning process. Specifically, the random attack directions are sampled from $\mathcal{N}(0,\frac{1}{2})$ for Income, HARUS, and ImageNet, and from $\mathcal{N}(0,1)$ for King County Housing and CIFAR10. The scale factor is set to $s=0.3$ for Income and King County Housing, $s=0.99$ for HARUS and ImageNet, and $s=0.9$ for CIFAR10.
+For the CAH baseline, attack hyperparameters are selected after a tuning process. Specifically, the random attack directions are sampled from $\mathcal{N}(0,\frac{1}{2})$ for Income, HARUS, and ImageNet, and from $\mathcal{N}(0,1)$ for King County Housing and CIFAR-10. The scale factor is set to $s=0.3$ for Income and King County Housing, $s=0.99$ for HARUS and ImageNet, and $s=0.9$ for CIFAR-10.
 
-All experiments were conducted on a single NVIDIA L40S GPU equipped with 48 GB of VRAM. On average, reconstructing a complete input batch required approximately 30 seconds for the tabular datasets, 56 seconds for CIFAR10, and 220 seconds for ImageNet.
-\section{Existing FedAvg Results}
-Table~\ref{tab:fedavg_prior_attacks} provides an overview of the performance of existing malicious server attack under FedAvg.
-\begin{table}[t]
+All experiments were conducted on a single NVIDIA L40S GPU equipped with 48 GB of VRAM. On average, reconstructing a complete input batch required approximately 30 seconds for the tabular datasets, 56 seconds for CIFAR-10, and 220 seconds for ImageNet.
+
+\section{Analysis of the Verification Mechanism}
+
+\subsection{Impact of Isolation Criteria on Communication Efficiency}
+\label{app:certification_search_ablation}
+
+As discussed in Section~\ref{sec:vgia_vs_ctp_comm_cost}, VGIA requires additional hyperplane queries to certify sample isolation but avoids unnecessary refinement by removing certified slices from the search. To quantify the communication cost of verification and the efficiency gains associated with certification-based stopping, we compare VGIA with three alternative isolation and stopping criteria within the same geometric search framework:
+
+\begin{enumerate}
+    \item \emph{Oracle certification.} An oracle identifies slices containing exactly one sample without requiring additional hyperplane queries to verify isolation. This provides an idealized reference for the search efficiency achievable with perfect isolation information.
+
+    \item \emph{Width-based local stopping.} Empty slices are discarded, while nonempty slices are removed from further exploration once their width falls below the minimum projected separation $\epsilon_{\mathbf{w}}$ between samples in the batch. This corresponds to the stopping criterion of CTP with oracle knowledge of $\epsilon_{\mathbf{w}}$, while retaining VGIA's observation and reconstruction mechanisms.
+
+    \item \emph{Width-based global stopping.} We use the same threshold $\varepsilon = \varepsilon_{\mathbf{w}}$, but continue refining all nonempty slices until their maximum width falls below $\varepsilon$. Consequently, slices that individually satisfy the stopping criterion are still refined until the stopping condition is met for all the slices.
+\end{enumerate}
+
+All experiments are conducted in double precision. Table~\ref{tab:certification_search_ablation} reports the number of communication rounds required by each approach until attack termination.
+
+\begin{table}[htbp]
     \centering
+    \caption{Number of communication rounds until attack termination under different isolation and stopping criteria. The batch size is $B=1024$ for ImageNet and $B=2048$ for all other datasets. Results are reported as mean $\pm$ standard deviation.}
+    \label{tab:certification_search_ablation}
     \small
-    \setlength{\tabcolsep}{4pt}
-    \renewcommand{\arraystretch}{1.08}
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}
-        >{\raggedright\arraybackslash}p{0.30\linewidth}
-        ccc
-        >{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lcccc@{}}
         \toprule
-        \textbf{Attack and experimental setting}
-        & \shortstack{\textbf{Records}\\\textbf{per client}}
-        & \shortstack{\textbf{Minibatch}\\\textbf{size}}
-        & \textbf{Epochs}
-        & \textbf{Reported recovery per client} \\
+        Dataset & Oracle & VGIA &
+        \shortstack{Width-based\\local stopping} &
+        \shortstack{Width-based\\global stopping} \\
         \midrule
-        Robbing the Fed~\cite{fowlRobbingFedDirectly2021},
-        ImageNet, Fig.~19
-        & 64 & 8 & 1
-        & $\sim45$ (70.31\% reported identifiability) \\
-        \addlinespace[4pt]
-        CAH~\cite{boenischWhenCuriousAbandon2023}, CIFAR-10, Table~7
-        & 50 & 10 & 5
-        & $\sim31$ (62\% reported recall) \\
-        \addlinespace[4pt]
-        CAH, larger local dataset
-        & 100 & 20 & 5
-        & $\sim50.2$ (50.2\% reported recall) \\
-        \addlinespace[4pt]
-        CAH, largest local dataset
-        & 200 & 40 & 5
-        & $\sim55.4$ (27.7\% reported recall) \\
-        \addlinespace[4pt]
-        LOKI~\cite{zhaoLOKILargescaleData2023a}, CIFAR-100, Table~2
-        & 64 & 8 & 5
-        & 52.9 (5,290/6,400 across 100 clients) \\
-        \addlinespace[4pt]
-        Leak and Learn~\cite{leak_and_learn},
-        LOKI on CIFAR-10, Table~4
-        & 64 & 8 & 1
-        & $\sim59$ (estimated from 46,097/50,000) \\
-        \addlinespace[4pt]
-        Scale-MIA~\cite{shiScaleMIAScalableModel2025}, CIFAR-10, Table~IV
-        & 128 & 128 & 3
-        & $\sim60.3$ (approximately 482/1,024 across 8 clients) \\
+        Income & $9.00 \pm 0.00$ & $11.00 \pm 0.00$ & $29.33 \pm 12.70$ & $51.67 \pm 3.06$ \\
+        CIFAR-10 & $9.00 \pm 0.00$ & $11.00 \pm 0.00$ & $26.67 \pm 1.15$ & $45.33 \pm 3.21$ \\
+        HARUS & $9.00 \pm 0.00$ & $10.67 \pm 0.58$ & $28.00 \pm 2.00$ & $42.33 \pm 8.08$ \\
+        King County Housing & $9.00 \pm 0.00$ & $11.00 \pm 0.00$ & $27.00 \pm 4.58$ & $37.67 \pm 1.53$ \\
+        ImageNet & $6.00 \pm 0.00$ & $7.33 \pm 0.58$ & $13.33 \pm 1.15$ & $27.33 \pm 2.08$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Across all datasets, VGIA requires only 1.33--2 additional communication rounds on average compared to oracle certification, indicating that the communication overhead introduced by algebraic verification is limited. Conversely, VGIA reduces the number of rounds by approximately 45--63\% compared to width-based local stopping, despite the latter having oracle knowledge of the minimum projected separation $\epsilon_{\mathbf{w}}$. The reduction reaches 71--79\% when compared to width-based global stopping.
+
+The results highlight the advantage of identifying singleton slices independently of their width. Even with oracle knowledge of the minimum projected separation, width-based criteria continue refining slices that may already contain a single sample. VGIA avoids such unnecessary refinement, and the resulting communication savings outweigh the additional cost of verification across all evaluated settings.
+
+\subsection{Impact of Numerical Precision and Span Tolerance}\label{app:span_precision}
+
+We evaluate the sensitivity of VGIA to the tolerance $\tau$ in the span-membership test described in Section~\ref{sec:span_membership}. In this study, gradients are computed directly on batches rather than computed per sample and then aggregated. Each batch contains $B=2048$ samples, including for ImageNet. We compare \texttt{float64} and \texttt{float32}, applying the selected precision to both gradient computation and the span-membership test. Each setting is evaluated over three random seeds.
+
+Table~\ref{tab:span_precision} reports the correct-certification rate and false-certification rate, with each rate averaged over the three seeds. The correct-certification rate is the number of correctly certified reconstructions divided by the batch size. The false-certification rate is the number of incorrect certifications divided by the total number of certifications. The table reports both rates as percentages with these separate denominators.
+
+\begin{table}[!htbp]
+    \centering
+    \captionsetup{position=top}
+    \caption{Correct-certification rate (false-certification rate) with batched gradients and $B=2048$, averaged over three seeds.}
+    \label{tab:span_precision}
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lc*{5}{c}@{}}
+        \toprule
+        Precision & $\tau$ & \shortstack{ACS\\Income} & CIFAR-10 & HARUS & \shortstack{King County\\Housing} & ImageNet \\
+        \midrule
+        \multirow{4}{*}{\texttt{float64}}
+        & $10^{-10}$ & $100\%\;(0\%)$ & $100\%\;(0\%)$ & $100\%\;(0\%)$ & $99.95\%\;(0.05\%)$ & $100\%\;(0\%)$ \\
+        & $10^{-9}$ & $100\%\;(0\%)$ & $100\%\;(0\%)$ & $99.87\%\;(0.07\%)$ & $99.95\%\;(0.05\%)$ & $100\%\;(0\%)$ \\
+        & $10^{-8}$ & $100\%\;(0\%)$ & $99.87\%\;(0.07\%)$ & $98.97\%\;(0.51\%)$ & $99.90\%\;(0.08\%)$ & $100\%\;(0\%)$ \\
+        & $10^{-7}$ & $99.87\%\;(0.07\%)$ & $99.54\%\;(0.23\%)$ & $96.16\%\;(1.89\%)$ & $99.66\%\;(0.21\%)$ & $100\%\;(0\%)$ \\
+        \midrule
+        \multirow{3}{*}{\texttt{float32}}
+        & $10^{-3}$ & $69.87\%\;(11.92\%)$ & $92.72\%\;(1.38\%)$ & $90.14\%\;(3.33\%)$ & $72.30\%\;(14.68\%)$ & $88.74\%\;(0.26\%)$ \\
+        & $10^{-2}$ & $72.44\%\;(14.67\%)$ & $93.07\%\;(1.72\%)$ & $90.30\%\;(3.54\%)$ & $73.10\%\;(14.48\%)$ & $92.12\%\;(0.21\%)$ \\
+        & $10^{-1}$ & $72.54\%\;(14.66\%)$ & $90.25\%\;(3.58\%)$ & $87.89\%\;(4.79\%)$ & $73.10\%\;(14.48\%)$ & $88.90\%\;(1.97\%)$ \\
         \bottomrule
     \end{tabular*}
-    \caption{Comparison of reconstruction attacks under multiple local updates.
-    The reported settings differ in datasets, local dataset sizes, architectures,
-    and recovery metrics, and are therefore intended to contextualize the
-    difficulty of the problem rather than provide a direct controlled comparison.}
-    \label{tab:fedavg_prior_attacks}
 \end{table}
-\section{Additional FedAvg Results}\label{app:fedavg_double_prec_res}
+
+With \texttt{float64}, all five datasets attain correct-certification rates of at least $96.16\%$ and false-certification rates of at most $1.89\%$ at each of the four tested tolerances, from $10^{-10}$ to $10^{-7}$, spanning three orders of magnitude. At the default $\tau=10^{-9}$, the correct-certification rate is at least $99.87\%$ and the false-certification rate is at most $0.07\%$. These results show that double-precision verification remains accurate with batched gradients over a broad tolerance range.
+
+The \texttt{float32} settings use three tolerances from $10^{-3}$ to $10^{-1}$, spanning two orders of magnitude. At $\tau=10^{-2}$, correct-certification rates are $93.07\%$ on CIFAR-10, $90.30\%$ on HARUS, and $92.12\%$ on ImageNet, while ACS Income and King County Housing reach $72.44\%$ and $73.10\%$, respectively. Recovery remains substantial across the tested tolerance range, but false certifications are more frequent than with \texttt{float64}, particularly on the two regression datasets. At $\tau=10^{-2}$, their false-certification rates are $14.67\%$ and $14.48\%$, compared with $1.72\%$, $3.54\%$, and $0.21\%$ on CIFAR-10, HARUS, and ImageNet. Thus, the results distinguish tolerance robustness from certification accuracy: useful recovery with reduced precision does not imply the same reliability of the numerical certificate as in double precision.
+
+% \subsection{Impact of Near-Linear Dependence}
+
+% % The previous experiments show that incorrect certifications become more frequent under \texttt{float32} precision, particularly on regression datasets. To better understand these errors, we investigate whether dependencies among input records affect the reliability of the span-membership test. Proposition~\ref{prop:sample_isolation} requires linear independence only among samples within the same slice, and we observed no violations of this assumption in our experiments.
+
+% % We first characterize dependencies across entire batches, before examining whether near-linear dependence within individual slices contributes to erroneous certifications.
+
+% % We investigate near-linear dependence by measuring the numerical rank, stable rank ($\|X\|_F^2/\|X\|_2^2$), and average pairwise cosine similarity of batches containing $B=2048$ samples across five random seeds. Table~\ref{tab:input_dependence} reports the results. The datasets exhibit numerical ranks below their maximum possible values and low stable ranks ($1.16$--$2.32$), indicating substantial spectral concentration among input records.
+
+% % These measurements characterize dependencies across entire batches, not within individual slices. We therefore further investigate whether near-linear dependence at the slice level contributes to the incorrect certifications observed under \texttt{float32} precision.
+
+% % \begin{table}[!htbp]
+% %     \centering
+% %     \captionsetup{position=top}
+% %     \caption{Numerical rank, stable rank, and average pairwise cosine similarity of batches containing $B=2048$ samples. Results are reported as mean $\pm$ standard deviation over five random seeds.}
+% %     \label{tab:input_dependence}
+% %     \small
+% %     \setlength{\tabcolsep}{2pt}
+% %     \renewcommand{\arraystretch}{1.1}
+% %     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+% %         \toprule
+% %         Dataset & Numerical rank / Max. & Stable rank & Avg. cosine similarity \\
+% %         \midrule
+% %         HARUS & $431.2 \pm 0.4$ / $561$ & $1.156 \pm 0.001$ & $0.8241 \pm 0.0010$ \\
+% %         ACS Income & $379 \pm 7$ / $573$ & $2.317 \pm 0.009$ & $0.4140 \pm 0.0018$ \\
+% %         CIFAR-10 & $1516 \pm 5$ / $2048$ & $1.191 \pm 0.002$ & $0.8140 \pm 0.0014$ \\
+% %         King County Housing & $17 \pm 0$ / $18$ & $1.188 \pm 0.004$ & $0.8435 \pm 0.0023$ \\
+% %         \bottomrule
+% %     \end{tabular*}
+% % \end{table}
+
+% % \paragraph{Analysis of incorrect certifications.}
+% We focus on King County Housing under \texttt{float32} precision, where VGIA produces approximately 15\% false certifications. These errors originate from 208 slices containing multiple input samples, typically two and occasionally up to four, which VGIA incorrectly certifies as containing a single record.
+
+% For each slice, we compute three metrics: (i) the average pairwise cosine similarity among its inputs, (ii) the normalized rank, defined as the numerical rank of the input matrix divided by the number of samples, and (iii) the normalized stable rank, defined as the stable rank ($\|X\|_F^2/\|X\|_2^2$) divided by the number of samples. We compare the 208 incorrectly certified slices with 400 slices containing two samples that VGIA correctly identifies as requiring further subdivision.
+
+% Table~\ref{tab:float32_slice_dependencies} reports the corresponding 95\% confidence intervals. The normalized rank is consistently equal to 1 in both groups, indicating that no linear dependence is detected numerically. However, incorrectly certified slices exhibit higher average cosine similarity and lower normalized stable rank, suggesting stronger alignment and spectral concentration among their inputs. The confidence intervals for normalized stable rank are disjoint, while those for cosine similarity overlap only slightly. These results suggest an association between near-linear dependence and erroneous certifications, although differences in slice cardinality may also contribute to the observed separation.
+
+% Importantly, VGIA correctly handles these nearly dependent inputs under float64 precision. The erroneous certifications arise under float32, where reduced numerical precision makes the span-membership test less reliable in the presence of strongly aligned inputs. Thus, even when no linear dependence is detected, near-linear dependence can affect the reliability of the numerical certification procedure.
+
+
+% \begin{table}[!htbp]
+%     \centering
+%     \captionsetup{position=top}
+%     \caption{Within-slice dependency analysis on King County Housing under \texttt{float32}. We compare 208 incorrectly certified slices with 400 correctly identified slices. Entries report 95\% confidence intervals.}
+%     \label{tab:float32_slice_dependencies}
+%     \small
+%     \setlength{\tabcolsep}{2pt}
+%     \renewcommand{\arraystretch}{1.1}
+%     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+%         \toprule
+%         Metric & Incorrect & Correct \\
+%         \midrule
+%         Cosine similarity & $[0.9008, 0.9213]$ & $[0.8869, 0.9010]$ \\
+%         Normalized rank & $[1.0000, 1.0000]$ & $[1.0000, 1.0000]$ \\
+%         Normalized stable rank & $[0.4831, 0.5031]$ & $[0.5255, 0.5294]$ \\
+%         \bottomrule
+%     \end{tabular*}
+% \end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EXTENTIONS OF VGIA %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Extensions of VGIA}
+\subsection{Extension to Smooth Activations}\label{app:silu_gelu}
+% \subsection{Extension to SiLU and GELU}
+In Chapter~\ref{chap:vgia}, we considered ReLU-based fully connected layers. Here, we extend VGIA to smooth activation functions such as SiLU and GELU, commonly used in modern architectures, including Transformer-based models. VGIA, like other isolation-based analytical attacks~\cite{fowlRobbingFedDirectly2021, fowlDecepticonsCorruptedTransformers2022, boenischWhenCuriousAbandon2023, shiScaleMIAScalableModel2025,ctp_paper}, exploits the sparsity induced by ReLU to cancel gradient contributions from samples outside a slice. For a generic differentiable activation function $\phi$, assuming input-independent downstream factors $g_i$, Equation~\eqref{eq:hp_diff} becomes
+
+\begin{equation}
+\slice_k
+=
+\frac{\frac{\partial \mathcal{L}}{\partial \W_{i+1}^a}}{g_{i+1}}
+-
+\frac{\frac{\partial \mathcal{L}}{\partial \W_i^a}}{g_i}
+=
+\frac{1}{B}
+\sum_{j=1}^{B}
+\frac{\partial \mathcal{L}_j}{\partial z^L}
+\left[
+\phi'\!\left(h_{i+1,j}\right)
+-
+\phi'\!\left(h_{i,j}\right)
+\right]
+\x_j,
+\end{equation}
+where
+\begin{equation}
+h_{i,j}
+=
+\W_i^a \x_j + b_i^a.
+\end{equation}
+
+For ReLU, the difference between the activation derivatives reduces to an indicator of whether $\x_j$ lies between the two hyperplanes. For smooth activation functions such as SiLU and GELU, samples outside the slice may also contribute to $\slice_k$, producing nonzero slice vectors even for empty intervals.
+
+The attacker mitigates this effect by increasing the norm of the attack direction $\w$. Since SiLU and GELU approximate ReLU away from the origin, this scaling moves most pre-activations farther from the smooth transition region and reduces the gradient signal from samples outside the slice. To account for the remaining out-of-slice gradient contributions, we adapt both empty-slice detection and span verification using empirical calibration.
+
+\subsubsection{Empty-Slice Detection}
+
+In the ReLU case, empty slices yield null slice vectors. For smooth activation functions, the attacker can instead estimate the magnitude of out-of-slice gradient contributions through empirical calibration. During the first attack round, slice norms are sorted on a logarithmic scale, and the largest gap is used to separate low- and high-norm populations. Slices with zero norms or norms below the gap are initially classified as empty.
+
+Calibration observations are maintained across rounds in an ordered list $\mathcal{E}$, where each entry $\mathcal{E}_r=([l_r,u_r],\slice_r)$ contains an interval classified as empty and its associated slice vector. For each observation, we define its width-normalized gradient residual as
+\begin{equation}
+    \eta_r=\frac{\|\slice_r\|_2}{\Delta_r},
+    \qquad
+    \Delta_r=u_r-l_r.
+\end{equation}
+The normalization follows from the first-order approximation
+$\phi'(h+\Delta)-\phi'(h)\approx\phi''(h)\Delta$.
+Since the magnitude of out-of-slice contributions also depends on the pre-activation through $\phi''(h)$, calibration is performed locally, accounting for both the position and width of the queried slices.
+
+The calibration list is progressively enriched with newly classified empty slices. The attacker also reserves a small number of intervals classified as empty as calibration probes, whose subsequent subdivision provides additional observations at progressively finer widths.
+
+Consider a candidate slice $k$ at round $t$, with width $\Delta_k^t=\hat b_{k+1}^t-\hat b_k^t$. Let $\mathcal{N}_k^t$ denote the indices of the observations in $\mathcal{E}$ with positions and widths similar to those of the candidate slice. The corresponding empty-slice threshold is
+\begin{equation}
+    \tau_k^{\mathrm{empty},t}
+    =
+    \Delta_k^t Q_q
+    \left(
+        \left\{\eta_r:r\in\mathcal{N}_k^t\right\}
+    \right),
+\end{equation}
+where $Q_q$ denotes the empirical quantile of order $q$.
+The slice is classified as empty if
+$\|\slice_k^t\|_2\leq\tau_k^{\mathrm{empty},t}$,
+non-empty if
+$\|\slice_k^t\|_2>3\tau_k^{\mathrm{empty},t}$,
+and uncertain otherwise. This three-way decision prevents the attacker from prematurely discarding or reconstructing slices whose signal cannot be reliably distinguished from the residual gradient contributions of smooth activations.
+
+
+\subsubsection{Approximate Span Verification}
+The verification mechanism must also account for the residual gradient contributions introduced by
+smooth activations. Consider a parent slice $k$ at round $t$ and let
+\begin{equation}
+    \mathbf{S}_k^{t+1}
+    =
+    \begin{bmatrix}
+        \slice_{k,1}^{t+1} & \cdots & \slice_{k,n_k}^{t+1}
+    \end{bmatrix}
+\end{equation}
+collect its $n_k$ non-empty child-slice vectors. In the presence of smooth activations, out-of-slice residuals can introduce spurious singular directions into the column space of $\mathbf{S}_k^{t+1}$. Retaining such directions may artificially enlarge the estimated child subspace, increasing the likelihood that the span-membership test is satisfied even when some children contain multiple samples.
+
+To distinguish directions associated with actual sample contributions from those induced by smooth-activation residuals, the attacker calibrates a singular-value threshold against an empirical reference distribution. Specifically, for each parent slice $k$, the attacker constructs a collection of $R_k$ null matrices $\mathbf{E}_{k,r}$ with the same dimensions as $\mathbf{S}_k^{t+1}$. Each column of a null matrix is obtained by selecting a nearby empty-slice vector and rescaling it to the width of the corresponding child. The resulting matrices approximate the contributions that smooth-activation residuals alone could produce under comparable search conditions.
+
+For each null matrix, the attacker records its largest singular value, to measure the strength of its dominant smooth residual direction. The SVD threshold is then defined as
+\begin{equation}
+    \tau_k^{\mathrm{SVD}}
+    =
+    Q_{0.99}
+    \left(
+        \left\{
+            \sigma_{\max}(\mathbf{E}_{k,r})
+        \right\}_{r=1}^{R_k}
+    \right).
+\end{equation}
+The attacker computes the SVD of $\mathbf{S}_k^{t+1}$ and constructs an orthonormal basis $\mathbf{Q}_k$ from the left singular vectors whose singular values exceed $\tau_k^{\mathrm{SVD}}$.
+
+Provided that $\|\slice_k^t\|_2>\tau_k^{\mathrm{empty}}$, the attacker computes the parent projection residual
+\begin{equation}
+    r_k=
+    \left\|
+        (\mathbf{I}-\mathbf{Q}_k\mathbf{Q}_k^\top)
+        \slice_k^t
+    \right\|_2.
+\end{equation}
+To estimate the residual attributable to out-of-slice samples, nearby empty-slice vectors $\widetilde{\mathbf{e}}_{k,r}$ are rescaled to the parent width and projected onto the same subspace. The resulting span threshold is
+\begin{equation}
+    \tau_k^{\mathrm{span}}
+    =
+    Q_{0.99}
+    \left(
+        \left\{
+        \left\|
+            (\mathbf{I}-\mathbf{Q}_k\mathbf{Q}_k^\top)
+            \widetilde{\mathbf{e}}_{k,r}
+        \right\|_2
+        \right\}_r
+    \right).
+\end{equation}
+The parent is verified if $r_k<\tau_k^{\mathrm{span}}$,
+rejected if $r_k>2\tau_k^{\mathrm{span}}$,
+and marked as uncertain otherwise.
+
+\subsubsection{Experimental Results}
+We evaluate the proposed extension on four datasets: ACS Income and King County Housing for regression, and HARUS and ImageNet for classification. As shown in Figure~\ref{fig:act_comparison}, VGIA successfully adapts to both smooth activations, recovering more than $97\%$ of the samples in all settings while maintaining a reconstruction error below $1\%$. In contrast, CTP fails to reconstruct any input across all datasets and activation functions. Overall, the results show that extending VGIA to SiLU and GELU leads to only a small reduction in attack performance, both in the number of recovered samples and in reconstruction accuracy. At the same time, the verification procedure remains reliable, with reconstruction errors consistently below $1\%$.
+
+\begin{figure*}[p]
+    \centering
+
+    \subfloat[Income-GELU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/income_california_gelu.pdf}
+    }
+    \subfloat[Income-SiLU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/income_california_silu.pdf}
+    }
+
+    \vspace{0.015\linewidth}
+
+    \subfloat[ImageNet-GELU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/imagenet_gelu.pdf}
+    }
+    \subfloat[ImageNet-SiLU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/imagenet_silu.pdf}
+    }
+
+    \vspace{0.015\linewidth}
+
+    \subfloat[HARUS-GELU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/harus_gelu.pdf}
+    }
+    \subfloat[HARUS-SiLU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/harus_silu.pdf}
+    }
+
+    \vspace{0.015\linewidth}
+
+    \subfloat[King County-GELU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/king_county_gelu.pdf}
+    }
+    \subfloat[King County-SiLU]{%
+        \includegraphics[width=0.43\linewidth]{assets/chapter_4/iclr_version/king_county_silu.pdf}
+    }
+
+    \caption{Number of correct reconstructions and reconstruction error under varying attack-round budgets. (a, c, e, g) Attack on a fully connected layer with GELU activation. (b, d, f, h) Attack on a fully connected layer with SiLU activation.}
+    \label{fig:act_comparison}
+\end{figure*}
+
+
+
+
+\section{Extension to FedAvg}
+\subsection{Model Modifications under FedAvg}
+\label{app:fedavg_model_modifications}
+
+Under FedAvg, successive local optimization steps may alter the
+downstream parameter configuration required for gradient
+factorization. In particular, deviations from the isolated-carrier
+construction and variations in the normalization coefficients $g_i$
+affect the accuracy of the slice vectors computed by the server.
+We introduce two complementary model modifications to mitigate
+these effects.
+
+\subsubsection{Additional Modifications for Multiclass Classification}
+\label{app:fedavg_classification_modifications}
+
+Repeated local optimization steps may alter the isolated-carrier
+construction introduced in Section~\ref{sec:carrier_construction}.
+In particular, the connections from attacked neurons to non-carrier
+neurons, initialized to zero in Equation~\eqref{eq:isolated_carrier},
+may become nonzero if the non-carrier neurons receive nonzero loss
+gradients.
+
+For multiclass classification tasks, we introduce an additional model
+modification to suppress the gradients of non-carrier neurons during
+the first local optimization step. We extend the isolated-carrier
+construction throughout the downstream hidden layers by selecting a
+carrier neuron $\kappa_\ell$ in each layer $\ell=a+1,\ldots,L-1$,
+with $\kappa_{a+1}=\kappa$, and ensuring that the carrier path is
+disconnected from the non-carrier neurons.
+
+Let $n_{L-1}$ denote the width of the last hidden layer. For each
+non-carrier neuron $r$, the server computes the mean of its outgoing
+classification weights across classes
+\begin{equation}
+    \overline{W}_r^L
+    =
+    \frac{1}{C}\sum_{c=1}^{C}W_{c,r}^L,
+\end{equation}
+and sets $W_{c,r}^L=\overline{W}_r^L$ for all $c\in\{1,\ldots,C\}$
+and all $r\in\{1,\ldots,n_{L-1}\}\setminus\{\kappa_{L-1}\}$.
+
+Under the resulting configuration, each non-carrier neuron in the
+last hidden layer contributes equally to all logits, leaving the
+softmax probabilities unaffected by its activation. Consequently,
+for cross-entropy loss, we have
+\begin{equation}
+    \frac{\partial\loss_j}{\partial z_r^{L-1}}
+    =
+    \sum_{c=1}^{C}W_{c,r}^L(p_{j,c}-y_{j,c})
+    =
+    \overline{W}_r^L
+    \left(
+        \sum_{c=1}^{C}p_{j,c}-1
+    \right)
+    =0,
+\end{equation}
+for all $r\neq\kappa_{L-1}$, where $p_{j,c}$ and $y_{j,c}$ denote
+the predicted probability and the one-hot target component for
+class $c$ of sample $j$, respectively. The last equality follows
+from the normalization of the softmax probabilities and the
+one-hot encoding of the target.
+
+Since non-carrier neurons are disconnected from the carrier path,
+the zero-gradient property extends to all non-carrier neurons in
+layers $a+1,\ldots,L-1$. Under standard SGD without momentum or
+weight decay, their incoming connections therefore remain unchanged
+after the first local update.
+
+However, local optimization also updates the classification
+weights, generally breaking their equality across classes and
+allowing previously removed connections to become nonzero in
+subsequent steps. The proposed modification therefore delays the
+degradation of the isolated-carrier structure without guaranteeing
+its preservation throughout local training.
+
+\subsubsection{Rescaling the Carrier Neuron}
+\label{app:fedavg_carrier_rescaling}
+
+Even when the isolated-carrier structure is preserved, local
+optimization may alter the normalization coefficients
+$g_i=W_{\kappa,i}^{a+1}$ associated with the attacked neurons
+$i\in\mathcal{P}$. Since the server computes the slice vectors using
+the initial values of these coefficients, their variation introduces
+normalization errors. To mitigate such errors in both regression
+and classification tasks, we exploit the positive homogeneity of
+the ReLU activation function.
+
+Consider an $L$-layer network, with the attacked layer $a$ and
+the carrier neuron $\kappa$ in layer $a+1$.
+Let $\widetilde{W}^{a+1}_{\kappa,:}$,
+$\widetilde{b}^{a+1}_{\kappa}$, and
+$\widetilde{W}^{a+2}_{:,\kappa}$ denote the incoming weights, bias,
+and outgoing weights of the carrier neuron before rescaling,
+respectively. Given a rescaling factor $\zeta>0$, the server sets
+\begin{equation}
+    W^{a+1}_{\kappa,:}
+    = \zeta\widetilde{W}^{a+1}_{\kappa,:},
+    \qquad
+    b^{a+1}_{\kappa}
+    = \zeta\widetilde{b}^{a+1}_{\kappa},
+    \qquad
+    W^{a+2}_{:,\kappa}
+    = \frac{1}{\zeta}\widetilde{W}^{a+2}_{:,\kappa}.
+    \label{eq:fedavg_carrier_rescaling}
+\end{equation}
+
+Since $\operatorname{ReLU}(\zeta z)=\zeta\operatorname{ReLU}(z)$
+for any $\zeta>0$, the activation of the carrier neuron is multiplied
+by $\zeta$. The inverse rescaling of its outgoing weights compensates
+for the variation in its activation, leaving the pre-activations of
+layer $a+2$ unchanged. Consequently, the rescaling preserves the
+function implemented by the network.
+
+Although the network function remains unchanged, the rescaling
+affects the gradients of the carrier parameters. By the chain rule,
+we obtain
+\begin{equation}
+    \frac{\partial\loss}
+    {\partial W_{\kappa,i}^{a+1}}
+    =
+    \frac{1}{\zeta}
+    \frac{\partial\loss}
+    {\partial\widetilde{W}_{\kappa,i}^{a+1}},
+    \qquad
+    \frac{\partial\loss}
+    {\partial b_{\kappa}^{a+1}}
+    =
+    \frac{1}{\zeta}
+    \frac{\partial\loss}
+    {\partial\widetilde{b}_{\kappa}^{a+1}},
+\end{equation}
+while, for every neuron $r$ in layer $a+2$,
+\begin{equation}
+    \frac{\partial\loss}
+    {\partial W_{r,\kappa}^{a+2}}
+    =
+    \zeta
+    \frac{\partial\loss}
+    {\partial\widetilde{W}_{r,\kappa}^{a+2}}.
+\end{equation}
+The gradients on the right-hand sides are evaluated at the
+original, unscaled model.
+
+Consider now the first local SGD step with learning rate $\eta$,
+without momentum or weight decay. Let $g_i^{(0)}$ and $g_i^{(1)}$
+denote the normalization coefficient associated with attacked
+neuron $i\in\mathcal{P}$ before and after the first local
+optimization step, respectively. By definition,
+\begin{equation}
+    g_i^{(0)} = W_{\kappa,i}^{a+1}
+    = \zeta\widetilde{W}_{\kappa,i}^{a+1}.
+\end{equation}
+After the first local optimization step, we have
+\begin{align}
+    g_i^{(1)}
+    &=
+    g_i^{(0)}
+    -\eta
+    \frac{\partial\loss}
+    {\partial W_{\kappa,i}^{a+1}}
+    \nonumber\\
+    &=
+    \zeta\widetilde{W}_{\kappa,i}^{a+1}
+    -\frac{\eta}{\zeta}
+    \frac{\partial\loss}
+    {\partial\widetilde{W}_{\kappa,i}^{a+1}}.
+\end{align}
+The absolute variation of the normalization coefficient is
+therefore given by
+\begin{equation}
+    |g_i^{(1)}-g_i^{(0)}|
+    =
+    \frac{\eta}{\zeta}
+    \left|
+        \frac{\partial\loss}
+        {\partial\widetilde{W}_{\kappa,i}^{a+1}}
+    \right|.
+\end{equation}
+
+Since the server normalizes the received model updates using
+the initial values of the coefficients, their relative variation
+is particularly relevant. Indeed, dividing a gradient contribution
+involving $g_i^{(1)}$ by $g_i^{(0)}$ introduces a multiplicative
+factor
+\begin{equation}
+    \frac{g_i^{(1)}}{g_i^{(0)}}
+    =
+    1+
+    \frac{g_i^{(1)}-g_i^{(0)}}{g_i^{(0)}}.
+\end{equation}
+Differences in the relative variation of the normalization
+coefficients across attacked neurons may therefore prevent the
+cancellation of gradient contributions from samples lying outside
+the corresponding slice. Substituting the expressions for
+$g_i^{(0)}$ and $g_i^{(1)}$, we obtain
+\begin{equation}
+    \frac{|g_i^{(1)}-g_i^{(0)}|}{|g_i^{(0)}|}
+    =
+    \frac{\eta}{\zeta^2}
+    \frac{
+        \left|
+            \frac{\partial\loss}
+            {\partial\widetilde{W}_{\kappa,i}^{a+1}}
+        \right|
+    }{
+        |\widetilde{W}_{\kappa,i}^{a+1}|
+    }.
+    \label{eq:fedavg_carrier_relative_variation}
+\end{equation}
+
+Hence, selecting $\zeta>1$ reduces the magnitude of the gradients
+of the carrier's incoming weights by a factor $\zeta$, while
+increasing the initial magnitude of the normalization coefficients
+by the same factor. As a result, their relative variation decreases
+by a factor $\zeta^2$ compared to the unscaled configuration.
+
+Conversely, the rescaling increases the magnitude of the
+gradients of the outgoing weights of the carrier neuron while
+reducing their initial magnitude. For any initially nonzero
+outgoing weight, its relative variation after the first local
+SGD step is given by
+\begin{equation}
+    \frac{|\Delta W_{r,\kappa}^{a+2}|}
+    {|W_{r,\kappa}^{a+2}|}
+    =
+    \eta\zeta^2
+    \frac{
+        \left|
+            \frac{\partial\loss}
+            {\partial\widetilde{W}_{r,\kappa}^{a+2}}
+        \right|
+    }{
+        |\widetilde{W}_{r,\kappa}^{a+2}|
+    }.
+\end{equation}
+
+The choice of $\zeta$ therefore introduces a trade-off between
+the stability of the normalization coefficients and that of the
+outgoing weights of the carrier neuron. Increasing $\zeta$ limits
+the relative variation of $g_i$ during the first local step but may
+induce larger downstream parameter updates, potentially amplifying
+the gradients computed in subsequent steps. The rescaling thus
+mitigates normalization errors without guaranteeing the preservation
+of gradient factorization throughout local training.
+
+
+\subsection{Additional Experimental Results}\label{app:fedavg_double_prec_res}
+
+Tables~\ref{tab:fedavg_harus_rmse01} and~\ref{tab:fedavg_king_county_rmse01} provide additional evidence of VGIA's effectiveness under FedAvg. Consistent with the results reported in~\ref{sec:fedavg_vgia_exp}, VGIA substantially outperforms CTP across all evaluated configurations, both in the number of correctly reconstructed samples and in reconstruction accuracy. However, robustness to local optimization varies across datasets. While VGIA maintains relatively low reconstruction error rates on HARUS, its verification reliability deteriorates more substantially on King County Housing as the number of local optimization steps increases.
+
 \begin{table}[t]
     \centering
-    \small
-    \setlength{\tabcolsep}{2pt}
+    \footnotesize
+    \setlength{\tabcolsep}{1.5pt}
     \renewcommand{\arraystretch}{1.1}
     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
         \toprule
         $\boldsymbol{E}$ & \textbf{Method} & $\boldsymbol{B=128}$ & $\boldsymbol{B=256}$ & $\boldsymbol{B=512}$ \\
         \midrule
-        $1$ & CTP & $9.7\!\pm\!10.7\;(0.04\!\pm\!0.05\%)$ & $4.0\!\pm\!2.6\;(0.02\!\pm\!0.02\%)$ & $21.0\!\pm\!21.7\;(0.28\!\pm\!0.33\%)$ \\
+        $1$ & CTP & $9.7\!\pm\!10.7\,(99.96\!\pm\!0.05\%)$ & $4.0\!\pm\!2.6\,(99.98\!\pm\!0.02\%)$ & $21.0\!\pm\!21.7\,(99.72\!\pm\!0.33\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $442.0\!\pm\!220.6\;(99.30\!\pm\!0.24\%)$ & $422.3\!\pm\!84.7\;(95.40\!\pm\!3.86\%)$ & $489.3\!\pm\!92.3\;(84.20\!\pm\!5.89\%)$ \\
+            & VGIA & $\boldsymbol{442.0\!\pm\!220.6\,(0.70\!\pm\!0.24\%)}$ & $\boldsymbol{422.3\!\pm\!84.7\,(4.60\!\pm\!3.86\%)}$ & $\boldsymbol{489.3\!\pm\!92.3\,(15.80\!\pm\!5.89\%)}$ \\
         \midrule
-        $2$ & CTP & $4.3\!\pm\!3.2\;(0.02\!\pm\!0.01\%)$ & $10.3\!\pm\!4.7\;(0.04\!\pm\!0.02\%)$ & $5.0\!\pm\!2.6\;(0.03\!\pm\!0.02\%)$ \\
+        $2$ & CTP & $4.3\!\pm\!3.2\,(99.98\!\pm\!0.01\%)$ & $10.3\!\pm\!4.7\,(99.96\!\pm\!0.02\%)$ & $5.0\!\pm\!2.6\,(99.97\!\pm\!0.02\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $388.3\!\pm\!262.6\;(99.26\!\pm\!1.04\%)$ & $410.3\!\pm\!197.7\;(98.47\!\pm\!0.73\%)$ & $400.7\!\pm\!214.0\;(89.95\!\pm\!3.93\%)$ \\
+            & VGIA & $\boldsymbol{388.3\!\pm\!262.6\,(0.74\!\pm\!1.04\%)}$ & $\boldsymbol{410.3\!\pm\!197.7\,(1.53\!\pm\!0.73\%)}$ & $\boldsymbol{400.7\!\pm\!214.0\,(10.05\!\pm\!3.93\%)}$ \\
         \midrule
-        $3$ & CTP & $1.0\!\pm\!0.0\;(0.00\!\pm\!0.00\%)$ & $2.7\!\pm\!1.5\;(0.01\!\pm\!0.01\%)$ & $4.7\!\pm\!0.6\;(0.02\!\pm\!0.00\%)$ \\
+        $3$ & CTP & $1.0\!\pm\!0.0\,(100.00\!\pm\!0.00\%)$ & $2.7\!\pm\!1.5\,(99.99\!\pm\!0.01\%)$ & $4.7\!\pm\!0.6\,(99.98\!\pm\!0.00\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $425.7\!\pm\!215.2\;(97.98\!\pm\!2.92\%)$ & $349.0\!\pm\!226.3\;(95.21\!\pm\!5.41\%)$ & $314.0\!\pm\!180.7\;(91.80\!\pm\!5.05\%)$ \\
+            & VGIA & $\boldsymbol{425.7\!\pm\!215.2\,(2.02\!\pm\!2.92\%)}$ & $\boldsymbol{349.0\!\pm\!226.3\,(4.79\!\pm\!5.41\%)}$ & $\boldsymbol{314.0\!\pm\!180.7\,(8.20\!\pm\!5.05\%)}$ \\
         \midrule
-        $5$ & CTP & $1.0\!\pm\!0.0\;(0.00\!\pm\!0.00\%)$ & $2.7\!\pm\!2.1\;(0.01\!\pm\!0.01\%)$ & $7.0\!\pm\!8.7\;(0.03\!\pm\!0.04\%)$ \\
+        $5$ & CTP & $1.0\!\pm\!0.0\,(100.00\!\pm\!0.00\%)$ & $2.7\!\pm\!2.1\,(99.99\!\pm\!0.01\%)$ & $7.0\!\pm\!8.7\,(99.97\!\pm\!0.04\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $373.7\!\pm\!115.9\;(99.02\!\pm\!1.02\%)$ & $370.0\!\pm\!269.3\;(94.51\!\pm\!4.30\%)$ & $353.0\!\pm\!256.5\;(96.31\!\pm\!2.18\%)$ \\
+            & VGIA & $\boldsymbol{373.7\!\pm\!115.9\,(0.98\!\pm\!1.02\%)}$ & $\boldsymbol{370.0\!\pm\!269.3\,(5.49\!\pm\!4.30\%)}$ & $\boldsymbol{353.0\!\pm\!256.5\,(3.69\!\pm\!2.18\%)}$ \\
         \bottomrule
     \end{tabular*}
-    \caption{Comparison of VGIA and CTP under FedAvg with different numbers of local epochs $E$ and batch sizes $B$ on HARUS, for $n=1024$. Each entry reports the number of unique correctly reconstructed samples and reconstruction precision (in parentheses), as mean $\pm$ sample standard deviation across three seeds.}
+    \caption{VGIA and CTP under FedAvg on HARUS ($n=1024$,
+    VGIA carrier rescaling $\zeta=4$). Each cell gives the number of
+    unique correct reconstructions and the reconstruction error percentage
+    (in parentheses) as mean $\pm$ sample standard deviation over three
+    seeds. }
     \label{tab:fedavg_harus_rmse01}
 \end{table}
 
 
 \begin{table}[t]
     \centering
-    \small
-    \setlength{\tabcolsep}{2pt}
+    \scriptsize
+    \setlength{\tabcolsep}{1.5pt}
     \renewcommand{\arraystretch}{1.1}
     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
         \toprule
         $\boldsymbol{E}$ & \textbf{Method} & $\boldsymbol{B=128}$ & $\boldsymbol{B=256}$ & $\boldsymbol{B=512}$ \\
         \midrule
-        $1$ & CTP & $1.3\!\pm\!1.5\;(0.01\!\pm\!0.01\%)$ & $2.0\!\pm\!2.6\;(0.03\!\pm\!0.05\%)$ & $2.0\!\pm\!1.0\;(0.04\!\pm\!0.04\%)$ \\
+        $1$ & CTP & $1.3\!\pm\!1.5\,(99.99\!\pm\!0.01\%)$ & $2.0\!\pm\!2.6\,(99.97\!\pm\!0.05\%)$ & $2.0\!\pm\!1.0\,(99.96\!\pm\!0.04\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $228.3\!\pm\!33.9\;(75.00\!\pm\!10.74\%)$ & $413.0\!\pm\!68.8\;(81.66\!\pm\!14.29\%)$ & $481.0\!\pm\!83.5\;(87.43\!\pm\!6.52\%)$ \\
+            & VGIA & $\boldsymbol{639.0\!\pm\!94.6\,(20.07\!\pm\!9.71\%)}$ & $\boldsymbol{702.0\!\pm\!77.1\,(10.70\!\pm\!2.48\%)}$ & $\boldsymbol{754.0\!\pm\!49.5\,(8.70\!\pm\!0.49\%)}$ \\
         \midrule
-        $2$ & CTP & $1.7\!\pm\!2.1\;(0.02\!\pm\!0.03\%)$ & $2.7\!\pm\!3.8\;(0.07\!\pm\!0.12\%)$ & $2.0\!\pm\!0.0\;(0.05\!\pm\!0.07\%)$ \\
+        $2$ & CTP & $1.7\!\pm\!2.1\,(99.98\!\pm\!0.03\%)$ & $2.7\!\pm\!3.8\,(99.93\!\pm\!0.12\%)$ & $2.0\!\pm\!0.0\,(99.95\!\pm\!0.07\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $132.7\!\pm\!43.7\;(50.18\!\pm\!8.04\%)$ & $234.0\!\pm\!77.1\;(74.79\!\pm\!16.77\%)$ & $335.7\!\pm\!64.1\;(83.65\!\pm\!6.73\%)$ \\
+            & VGIA & $\boldsymbol{538.3\!\pm\!142.4\,(22.47\!\pm\!10.24\%)}$ & $\boldsymbol{622.3\!\pm\!123.6\,(21.80\!\pm\!13.96\%)}$ & $\boldsymbol{710.7\!\pm\!62.7\,(15.74\!\pm\!10.78\%)}$ \\
         \midrule
-        $3$ & CTP & $2.3\!\pm\!3.2\;(0.02\!\pm\!0.02\%)$ & $1.3\!\pm\!2.3\;(0.02\!\pm\!0.04\%)$ & $5.0\!\pm\!5.2\;(0.13\!\pm\!0.20\%)$ \\
+        $3$ & CTP & $2.3\!\pm\!3.2\,(99.98\!\pm\!0.02\%)$ & $1.3\!\pm\!2.3\,(99.98\!\pm\!0.04\%)$ & $5.0\!\pm\!5.2\,(99.87\!\pm\!0.20\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $99.3\!\pm\!44.1\;(52.21\!\pm\!18.46\%)$ & $144.3\!\pm\!42.1\;(58.86\!\pm\!13.79\%)$ & $231.0\!\pm\!39.6\;(67.72\!\pm\!18.33\%)$ \\
+            & VGIA & $\boldsymbol{435.7\!\pm\!62.6\,(24.68\!\pm\!11.32\%)}$ & $\boldsymbol{529.0\!\pm\!85.7\,(27.43\!\pm\!3.93\%)}$ & $\boldsymbol{641.7\!\pm\!122.2\,(21.39\!\pm\!18.56\%)}$ \\
         \midrule
-        $5$ & CTP & $1.7\!\pm\!2.1\;(0.01\!\pm\!0.01\%)$ & $2.0\!\pm\!3.5\;(0.05\!\pm\!0.08\%)$ & $5.3\!\pm\!1.5\;(0.09\!\pm\!0.06\%)$ \\
+        $5$ & CTP & $1.7\!\pm\!2.1\,(99.99\!\pm\!0.01\%)$ & $2.0\!\pm\!3.5\,(99.95\!\pm\!0.08\%)$ & $5.3\!\pm\!1.5\,(99.91\!\pm\!0.06\%)$ \\
         \addlinespace[2pt]
-            & VGIA & $75.0\!\pm\!30.0\;(40.00\!\pm\!8.20\%)$ & $105.3\!\pm\!51.9\;(51.66\!\pm\!25.06\%)$ & $153.7\!\pm\!46.4\;(55.93\!\pm\!24.95\%)$ \\
+            & VGIA & $\boldsymbol{319.3\!\pm\!27.4\,(39.05\!\pm\!3.63\%)}$ & $\boldsymbol{446.7\!\pm\!42.6\,(24.75\!\pm\!16.86\%)}$ & $\boldsymbol{540.7\!\pm\!95.5\,(37.60\!\pm\!7.32\%)}$ \\
         \bottomrule
     \end{tabular*}
-    \caption{Comparison of VGIA and CTP under FedAvg with different numbers of local epochs $E$ and batch sizes $B$ on King County Housing, for $n=1024$. Each entry reports the number of unique correctly reconstructed samples and reconstruction precision (in parentheses), as mean $\pm$ sample standard deviation across three seeds.}
+    \caption{VGIA and CTP under FedAvg on King County Housing ($n=1024$,
+    VGIA carrier rescaling $\zeta=2$). Each cell gives the number of
+    unique correct reconstructions and the reconstruction error percentage
+    (in parentheses) as mean $\pm$ sample standard deviation over three
+    seeds.}
     \label{tab:fedavg_king_county_rmse01}
 \end{table}
+
+
+\subsection{Impact of thresholds and parameter configuration}
+\label{app:fedavg_span_ablation}
+
+Figure~\ref{fig:fedavg_threshold_heatmaps} illustrates the impact of the empty-slice threshold $\tau_{\mathrm{empty}}$, the span tolerance $\tau_{\mathrm{span}}$, and the carrier rescaling factor $\zeta$ under FedAvg on CIFAR-10 and ACS Income, with $n=1024$, $B=256$, and $E=2$.
+
+On both datasets, the choice of $\zeta$ substantially affects reconstruction coverage. Depending on the rescaling factor, the highest achievable recovery rate across the tested thresholds varies between 16.8\% and 37.8\% on CIFAR-10, and between 0.4\% and 51.8\% on ACS Income.
+
+The effect of the span tolerance is particularly evident in the reconstruction error rates, especially on CIFAR-10. Reducing $\tau_{\mathrm{span}}$ generally reduces the percentage of spurious reconstructions but, when set too low, also limits reconstruction coverage by delaying the certification of isolated samples. The empty-slice threshold $\tau_{\mathrm{empty}}$ instead controls the breadth of the search. Excessively large values may cause slices containing samples to be prematurely discarded, while excessively small values may slow down the search by retaining slices containing only residual gradient contributions induced by local optimization. Furthermore, the range of effective values for $\tau_{\mathrm{empty}}$ varies with $\zeta$, highlighting the interdependence of the attack hyperparameters and the difficulty of tuning them together effectively.
+\begin{figure}[!htbp]
+    \centering
+    \subimport{}{fedavg_threshold_heatmaps}
+    \caption[FedAvg threshold ablation on CIFAR-10 and ACS Income]{FedAvg
+    threshold ablation across carrier rescaling factors
+    $\zeta$. For each dataset, the top row shows unique correct
+    reconstructions as a percentage of the client dataset, averaged over
+    three seeds. The bottom row shows the percentage of spurious
+    reconstructions among unique correct and spurious reconstructions. Results are reported after 30 communication rounds. }
+    \label{fig:fedavg_threshold_heatmaps}
+\end{figure}
+\FloatBarrier
+
+\subsection{Results under Reduced Numerical Precision and Stealthier Configuration}\label{app:exp_fedavg_stealth}
+
+We evaluated VGIA and CTP on CIFAR-10 under FedAvg with \texttt{float32}
+precision, using the configuration described in
+Section~\ref{sec:detectability}. The client held $n=1024$ samples.
+We varied the number of local epochs $E$ and minibatch size $B$ so that
+the number of local steps per round, $En/B$, ranged from $2$ to $40$.
+We considered $N_a=10$ and $N_a=100$ attacked neurons
+per round, with maximum attack budgets of $T=500$ and $T=300$
+rounds, respectively. Both settings used a perturbation magnitude
+of $p=10^{-7}$. CTP used the full attack budget, while VGIA stopped
+upon completing its certification procedure or reaching the budget
+limit, whichever occurred first.
+
+From Tables~\ref{tab:fedavg_float32_na10}
+and~\ref{tab:fedavg_float32_na100}, we observe that
+VGIA produces
+more correct reconstructions and fewer incorrect reconstructions
+than the CTP baseline across all tested FedAvg configurations. With $N_a=10$, VGIA yields
+$7.2$--$16.9\times$ as many correct reconstructions and reduces
+incorrect reconstructions by $48.4$--$97.8\%$. With $N_a=100$,
+the corresponding improvements are $4.5$--$16.9\times$ and
+$95.2$--$99.3\%$. 
+VGIA's spurious reconstruction rates are $12.1$--$28.4\%$
+and $12.4$--$48.0\%$ for $N_a=10$ and $N_a=100$,
+respectively, compared with $84.1$--$98.5\%$ and
+$98.8$--$99.8\%$ for CTP.
+
+For VGIA, more local steps generally lead to higher
+false-certification rates. Increasing $N_a$ from 10 to 100 yields
+more correct reconstructions with fewer observed communication
+rounds $R$, but also raises the false-certification rate,
+indicating a trade-off between attack efficiency and
+certification reliability.
+
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \captionsetup{position=top}
+    \caption{FedAvg on CIFAR-10 in \texttt{float32}
+    ($n=1024$, $N_a=10$, $p=10^{-7}$).}
+    \label{tab:fedavg_float32_na10}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
+        \toprule
+        $\boldsymbol{E}$ & \textbf{Method} & $\boldsymbol{B=128}$ & $\boldsymbol{B=256}$ & $\boldsymbol{B=512}$ \\
+        \midrule
+        $1$ & CTP
+        & $31.3\pm 13.3\,(98.5\%)$
+        & $28.0\pm 19.1\,(91.7\%)$
+        & $22.7\pm 9.5\,(88.4\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{281.1\pm 93.3\,(13.8\%)}$
+        & $\boldsymbol{292.9\pm 96.2\,(12.1\%)}$
+        & $\boldsymbol{286.1\pm 94.4\,(12.2\%)}$ \\
+        \midrule
+        $2$ & CTP
+        & $27.0\pm 6.2\,(97.8\%)$
+        & $17.0\pm 3.5\,(89.6\%)$
+        & $23.0\pm 7.2\,(84.4\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{247.9\pm 96.9\,(17.0\%)}$
+        & $\boldsymbol{281.4\pm 98.2\,(14.7\%)}$
+        & $\boldsymbol{294.2\pm 98.4\,(12.2\%)}$ \\
+        \midrule
+        $3$ & CTP
+        & $22.7\pm 5.7\,(97.0\%)$
+        & $17.7\pm 2.5\,(85.9\%)$
+        & $17.3\pm 5.1\,(84.1\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{204.6\pm 95.7\,(20.8\%)}$
+        & $\boldsymbol{247.7\pm 99.8\,(16.4\%)}$
+        & $\boldsymbol{280.1\pm 97.8\,(14.4\%)}$ \\
+        \midrule
+        $5$ & CTP
+        & $19.0\pm 9.5\,(96.4\%)$
+        & $14.3\pm 3.2\,(89.2\%)$
+        & $14.3\pm 2.3\,(85.7\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{137.4\pm 80.9\,(28.4\%)}$
+        & $\boldsymbol{188.0\pm 93.8\,(20.7\%)}$
+        & $\boldsymbol{242.2\pm 100.8\,(15.5\%)}$ \\
+        \bottomrule
+    \end{tabular*}
+    \par\medskip
+    \caption{FedAvg on CIFAR-10 in \texttt{float32}
+    ($n=1024$, $N_a=100$, $p=10^{-7}$).}
+    \label{tab:fedavg_float32_na100}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
+        \toprule
+        $\boldsymbol{E}$ & \textbf{Method} & $\boldsymbol{B=128}$ & $\boldsymbol{B=256}$ & $\boldsymbol{B=512}$ \\
+        \midrule
+        $1$ & CTP
+        & $54.3\pm 15.9\,(99.6\%)$
+        & $48.0\pm 14.4\,(99.7\%)$
+        & $130.3\pm 128.8\,(98.8\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{547.2\pm 32.5\,(23.4\%)}$
+        & $\boldsymbol{583.7\pm 39.7\,(15.9\%)}$
+        & $\boldsymbol{590.9\pm 50.4\,(12.4\%)}$ \\
+        \midrule
+        $2$ & CTP
+        & $35.0\pm 3.6\,(99.7\%)$
+        & $37.3\pm 4.9\,(99.7\%)$
+        & $63.0\pm 45.2\,(99.4\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{553.1\pm 63.6\,(43.2\%)}$
+        & $\boldsymbol{600.2\pm 55.0\,(35.5\%)}$
+        & $\boldsymbol{638.3\pm 43.7\,(25.1\%)}$ \\
+        \midrule
+        $3$ & CTP
+        & $29.7\pm 4.5\,(99.8\%)$
+        & $36.0\pm 4.0\,(99.7\%)$
+        & $42.3\pm 18.0\,(99.5\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{501.5\pm 88.3\,(48.0\%)}$
+        & $\boldsymbol{550.6\pm 91.3\,(44.4\%)}$
+        & $\boldsymbol{609.8\pm 74.3\,(36.4\%)}$ \\
+        \midrule
+        $5$ & CTP
+        & $31.7\pm 4.0\,(99.7\%)$
+        & $28.7\pm 1.5\,(99.7\%)$
+        & $31.7\pm 4.5\,(99.6\%)$ \\
+        \addlinespace[2pt]
+            & VGIA
+        & $\boldsymbol{443.4\pm 96.2\,(46.7\%)}$
+        & $\boldsymbol{441.6\pm 90.2\,(47.3\%)}$
+        & $\boldsymbol{498.9\pm 106.8\,(42.6\%)}$ \\
+        \bottomrule
+    \end{tabular*}
+    \par\smallskip
+    \parbox{\linewidth}{\footnotesize\raggedright
+    Each cell gives the number of unique correct reconstructions as
+    mean $\pm$ sample standard deviation across seeds, with the spurious
+    percentage in parentheses. Spurious percentages use the mean counts
+    of unique correct and spurious reconstructions.}
+\end{table}
+
+
+\subsubsection{Comparison with Existing Attacks}
+The highest reported false-certification rate for VGIA is $48.0\%$ with $N_a=100$, $B=128$, and $E=3$. The client performs $24$ local updates per communication round in this setting (Table~\ref{tab:fedavg_float32_na100}).
+
+Table~\ref{tab:fedavg_prior_attacks} summarizes related results from the literature. The studies use different datasets, client dataset sizes, and evaluation metrics, so the table provides context for the comparison with CTP.
+
+In this setting, VGIA correctly reconstructs nearly half of the 1024 images, about $17$ times as many as CTP. CTP produces about $28$ times as many spurious reconstructions as VGIA.
+
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Comparison of reconstruction attacks under multiple local updates. The reported settings differ in datasets, local dataset sizes, architectures, and recovery metrics, so the comparison is intended to contextualize the difficulty of the problem rather than provide a direct controlled comparison.}
+    \label{tab:fedavg_prior_attacks}
+    \small
+    \setlength{\tabcolsep}{2pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.35\linewidth}ccc>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+        \toprule
+        Attack and experimental setting &
+        \shortstack{Records\\per client} &
+        \shortstack{Minibatch\\size} &
+        Epochs &
+        Reported recovery per client \\
+        \midrule
+        Robbing the Fed~\cite{fowlRobbingFedDirectly2021},
+        ImageNet, Fig.~19
+        & 64 & 8 & 1
+        & $\sim45$ (70.31\% reported identifiability) \\
+
+        CAH~\cite{boenischWhenCuriousAbandon2023},
+        CIFAR-10, Table~7
+        & 50 & 10 & 5
+        & $\sim31$ (62\% reported recall) \\
+
+        CAH, larger local dataset
+        & 100 & 20 & 5
+        & $\sim50.2$ (50.2\% reported recall) \\
+
+        CAH, largest local dataset
+        & 200 & 40 & 5
+        & $\sim55.4$ (27.7\% reported recall) \\
+
+        LOKI~\cite{zhaoLOKILargescaleData2023a},
+        CIFAR-100, Table~2
+        & 64 & 8 & 5
+        & 52.9 (5,290/6,400 across 100 clients) \\
+
+        Leak and Learn~\cite{leak_and_learn},
+        LOKI on CIFAR-10, Table~4
+        & 64 & 8 & 1
+        & $\sim59$ (estimated from 46,097/50,000) \\
+
+        Scale-MIA~\cite{shiScaleMIAScalableModel2025},
+        CIFAR-10, Table~IV
+        & 128 & 128 & 3
+        & $\sim60.3$ (approximately 482/1,024 across 8 clients) \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+\FloatBarrier
 
 \section{Detectability of VGIA}
 We discuss here implementation details and methods used to reduce the detectability of VGIA. Additional results are also reported below.
 \subsection{Sampling from Realistic Distributions}\label{app:vgia_detectability_weight_dist}
-A first approach consists of constructing the intermediate layers, from layer $a+1$ to layer $L-1$, using parameters sampled from a zero-centered Gaussian distribution. The sampled values are assigned so that weights have relatively small magnitudes, while biases are preferentially selected from the tails of the distribution. 
+A first approach consists of constructing the intermediate layers, from layer $a+1$ to layer $L-1$, using parameters sampled from a zero-centered Gaussian distribution. The sampled values are assigned so that the weights have relatively small magnitudes, while the biases are preferentially selected from the tails of the distribution. 
 
 The attacker configures the parameters so that approximately half of the neurons in each intermediate layer remain permanently active and the other half permanently inactive, independently of the input. The resulting fixed activation pattern preserves the input-independent Jacobian required by VGIA while avoiding the uniformly positive weights and biases used in the original construction. Since the attacker knows the bounds on the input features, it can verify the activation pattern by propagating bounds through the network and checking that each pre-activation maintains the desired sign over the entire input domain.
 
@@ -1701,7 +2395,7 @@ We empirically validate this initialization strategy on the ACS Income dataset. 
 
 \subsection{Perturbing Attack Directions}\label{app:vgia_detectability_perturbation}
 
-In Section~\ref{sec:carrier_construction}, we provided alternative model modifications that restict the number of attacked neurons to $N_a <N$, with the goal of reducing the imprint of the attack in the model parameters, and consequently, its detectability.However, assigning the same direction $\w$ to all attacked
+In Section~\ref{sec:carrier_construction}, we described alternative model modifications that restrict the number of attacked neurons to $N_a <N$, with the goal of reducing the imprint of the attack on the model parameters and thereby reducing its detectability. However, assigning the same direction $\w$ to all attacked
 neurons still introduces a repeated structure in the attacked layer. To reduce
 this regularity, the server can apply a small, independent perturbation to the
 direction of each attacked neuron. This modification affects only the weight
@@ -1792,8 +2486,8 @@ defined by the perturbed neurons. Since the perturbations are independently
 resampled across communication rounds, this mismatch can vary over time.
 As a result, reconstruction performance may degrade as the perturbation
 magnitude $p$ increases. We evaluate this trade-off empirically for different
-values of $p$, and the
-results reported in Figure~\ref{fig:perturbation_results}. As expected,
+values of $p$ and report the
+results in Figure~\ref{fig:perturbation_results}. As expected,
 reconstruction performance gradually decreases as the perturbation magnitude
 increases. On ACS Income, the fraction of correctly reconstructed samples decreases
 from $100\%$ for $p=0$ to $98\%$ for $p=10^{-6}$ and $66\%$ for
@@ -1801,7 +2495,7 @@ $p=10^{-4}$. Similarly, on CIFAR-10, it decreases from $100\%$ for $p=0$
 to $88\%$ for $p=10^{-6}$ and $53\%$ for $p=10^{-4}$. We observe a
 similar trend across the remaining datasets.
 
-Importantly, even very small perturbations are sufficient to eliminate thex
+Importantly, even very small perturbations are sufficient to eliminate the
 rank deficiency induced by the original parallel construction, yielding a
 full-rank attacked weight matrix.
 
@@ -2125,10 +2819,10 @@ neurons.
 
 
 \section{Reconstruction Examples}\label{app:examples}
-Here we provide reconstructed examples of VGIA on all the tested datasets. See Tables~\ref{tab:income-reconstructed-originals},~\ref{tab:harus-reconstructed-originals},~\ref{tab:king-county-reconstructed-originals} for tabular datasets and Figures~\ref{fig:cifar10_example},~\ref{fig:imagenet_example} for image datasets.
+Finally, we provide examples of VGIA reconstructions from all tested datasets. See Tables~\ref{tab:income-reconstructed-originals}, \ref{tab:harus-reconstructed-originals}, and~\ref{tab:king-county-reconstructed-originals} for tabular datasets and Figures~\ref{fig:cifar10_example} and~\ref{fig:imagenet_example} for image datasets.
 
 \begin{table}[h]
-\caption{VGIA Reconstructions on the ACS Income dataset for a batch of 2048 samples.}
+\caption{VGIA reconstructions on the ACS Income dataset for a batch of 2048 samples.}
 \centering
 \small
 \begin{tabular}{llrrrrrrrrr}
@@ -2155,14 +2849,14 @@ Example & Sample & AGEP & SCHL & WKHP & SEX & COW & MAR & RELP & RAC1P & ST \\
 \begin{figure}
     \centering
     \includegraphics[width=1\linewidth]{assets/chapter_4/cifar/cifar_vgia_rec.png}
-    \caption{VGIA reconstruction examples on a batch of $B=2048$ images from CIFAR10.}
+    \caption{VGIA reconstruction examples from a batch of $B=2048$ images from CIFAR-10.}
     \label{fig:cifar10_example}
 \end{figure}
 
 \begin{figure}
     \centering
     \includegraphics[width=1\linewidth]{assets/chapter_4/imagenet/rec_examples.png}
-    \caption{VGIA reconstruction examples on a batch of $B=1024$ images from ImageNet.}
+    \caption{VGIA reconstruction examples from a batch of $B=1024$ images from ImageNet.}
     \label{fig:imagenet_example}
 \end{figure}
 
@@ -2170,7 +2864,7 @@ Example & Sample & AGEP & SCHL & WKHP & SEX & COW & MAR & RELP & RAC1P & ST \\
 \begin{table}[h]
 \centering
 \small
-\caption{First 5 features from HARUS reconstructed samples from a batch of $B=2048$ records.}
+\caption{First five features of samples reconstructed from a HARUS batch of $B=2048$ records.}
 \begin{tabular}{llrrrrr}
 \toprule
 Example & Sample &
@@ -2198,7 +2892,7 @@ Example & Sample &
 
 \begin{table}[h]
 \centering
-\caption{Reconstruction examples from a batch of 2048 samples of the KCH dataset. The table shows 8 of the 18 features of the dataset.}
+\caption{Reconstruction examples from a batch of 2048 samples from the King County Housing dataset. The table shows 8 of the 18 features of the dataset.}
 
 \small
 \begin{tabular}{llrrrrrrrr}
