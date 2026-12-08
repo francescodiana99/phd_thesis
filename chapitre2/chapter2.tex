@@ -8,7 +8,7 @@ This chapter is based on our work \citeA{aia_regression}, published at the Thirt
 Attribute inference attacks in federated learning have primarily been designed and evaluated for classification tasks~\cite{lyu2021novelattributereconstructionattack, chen2024practical}, leaving their effectiveness against regression models largely unexplored. In this chapter, we show that the limited performance of existing gradient-based attacks on regression tasks should not be interpreted as evidence of stronger privacy. Instead, we demonstrate that federated regression models are vulnerable to a different class of attacks based on the learned model itself. We introduce a two-stage model-based attribute inference attack in which the adversary first reconstructs or approximates the optimal local model of a targeted client and subsequently uses this model to infer sensitive attributes from the publicly known components of the client’s records. We develop attacks for both passive adversaries, who only observe the messages exchanged during training, and active adversaries, who can manipulate the models sent to the targeted client. For least-squares regression, we provide theoretical guarantees relating attack accuracy to the local model’s training error and derive conditions under which the client’s optimal local model can be reconstructed. Experiments on real-world datasets show that the proposed attacks consistently outperform existing gradient-based approaches, particularly under heterogeneous client data distributions and in settings where previous attacks approach random-guessing accuracy. These results establish model-based attacks as stronger and more appropriate baselines for empirically assessing privacy leakage in federated regression tasks.
 \section{Motivation}
 
-In Section~\ref{sec:privacy_in_fl}, we discussed how the repeated exchange of model updates in federated learning exposes an attack surface during training in fl systems. In particular, even when raw data remain local, the information exchanged during training may allow an adversary to infer sensitive attributes of a record from other attributes that are already known. This setting is especially relevant when records are only partially disclosed: for instance, in healthcare applications, some demographic or clinical information may be available while more sensitive attributes remain confidential. Recovering these withheld attributes can therefore constitute a meaningful privacy violation. Attribute inference attacks (AIAs) have been proposed precisely to study this type of leakage in federated learning~\cite{lyu2021novelattributereconstructionattack,chen2024practical}. Existing work, however, has focused primarily on classification tasks, leaving the privacy risks of \textit{regression} tasks largely unexplored, despite their widespread use in practical applications.
+In Section~\ref{sec:privacy_in_fl}, we discussed how the repeated exchange of model updates in federated learning exposes an attack surface during training in FL systems. In particular, even when raw data remain local, the information exchanged during training may allow an adversary to infer sensitive attributes of a record from other attributes that are already known. This setting is especially relevant when records are only partially disclosed: for instance, in healthcare applications, some demographic or clinical information may be available while more sensitive attributes remain confidential. Recovering these withheld attributes can therefore constitute a meaningful privacy violation. Attribute inference attacks (AIAs) have been proposed precisely to study this type of leakage in federated learning~\cite{lyu2021novelattributereconstructionattack,chen2024practical}. Existing work, however, has focused primarily on classification tasks, leaving the privacy risks of \textit{regression} tasks largely unexplored, despite their widespread use in practical applications.
 
 To investigate this gap, we compare in a preliminary experiment different AIAs on the ACS Income dataset~\cite{income_dataset}. Four clients train a neural network with a single hidden layer of 128 ReLU neurons through FedAvg, using one local epoch and a batch size of 32. Each client holds $S_u$ samples, and the adversary attempts to infer the gender attribute of every record from the remaining public information. We consider two learning tasks defined over the same data: a regression task that predicts an individual’s income, and a classification task that predicts whether the income exceeds the dataset median of 39000\$, with label $\indicator_{y_i>39K}$ for sample $i$.
 Quite surprisingly, the results in Figure~\ref{fig:gradient_vs_model} demonstrate that the accuracy of state-of-the-art gradient-based AIA under an honest-but-curious adversary~\cite{lyu2021novelattributereconstructionattack, chen2024practical} (referred to as passive) drops significantly from $71\%$ on a classification task to $50\%$ (random guess) on a regression task once the targeted client holds more than 256 data points.
@@ -101,20 +101,19 @@ For example, the attack accuracy almost halves on the Genome dataset for the cla
      \argmin_{s_u(i)} \ell(\model,(\x_u^p(i), s_u(i), y_u^p(i))),\,\,\, \forall i\in\{1,\dots,S_u\}, 
 \end{equation}
 
-Below we provide theoretical guarantees (Proposition~\ref{prop:attribute_nonprivate}) for the accuracy of model-based AIAs for least squares regression problems. %Our theoretical result supports , in an FL setting, the adversary may advantageously start by estimating the client's optimal local model, i.e., the model that minimizes the client's empirical loss.
+Below we provide theoretical guarantees (Proposition~\ref{prop:attribute_nonprivate}) for the accuracy of model-based AIAs for least squares regression problems when the attacker recovers binary sensitive attributes.
 Our theoretical result corroborates that, in an FL setting,  an adversary can benefit by first estimating the client’s optimal local model---that is, the model that minimizes the client’s empirical loss.
 
 \section{Model-Based AIA Guarantees for Least Squares Regression}
 \label{sec:model-based-guarantees}
-In this section, we provide novel theoretical guarantees for the accuracy of the model-based AIA (Problem~\eqref{eq:aia_model_based}) in the context of least squares regression. In particular, we show that the better the model $\model$ fits the local data and the more the sensitive attribute affects the final prediction, the higher the AIA accuracy.
+In this section, we provide novel theoretical guarantees for the accuracy of the model based AIA (Problem~\eqref{eq:aia_model_based}) on binary sensitive attributes. For each record, the model-based AIA in~\eqref{eq:aia_model_based} compares the losses for the two possible attribute values and selects the value that gives the smaller loss. Proposition~\ref{prop:attribute_nonprivate} shows that the lower bound on attack accuracy improves as the model $\model$ fits the local data better or as the sensitive attribute has a larger effect on the prediction.
  \begin{prop}\label{prop:attribute_nonprivate}
 Let $E_u$ be the mean square error of a given least squares regression model $\model$ on the local dataset of client $u$ and $\model[s]$ be the model parameter corresponding to a binary sensitive attribute. The accuracy of the model-based AIA \eqref{eq:aia_model_based} is larger than or equal to $1-\frac{4E_u}{\model[s]^2}$. 
 \end{prop}
 
 \begin{proof}
-Let $\s $ be the vector including all the unknown sensitive binary attributes $\{s_u(i), \forall i\in \{1, ..., S_u\}\}$ of client $u$.
-Let $\x_u\in \real^{S_u\times d}$ be the design matrix with rank $d$ and $\y\in \real^{S_u}$ be the labels in the local dataset $\localdataset$ of the client $u$.  Let $\model[:p]\in \real^{d-1}$ be the parameters corresponding to the public attributes. 
-The adversary has access to partial data instances in $\localdataset$ which consist of the public attributes $\P\in \real^{S_u\times(d-1)}$ and the corresponding labels $\y\in \real^{S_u}$. 
+    
+Let $\s \in \real^{S_u}$ be the vector of unknown sensitive binary attributes $\{s_u(i), \forall i \in \{1, \ldots, S_u\}\}$ of client $u$, and let $\y \in \real^{S_u}$ denote the corresponding target values in the local dataset $\localdataset$. Let $\model[:p] \in \real^{d-1}$ denote the model parameters associated with the public attributes and the intercept. The adversary has access to the matrix of public attributes $\P \in \real^{S_u\times(d-1)}$, augmented with a column of ones to account for the intercept, and to the corresponding target values $\y$.
 
 The goal for the adversary is to decode the values of the binary sensitive attribute $\s \in\{0,1\}^{S_u}$ given $(\P, \y)$ by solving~\eqref{eq:aia_model_based}, i.e., checking for each point which value for the sensitive attribute leads to a smaller loss.
 
@@ -161,21 +160,83 @@ Second, we show that an active adversary can potentially reconstruct any client'
 
 \subsection{Passive Approach for Linear Least Squares}\label{sec:exact}
 
-We consider a federated least-squares regression setting, where clients collaboratively train a linear regression model by minimizing a quadratic loss. The affine structure of the loss gradient allows us to establish a relationship between the model received by a client and its subsequent local update. Specifically, the model received by client $u$ at communication round $t$ can be expressed as an affine function of the corresponding model difference:
+We consider a federated least-squares regression setting, where clients collaboratively train a linear regression model by minimizing a quadratic loss. The key idea of our approach is to exploit the structure of the local gradient descent updates to formulate the reconstruction of the client's optimal local model as a linear regression problem.
+
+Let $\x_u \in \real^{S_u \times d}$ be the design matrix of client $u$, assumed to have rank $d$, and let $\y \in \real^{S_u}$ be the corresponding target values. The local least-squares objective is
+\begin{equation}\label{eq:local_ols_loss}
+    \locallossfunction(\model) = \frac{1}{S_u}\lVert \x_u\model - \y\rVert_2^2.
+\end{equation}
+Let $\H = \x_u^\top \x_u$ and let $\localmodel$ denote the minimizer of~\eqref{eq:local_ols_loss}. The gradient of the local loss with respect to the model parameters can then be expressed as
+\begin{equation}\label{eq:local_ols_grad}
+    \nabla \locallossfunction(\model)
+    = \frac{2}{S_u}\x_u^\top(\x_u\model - \y)
+    = \frac{2}{S_u}\H(\model - \localmodel).
+\end{equation}
+
+Consider first the setting where the client performs $K$ full-batch gradient descent steps with learning rate $\eta$ at each communication round. Substituting~\eqref{eq:local_ols_grad} into the FedAvg update (Algorithm~\ref{algo:fedavg}, line 7) gives
+\begin{equation}\label{eq:passive_local_step}
+    \model_u^t(k)-\localmodel
+    = \left(\i-\frac{2\eta}{S_u}\H\right)
+      \left(\model_u^t(k-1)-\localmodel\right).
+\end{equation}
+Iterating~\eqref{eq:passive_local_step} for $K$ local steps gives the model difference observed by the adversary at communication round $t$,
+\begin{equation}\label{eq:model_diff_W}
+    \model_u^t(0)-\model_u^t(K)
+    = \W(\model_u^t(0)-\localmodel),
+\end{equation}
+where
 \begin{equation}
-    \model_u^t(0) = \W^{-1}\left(\model_u^t(0)-\model_u^t(K)\right) + \localmodel,
+    \W = \i - \left(\i-\frac{2\eta}{S_u}\H\right)^K.
+\end{equation}
+Since $\H$ is positive definite, for $K \geq 1$ and $0 < \eta \leq S_u/(2\lambda_{\max}(\H))$, all the eigenvalues of $\W$ are strictly positive (see Appendix~\ref{app:eigenvalues_W}), and thus $\W$ is invertible. Multiplying~\eqref{eq:model_diff_W} by $\W^{-1}$ gives
+\begin{equation}
+    \model_u^t(0) = \W^{-1}
+    \left(\model_u^t(0)-\model_u^t(K)\right) + \localmodel.
     \label{eq:passive_linear_relation}
 \end{equation}
-where $\W^{-1} \in \real^{d\times d}$ is a matrix determined by the local gradient descent dynamics, and $\localmodel$ is the client's optimal local model. The relationship holds exactly for full-batch gradient descent, while stochastic updates introduce an additional error term. By observing the initial and updated models across multiple communication rounds, the adversary can estimate the unknown matrix $\W^{-1}$ and the intercept $\localmodel$ through multivariate ordinary least squares (OLS).
 
-The resulting attack is detailed in Algorithm~\ref{algo:lineardecode} and requires only a single matrix computation after the exchanged messages $\messages_u$ have been collected. Specifically, the adversary augments the observed model differences with a column of ones to account for the intercept, which is recovered as the last row of the estimated coefficient matrix. Here, $\mathbf{A}^\dagger$ denotes the Moore--Penrose pseudoinverse of a matrix $\mathbf{A}$. Theorem~\ref{prop:stochastic_case} provides theoretical guarantees on the distance between the reconstructed model and the optimal local model when clients train through FedAvg~\cite{pmlr-v54-mcmahan17a} with batch size $B$ and $E$ local epochs. The complete derivation and proof are provided in Appendix~\ref{app:stochasticproof}.
-% $\localdataset$.
+From the adversary's perspective, both $\model_u^t(0)$ and $\model_u^t(K)$ are observable at each inspected communication round, while $\W^{-1}$ and $\localmodel$ are unknown. However, the latter two quantities remain constant across communication rounds, provided that the local dataset, learning rate, and number of local steps remain unchanged. Equation~\eqref{eq:passive_linear_relation} therefore describes an affine relationship between observable quantities, whose intercept is precisely the client's optimal local model.
 
 
-% We consider that clients cooperatively train a linear regression model with quadratic loss. We refer to this setting as a federated least squares regression.  % $\localdataset$.
-% The attack is detailed in Algorithm~\ref{algo:lineardecode} and  involves a single matrix computation (line~\ref{algoline:ols}) after the exchanged messages $\messages_u$ have been collected. $\mathbf{A}^\dagger$ represents the pseudo-inverse of matrix $\mathbf{A}$.  
-% Theorem~\ref{prop:stochastic_case} provides theoretical guarantees for the distance between the reconstructed model and the optimal local one, when the model is trained through FedAvg~\cite{pmlr-v54-mcmahan17a} with batch size $B$ and local epochs $E$. The proof can be found in Appendix~\ref{app:stochasticproof}.
+Let $\V=\W^{-1}$. By collecting the exchanged messages $\messages_u$ over multiple communication rounds, the adversary can jointly estimate $\V$ and $\localmodel$ through multivariate ordinary least squares (OLS):
+\begin{equation}\label{eq:passive_ols_objective}
+    (\hat{\V},\hat{\model}_u^*)
+    = \argmin_{\V\in\real^{d\times d},\,\model\in\real^d}
+    \sum_{t\in\roundsclient}
+    \left\lVert
+        \model_u^t(0)
+        - \V\left(\model_u^t(0)-\model_u^t(K)\right)
+        - \model
+    \right\rVert_2^2.
+\end{equation}
 
+Algorithm~\ref{algo:lineardecode} computes a closed-form solution of~\eqref{eq:passive_ols_objective}. The adversary constructs two matrices, $\Theta_{\mathrm{in}}$ and $\Theta_{\mathrm{out}}$, by stacking the observed initial models and model differences, respectively, across the inspected communication rounds. By augmenting $\Theta_{\mathrm{out}}$ with a column of ones, the intercept can be recovered as the last row of the estimated coefficient matrix (line~\ref{algoline:ols}). Here, $\mathbf{A}^\dagger$ denotes the Moore--Penrose pseudoinverse of $\mathbf{A}$.
+
+When clients perform mini-batch gradient updates, the affine relationship in~\eqref{eq:passive_linear_relation} is perturbed by an additional stochastic error term (see Equation~\eqref{eq:ols}). Nevertheless, the adversary can still estimate the client's optimal local model by solving the same OLS problem. Theorem~\ref{prop:stochastic_case} bounds the reconstruction error for FedAvg with batch size $B$ and $E$ local epochs under its stated assumptions. Appendix~\ref{app:stochasticproof} gives the derivation and proof.
+
+\begin{algorithm2e}[!ht]
+\caption{Reconstruction of client-$u$'s local model by a passive adversary for federated least-squares regression}
+\label{algo:lineardecode}
+\KwInput{server models $\model^{t_i}(0)=\model_u^{t_i}(0)$ and local updated models $\model_u^{t_i}(K)$ at the inspected rounds $t_i \in \mathcal{T}_u = \{t_1,t_2,\dots,t_{n_u}\}$}
+
+$\Theta_{\text{in}} \leftarrow [\model_u^{t_1}(0)\; \model_u^{t_2}(0)\; \dots\; \model_u^{t_{n_u}}(0)]^T \in \real^{n_u \times d}$\;
+
+$\Theta_{\text{out}} \leftarrow
+\left[
+\begin{array}{cc}
+(\model_u^{t_1}(0)-\model_u^{t_1}(K))^T & 1 \\
+\vdots & \vdots \\
+(\model_u^{t_{n_u}}(0)-\model_u^{t_{n_u}}(K))^T & 1
+\end{array}
+\right] \in \real^{n_u \times (d+1)}$\;
+
+$(\hat\model_u^*)^T \leftarrow \text{last row of }\left((\Theta_{\text{out}}^T \Theta_{\text{out}})^\dagger \Theta_{\text{out}}^T \Theta_{\text{in}}\right)$\;
+\label{algoline:ols}
+
+\Return{$\hat\model_u^*$ as the estimator for client $u$'s local model}\;
+\end{algorithm2e}
+
+\FloatBarrier
 \begin{savenotes}
 \makeatletter
 % Continue the chapter's footnote counter inside this framed theorem.
@@ -188,7 +249,7 @@ The resulting attack is detailed in Algorithm~\ref{algo:lineardecode} and requir
 \begin{theorem}\label{prop:stochastic_case}
 Consider training a least squares regression model through FedAvg (Algorithm~\ref{algo:fedavg}) with batch size $B$ and local epochs $E$. Assume that 
 \begin{enumerate}
-    \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$ equal to the number of features plus one;\footnote{Remember that a client's design matrix has a number of columns equal to the input features of the samples in the client's local training dataset.}
+    \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$, where $d$ is the number of input features plus one;\footnote{The design matrix contains one column for each input feature and an additional column of ones to account for the intercept.}
     \item the components of the stochastic (mini-batch) gradient are distributed as sub-Gaussian random variables with variance proxy $\sigma^2$, i.e.,
     \[
         \E\!\left[\exp\!\left(\frac{\ei[i]}{\sigma^2}\right)\right]
@@ -224,27 +285,6 @@ our attack for the full-batch gradient case is \textbf{order-optimal} in terms o
 Consider that the federated least squares regression is trained through FedAvg with one local step ($E=1$) and full batch ($B=S_u$ for each client $u \in \mathcal{U}$). At least one client is required to communicate with the server $\Omega(d)$ times for the global model to be learned, and the adversary needs to eavesdrop on at least $\Omega(d)$ messages from this client to reconstruct her optimal local model.
 \end{prop}
 
-\begin{algorithm2e}[H]
-\caption{Reconstruction of client-$u$'s local model by a passive adversary for federated least-squares regression}
-\label{algo:lineardecode}
-\KwInput{server models $\model^{t_i}(0)=\model_u^{t_i}(0)$ and local updated models $\model_u^{t_i}(K)$ at the inspected rounds $t_i \in \mathcal{T}_u = \{t_1,t_2,\dots,t_{n_u}\}$}
-
-$\Theta_{\text{in}} \leftarrow [\model_u^{t_1}(0)\; \model_u^{t_2}(0)\; \dots\; \model_u^{t_{n_u}}(0)]^T \in \real^{n_u \times d}$\;
-
-$\Theta_{\text{out}} \leftarrow
-\left[
-\begin{array}{cc}
-(\model_u^{t_1}(0)-\model_u^{t_1}(K))^T & 1 \\
-\vdots & \vdots \\
-(\model_u^{t_{n_u}}(0)-\model_u^{t_{n_u}}(K))^T & 1
-\end{array}
-\right] \in \real^{n_u \times (d+1)}$\;
-
-$(\hat\model_u^*)^T \leftarrow \text{last row of }\left((\Theta_{\text{out}}^T \Theta_{\text{out}})^\dagger \Theta_{\text{out}}^T \Theta_{\text{in}}\right)$\;
-\label{algoline:ols}
-
-\Return{$\hat\model_u^*$ as the estimator for client $u$'s local model}\;
-\end{algorithm2e}
 
 \paragraph{Toy Example Illustration.} 
 Here, we illustrate the performance of our Algorithm~\ref{algo:lineardecode} on a toy dataset detailed in Appendix~\ref{app:toydataset}. Figure~\ref{fig:linear_toy} (left) demonstrates that 
@@ -459,12 +499,47 @@ Moreover, for clients with over 20000 data points, Grad provides an attack perfo
 \end{figure}
 
 \subsubsection{Impact of Differential Privacy}
-To mitigate privacy leakage, we apply a federated version of DP-SGD \cite{Abadi_dp}, providing sample-level differential privacy guarantees~\cite{Dwork, slDP}. 
-Our experiments show that, even with this defense mechanism in place, our approach still outperforms the baselines in most of the scenarios.  Results are in Appendix~\ref{app:defense}.
+To mitigate privacy leakage, we apply a federated version of DP-SGD~\cite{Abadi_dp}, which provides ($\epsilon, \delta$) sample-level differential privacy guarantees~\cite{Dwork, slDP}. More precisely, the clients clip and add Gaussian noises to their gradients in FL.  We used Opacus~\cite{Opacus} to incorporate a $(1,1\cdot10^{-5})$-differentially private defense on Income-L and Medical datasets, and $(1,1\cdot10^{-6})$-differentially private defense on Income-A.
+All attacks are targeted at a randomly chosen single client. Other experimental settings are consistent with those used in the neural network experiments. Detailed hyperparameters are provided in Appendix~\ref{app:defense}.
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Attack} & \multicolumn{3}{c}{\textbf{Dataset}} \\
+        \cmidrule(l){2-4}
+        & \textbf{Income-L} & \textbf{Income-A} & \textbf{Medical} \\
+        \midrule
+        \multicolumn{4}{@{}l}{\textbf{Passive}} \\
+        \quad Grad     & $59.34 \pm 3.58$          & $50.52 \pm 2.49$          & $63.51 \pm 6.63$ \\
+        \quad Grad-w-O & $\mathbf{77.67} \pm 1.01$ & $53.83 \pm 0.19$          & $91.09 \pm 0.08$ \\
+        \quad Ours     & $48.69 \pm 4.03$          & $\mathbf{58.08} \pm 0.11$ & $\mathbf{94.19} \pm 0.23$ \\
+        \midrule
+        \multicolumn{4}{@{}l}{\textbf{Active (10 rounds)}} \\
+        \quad Grad     & $59.34 \pm 3.58$          & $50.52 \pm 2.49$          & $63.51 \pm 6.63$ \\
+        \quad Grad-w-O & $\mathbf{77.67} \pm 1.01$ & $54.42 \pm 2.77$          & $91.09 \pm 0.08$ \\
+        \quad Ours     & $62.04 \pm 3.16$          & $\mathbf{57.60} \pm 0.85$ & $\mathbf{93.96} \pm 0.41$ \\
+        \midrule
+        \multicolumn{4}{@{}l}{\textbf{Active (50 rounds)}} \\
+        \quad Grad     & $59.34 \pm 3.58$          & $50.52 \pm 2.49$          & $63.51 \pm 6.63$ \\
+        \quad Grad-w-O & $\mathbf{77.67} \pm 1.01$ & $54.42 \pm 2.77$          & $91.09 \pm 0.08$ \\
+        \quad Ours     & $71.37 \pm 1.86$          & $\mathbf{57.25} \pm 0.86$ & $\mathbf{94.30} \pm 0.08$ \\
+        \midrule
+        Model-w-O      & $79.33 \pm 1.11$          & $58.53 \pm 0.61$          & $94.30 \pm 0.08$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{The AIA accuracy over one (random chosen) targeted client's local dataset evaluated under both honest-but-curious (passive) and malicious (active) adversaries across Income L, Income-A and Medical FL datasets. The standard deviation is evaluated over three FL training runs. All clients train a neural network through a federated version of DP-SGD with 1 local epoch and batch size 32, providing ($\epsilon=1$, $\delta=1\cdot 10^{-5}$) sample level differential privacy for every client on Medical and Income-L, and ($\epsilon=1$, $\delta=1\cdot 10^{-6}$) sample level differential privacy on Income-A.}
+    \label{tab:dp_32}
+\end{table}
+
+Table~\ref{tab:dp_32} presents the results with both active and honest-but-curious adversaries. 
+Our passive attacks significantly outperform Grad baselines on Income-A and Medical datasets, achieving over 30 and 8 percentage point improvements on Income-A and Medical datasets, respectively. Furthermore, our attacks improve also Grad-w-O baseline by 4 percentage points on Income-A and 3 percentage points on Medical. Surprisingly, passive gradient-based attacks demonstrate better performance than Ours on Income-L, despite having near-zero cosine similarity. This observation suggest that cosine similarity may not be a suitable metric for gradient-based attacks' optimization. Moving to the active adversary, our attacks exhibit minimal performance changes between rounds 10 and 50 on Income-A and Medical datasets, as they approach the empirical optimal performance achievable by Model-w-O. Conversely, on Income-L, where performance margins are larger, our attack surpass Grad by 3 and 12 percentage points after 10 and 50 active rounds, respectively, with potential for further optimization to match the optimal local model performance.
 
 \FloatBarrier
 \section{Discussion and Conclusions}
-In our work, we have demonstrated the effectiveness of using model-based AIA for federated \emph{regression} tasks, when the attacker can approximate the optimal local model. For an honest-but-curious adversary, we proposed a computationally efficient approach to reconstruct the optimal \emph{linear} local model in least squares regression. In contrast, for neural network scenarios, our passive approach involves directly utilizing the last returned model (Sec.~\ref{subsec:baseline}). We believe more sophisticated reconstruction techniques may exist, and we plan to investigate this aspect in  future work.
+In our work, we have demonstrated the effectiveness of using model-based AIA for federated \emph{regression} tasks, when the attacker can approximate the optimal local model. For an honest-but-curious adversary, we proposed a computationally efficient approach to reconstruct the optimal \emph{linear} local model in least squares regression. In contrast, for neural networks, our passive approach directly utilizes the last returned model (Sec.~\ref{subsec:baseline}). More sophisticated techniques could exploit the history of exchanged models to learn a surrogate of the local update rule, or directly estimate the predictions or sample-wise losses of the optimal local model. However, learning the local update rule is particularly challenging for neural networks due to the high dimensionality and nonlinearity of the mapping between model parameters and local gradients, combined with the limited number of observations available to a passive attacker.
 
 The reader may wonder if the superiority of model-based attacks over gradient-based ones also holds for \emph{classification} tasks. Some preliminary experiments we conducted suggest that the relationship is inverted. We advance a partial explanation for this observation.
  For a linear model with binary cross-entropy loss, it can be shown that the model-based AIA \eqref{eq:aia_model_based} on a binary sensitive attribute is equivalent to a simple label-based attack, where the attribute is uniquely reconstructed based on the label. This approach leads to poor performance because the attack relies only on general population characteristics and ignores individual specificities.

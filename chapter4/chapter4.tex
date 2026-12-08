@@ -1168,7 +1168,7 @@ can then be expressed as
     {h_{k+1}-h_k}
     = \sum_{j\in\mathcal{A}}\alpha_j\mathbf{x}_j,
 \end{equation}
-Under Assumption~\ref{ass:grad}, the coefficients remain approximately constant across projection directions when the classification-layer parameters are kept fixed. Suppose now that two distinct inputs $\mathbf{x}_1$ and $\mathbf{x}_2$ remain grouped together in a slice containing no other inputs along two different projection directions $\mathbf{w}_1$ and $\mathbf{w}_2$. Letting $\mathcal{A}=\{1,2\}$, and assuming the denominator in the definition of $\alpha_j$ is nonzero, under the CTP approximation we have
+Under Assumption~\ref{ass:grad}, the coefficients remain constant across projection directions when the classification-layer parameters are kept fixed. Suppose now that two distinct inputs $\mathbf{x}_1$ and $\mathbf{x}_2$ remain grouped together in a slice containing no other inputs along two different projection directions $\mathbf{w}_1$ and $\mathbf{w}_2$. Letting $\mathcal{A}=\{1,2\}$, and assuming the denominator in the definition of $\alpha_j$ is nonzero, under this configuration we have
 \begin{equation}
     \hat{\mathbf{x}}_{\mathcal{A}}(\mathbf{w}_1)
     = \hat{\mathbf{x}}_{\mathcal{A}}(\mathbf{w}_2)
@@ -1312,9 +1312,9 @@ As shown in Figure~\ref{fig:multidir_ctp}, multidirectional CTP successfully rec
 
 In Section~\ref{sec:detectability}, we investigated how VGIA can be modified to reduce the detectability of malicious model parameters while preserving the gradient structure required for reconstruction. Applying similar modifications to CTP is more challenging because its reconstruction procedure imposes additional constraints on the model parameters.
 
-First, CTP relies on Assumption~\ref{ass:grad}, which requires the contribution of each sample to the observed gradients to remain independent of the bias values used during the search. In the original CTP implementation, the server assigns large-magnitude biases to the final classification layer to approximate this condition. Such an unusual parameter configuration can provide a highly detectable signature of the attack.
+First, CTP relies on Assumption~\ref{ass:grad}, which requires the contribution of each sample to the observed gradients to remain independent of the bias values used during the search. In the original CTP implementation, the server assigns large-magnitude biases to the final classification layer to satisfy this condition. Such an unusual parameter configuration can provide a highly detectable signature of the attack.
 
-A second limitation arises from the need to compare gradient observations across communication rounds. Unlike VGIA, CTP requires the sample-dependent coefficients $\alpha_j$ in Equation~\eqref{eq:obs_derivation} to remain approximately constant throughout the search. Consequently, the relevant downstream parameters, from the attacked layer to the final classification layer, must remain fixed or be modified in a way that preserves these coefficients. 
+A second limitation arises from the need to compare gradient observations across communication rounds. Unlike VGIA, CTP requires the sample-dependent coefficients $\alpha_j$ in Equation~\eqref{eq:obs_derivation} to not change throughout the search. Consequently, the relevant downstream parameters, from the attacked layer to the final classification layer, must remain fixed or be modified in a way that preserves these coefficients. 
 
 Therefore, in its current formulation, CTP is generally more detectable than VGIA, as it requires conspicuous modifications to the classification layer and imposes stricter constraints on the evolution of downstream parameters throughout the attack.
 

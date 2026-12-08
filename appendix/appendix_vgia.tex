@@ -446,7 +446,7 @@ In particular, $\eps$ can be arbitrarily smaller than $\eps_{\mathbf w}$ because
 \section{Limitations of CTP with Multiple Projection Directions}
 \label{app:multiple-ctp-directions}
 
-As discussed in Section~\ref{sec:vgia_vs_ctp_verifiability}, agreement between CTP reconstructions obtained along independent projection directions does not necessarily imply successful sample isolation. Under the CTP approximation, the same subset of inputs produces the same weighted combination across projection directions. The corresponding ambiguity can therefore persist whenever multiple inputs remain grouped within the same slice under every direction.
+As discussed in Section~\ref{sec:vgia_vs_ctp_verifiability}, agreement between CTP reconstructions obtained along independent projection directions does not necessarily imply successful sample isolation. Under CTP equal-logit condition, the same subset of inputs produces the same weighted combination across projection directions. The corresponding ambiguity can therefore persist whenever multiple inputs remain grouped within the same slice under every direction.
 
 In the following, we characterize the probability of such an event for a pair of inputs under a fixed hyperplane budget. 
 
@@ -1490,8 +1490,7 @@ certification rules. Rather, the result establishes that
 cross-direction agreement is not, by itself, a mathematically valid
 certificate of individual reconstruction. When the two inputs are the only samples contributing to
 the corresponding slice observations, the same non-singleton
-combination is recovered across all directions under the CTP
-approximation, with probability bounded below by
+combination is recovered across all directions, with probability bounded below by
 \eqref{eq:simple-lower-bound}.
 
 The distinction from VGIA is the nature of the coefficients. In VGIA,

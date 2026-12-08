@@ -146,6 +146,20 @@ Consider training a machine learning model through FedSGD with full-batch update
 respectively for the three distributions above.
 \end{theorem}
 
+\begin{proof}
+By definition of the attack method, a point can only be reconstructed using \eqref{eq:single_input_rec} if it is linearly separated by injecting malicious weights.
+Thus, the number of recovered points is upper-bounded by the number of linearly separable points in the batch $\dataset_{\x}$,  which corresponds to the number of vertices on % the convex hull of $\batch$.
+its convex hull.
+%The expected number of vertices on the convex hull of $\batch$ % 
+This value is bounded by:
+\begin{enumerate}
+    \item $O(B^{(d-1)/(d+1)})$ if $\dataset^{\x}$ is sampled uniformly at random from a unit ball \cite{Raynaud_1970}, or
+    \item $O(\log^{d-1} B)$ if $\dataset^{\x}$ is sampled uniformly at random from the unit hypercube \cite{BentleyKST78}, or
+    \item $O(\log^{(d-1)/2} B)$ if $\dataset^{\x}$ is sampled from a normal distribution with covariance matrix $\mathbf{I}_d$ \cite{Raynaud_1970}.
+\end{enumerate}
+\end{proof}
+
+
 Theorem~\ref{theo:active_bound} shows that, for a fixed input dimension $d$, the expected fraction of reconstructed samples---i.e., the attack success rate---approaches zero asymptotically as the batch size $B$ increases. This result explains the attack performance degradation observed by \citeA{boenischWhenCuriousAbandon2023, ZHANG2023119421} when larger batch sizes are used.
 Furthermore, the theorem highlights a fundamental limitation in low-dimensional settings: the smaller the input dimension~$d$, the lower the success rate. 
 This indicates that while such attacks can succeed in high-dimensional regimes, their effectiveness diminishes substantially when applied to low-dimensional data. Moreover, high-dimensional data often lie on manifolds of much lower intrinsic dimensionality~\cite{NIPS2010_8a1e808b, pope2021the, brown2023verifying}, potentially reducing the success rate of these attacks even further than predicted by Theorem~\ref{theo:active_bound}.
@@ -195,7 +209,7 @@ tested by the attacker, if neuron $i$ is activated by the input $\x_j$ for a giv
 % where $t \in \{1,\dots T\}$ indicates the communication round.
 \end{assumption}
 
-According to Equation~\eqref{eq:aggr_obs}, for a given bias value $b^{a}_{i,k}$, the server observes the client's weight and bias gradients $\g_k = \frac{1}{B}\sum_{j=1}^B\frac{\partial\loss_j}{\partial b_i^a}\x_j$
+According to Equations~\eqref{eq:aggr_obs} and~\eqref{eq:aggr_coeff}, for a given bias value $b^{a}_{i,k}$, the server observes the client's weight and bias gradients $\g_k = \frac{1}{B}\sum_{j=1}^B\frac{\partial\loss_j}{\partial b_i^a}\x_j$
 and $h_k = \frac{1}{B}\sum_{j=1}^B\frac{\partial\loss_j}{\partial b_i^a}$, respectively. Given hyperplanes $\Win_i \x + b^{a}_{i,k} = 0$ and
 $\Win_i \x + b^{a}_{i,k+1} = 0$, the attacker can detect the presence of inputs between them by comparing the corresponding gradient observations. Indeed, if no input lies between the two hyperplanes, the same set of inputs activates neuron~$i$ and, under Assumption~\ref{ass:grad}, their gradient contributions remain unchanged, yielding $\g_k = \g_{k+1}$ and $h_k = h_{k+1}$. Consequently, if $\g_k\neq\g_{k+1}$ or $h_k\neq h_{k+1}$, the server knows that at least one input lies between the two hyperplanes and, by binary search, can progressively isolate individual inputs, provided that their gradient contributions do not cancel during the search and their projections along the direction $(\W_i^{a})^\intercal$ differ by more than a threshold~$\varepsilon$
 (see Appendix~\ref{app:bound_on_rounds} for its configuration rule).
@@ -338,20 +352,28 @@ This ensures that the input-dependent contributions of the logits (l.h.s. of Eq.
 lost during floating-point addition.
 Consequently, the computed classification logits become
 equal across classes and independent of the hyperplane
-positions, yielding approximately uniform softmax probabilities,
+positions, yielding uniform softmax probabilities,
 \[
     \frac{\exp(z_k^L)}{\sum_{c\in\C}\exp(z_c^L)}
-    \approx \frac{1}{|\C|}.
+    = \frac{1}{|\C|}.
 \]
 Thus, for an active attacked-layer neuron $i$,
 \begin{equation}\label{eq:control_grad}
     \frac{\partial{\loss_j}}{\partial{b^{a}_i}}
-    \approx -w_{y_j,i}^{L}
+    = -w_{y_j,i}^{L}
     + \sum_{k\in\C}w_{k,i}^{L}
       \frac{1}{|\C|}.
 \end{equation}
 
-In this way, $\alpha_j$ in Equation~\eqref{eq:obs_derivation} can be artificially set to a non-negligible value without knowledge of the $y_j$.
+Note that, due to the finite range of representable
+floating-point numbers, Equation~\eqref{eq:logit_prec}
+may not admit a solution for arbitrarily large
+classification weights values $\W_L$.
+However, since the attacker knows the bounds on the
+input features and has control over all model parameters,
+he can bound the magnitude of the attacked-layer
+activations and choose the classification weights
+$\W^L$ accordingly to satisfy the condition.
 
 While the reasoning applies to different choices of
 $\W^{L}$, we require
@@ -399,9 +421,10 @@ $\mathbf{v}\in\real^C$, set each row of $\Win$ to
 $\mathbf{w}$ and each column of $\Wout$ to $\mathbf{v}$\;
 Set all entries of $\bout$ to the same sufficiently large value\;
 
-\For{$t\in\mathcal{T}$}{
+\For{$t\in\mathcal{T}$\label{line:ctp_round_loop}}{
     \If{$\intervals=\emptyset$}{
         \Break\;
+        \label{line:ctp_stop_search}
     }
     $\bin \leftarrow
     \mathrm{UpdateHyperplanes}(\intervals,t)$\;
@@ -411,6 +434,7 @@ Set all entries of $\bout$ to the same sufficiently large value\;
     Server receives gradient updates
     $\frac{\partial\loss}{\partial\Win}$
     and $\frac{\partial\loss}{\partial\bin}$\;
+    \label{line:ctp_receive_gradients}
 
     $\obs \leftarrow \obs \cup
     \{(\g_i,h_i,b_i^a)\mid i=1,\ldots,N\}$\;
@@ -418,6 +442,7 @@ Set all entries of $\bout$ to the same sufficiently large value\;
 
     $\obs,\intervals \leftarrow
     \mathrm{UpdateSearchState}(\obs,\varepsilon)$\;
+    \label{line:ctp_search_state_update}
 }
 
 Reconstruct the inputs from consecutive observations
@@ -439,16 +464,19 @@ $\intervals \leftarrow \{\},\;
 \obsnew \leftarrow \{\}$\;
 
 Sort $\obs$ by ascending bias value\;
+\label{line:ctp_sort_observations}
 
 \For{$i=2,\ldots,|\obs|$}{
-    \If{$\g_i\neq\g_{i-1}$ or $h_i\neq h_{i-1}$}{
+    \If{$\g_i\neq\g_{i-1}$ or $h_i\neq h_{i-1}$\label{line:ctp_compare_gradients}}{
         $\obsnew \leftarrow \obsnew \cup
         \{(\g_{i-1},h_{i-1},b_{i-1}^a),
           (\g_i,h_i,b_i^a)\}$\;
+        \label{line:ctp_retain_observations}
 
         \If{$b_i^a-b_{i-1}^a>\varepsilon$}{
             $\intervals \leftarrow \intervals \cup
             \{[b_{i-1}^a,b_i^a]\}$\;
+            \label{line:ctp_retain_interval}
         }
     }
 }
@@ -473,8 +501,10 @@ $\bin\leftarrow\{\}$\;
     l_1+i\frac{u_1-l_1}{N-1}
     \mid i=0,\ldots,N-1
     \right\}$\;
+    \label{line:ctp_initial_biases}
 }{
     Sort $\intervals$ by descending length $(u_k-l_k)$\;
+    \label{line:ctp_sort_intervals}
 
     $q\leftarrow\lfloor N/M\rfloor$,
     $r\leftarrow N\bmod M$\;
@@ -487,6 +517,7 @@ $\bin\leftarrow\{\}$\;
             \left\{
             l_k+i\frac{u_k-l_k}{n_k+1}
             \right\}$\;
+            \label{line:ctp_assign_biases}
         }
     }
 }
@@ -499,13 +530,25 @@ Return $\bin$\;
 
 To evaluate the time complexity of the attack (Algorithm~\ref{algo:parallelattack}), we decompose the operations performed by the server during each attack round, and subsequently analyze the total computational cost. 
 
-At each round, the server first prepares the malicious hyperplanes for the targeted client (Algorithm~\ref{algo:update_hp}). Since the set of search intervals $\intervals$ contains at most $n$ intervals, where $n$ denotes the number of targeted inputs, sorting the intervals and assigning $N$ hyperplane biases requires $\mathcal{O}(n\log n+N)$ operations.\footnote{Each interval retained by Algorithm~\ref{algo:update_search} corresponds to a change in the observed gradients and therefore contains at least one input projection. Consequently, the number of such intervals is at most $n$.} 
+At each round, the server first prepares the malicious hyperplanes for the targeted client (Algorithm~\ref{algo:parallelattack}, line~\ref{line:udpate_hyperplane}). Since the set of search intervals $\intervals$ contains at most $n$ intervals, where $n$ denotes the number of targeted inputs, sorting the intervals (Algorithm~\ref{algo:update_hp}, line~\ref{line:ctp_sort_intervals}) and assigning $N$ hyperplane biases (Algorithm~\ref{algo:update_hp}, lines~\ref{line:ctp_initial_biases} and~\ref{line:ctp_assign_biases}) together require $\mathcal{O}(n\log n+N)$ operations.\footnote{Each interval retained for further search corresponds to a change in the observed gradients and therefore contains at least one input projection. Consequently, the number of such intervals is at most $n$.}
 
-After receiving the gradients from the client, the server adds the $N$ corresponding weight and bias gradient observations to the current set $\mathcal{G}$. Since Algorithm~\ref{algo:update_search} retains at most two observations per interval containing a detectable gradient change, the size of $\mathcal{G}$ becomes at most $2n+N$. To prepare the next-round attack (Algorithm~\ref{algo:update_search}), the server updates the search space by sorting $\mathcal{G}$ and iterating over it to compare consecutive weight and bias gradients $\g_i$ and $h_i$. This step incurs a computational cost of $\mathcal{O}(\max((N+n)\log(N+n), (n+N)d))$.
+After receiving the gradients from the client (Algorithm~\ref{algo:parallelattack}, line~\ref{line:ctp_receive_gradients}), the server adds the $N$ corresponding weight and bias gradient observations to the current set $\mathcal{G}$ (Algorithm~\ref{algo:parallelattack}, line~\ref{line:updatestrip}).
+The search-state update retains the observations associated with both endpoints of each interval exhibiting a gradient change (Algorithm~\ref{algo:update_search}, line~\ref{line:ctp_retain_observations}). Since there are at most $n$ such intervals, at most $2n$ observations are retained from the previous round.
+After adding the new observations, the size of $\mathcal{G}$ is therefore at most $2n+N$.
+To prepare the next-round attack, the server updates the search space.
+Sorting $\mathcal{G}$ according to the bias values (Algorithm~\ref{algo:update_search}, line~\ref{line:ctp_sort_observations}) requires $\mathcal{O}((N+n)\log(N+n))$ operations.
+Comparing consecutive weight and bias gradients $\g_i$ and $h_i$ (Algorithm~\ref{algo:update_search}, line~\ref{line:ctp_compare_gradients}) requires $\mathcal{O}((N+n)d)$ operations.
+Overall, this step incurs a computational cost of $\mathcal{O}((N+n)(\log(N+n)+d))$.
 
-We then analyze the number of rounds $T$ required to isolate all inputs (i.e., achieve full-batch recovery) with high probability. Assuming that the hyperplane $\mathbf{w}$ is drawn from a standard normal distribution and that $N \geq n$, we show that $T$ is $\mathcal{O}(\log \frac{n}{N})$ when the threshold $\epsilon$ is set to $\mathcal{O}(1/n^2)$ (Appendix~\ref{app:bound_on_rounds}).
+We then analyze the number of rounds $T$ required to isolate all inputs (i.e., achieve full-batch recovery) with high probability. Assuming that the hyperplane direction $\mathbf{w}$ is drawn from a standard normal distribution and that $N \geq n$, we show that $T$ is $\mathcal{O}(\max\{1,\log(n^2/N)\})$ when the threshold $\epsilon$ is set to $\mathcal{O}(1/n^2)$ (Appendix~\ref{app:bound_on_rounds}).
 
-The final reconstruction step requires an additional $\mathcal{O}(nd)$ operations (line~12). With hardware optimized for parallel computation, the dimensional dependency on $d$ in the above steps can be effectively mitigated, resulting in a total complexity of  $\mathcal{O}\left(\log\frac{n}{N}((N+n)\log(n+N))\right)$.
+The final reconstruction step (Algorithm~\ref{algo:parallelattack}, line~\ref{line:reconstruction}) requires an additional $\mathcal{O}(nd)$ operations. Combining the computational costs of the different steps, we obtain an overall computational complexity of
+\[
+    \mathcal{O}\left(
+        \max\left\{1,\log\frac{n^2}{N}\right\}
+        (N+n)(\log(N+n)+d)
+    \right).
+\]
 
 \section{Experimental Evaluation}\label{sec:ctp_experiments}
 \subsection{Experimental Setup}
@@ -812,7 +855,7 @@ To evaluate whether our attack extends beyond fully connected architectures, we 
 
  \subsubsection{Attack Runtime and Overhead}
 
-In terms of computational overhead, we evaluate our attack in the most computationally demanding setting—ImageNet with $B=1024$. In this case, the attack requires less than two seconds per round (primarily for lines 9 and 11 in Alg.~\ref{algo:parallelattack}) and under four seconds for the final image reconstruction phase (line 12), using an NVIDIA GeForce RTX 2080 Ti GPU. Since attacks are carried out across consecutive rounds, this additional overhead of approximately two seconds per round is negligible compared to the tens of seconds typically required to transmit the model in a single communication round.
+In terms of computational overhead, we evaluate our attack in the most computationally demanding setting—ImageNet with $B=1024$. In this case, the attack requires less than two seconds per round (primarily for lines~\ref{line:updatestrip} and~\ref{line:ctp_search_state_update} of Algorithm~\ref{algo:parallelattack}) and under four seconds for the final image reconstruction phase (line~\ref{line:reconstruction}), using an NVIDIA GeForce RTX 2080 Ti GPU. Since attacks are carried out across consecutive rounds, this additional overhead of approximately two seconds per round is negligible compared to the tens of seconds typically required to transmit the model in a single communication round.
 
 
 

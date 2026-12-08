@@ -1,20 +1,5 @@
 \chapter{A Hyperplane-based Data Reconstruction Attack in Federated Learning}
 
-\section{Proof of Theorem~\ref{theo:active_bound}}
-\label{sec:proof_convex_hull}
-\begin{proof}
-By definition of the attack method, a point can only be reconstructed using \eqref{eq:single_input_rec} if it is linearly separated by injecting malicious weights.
-Thus, the number of recovered points is upper-bounded by the number of linearly separable points in the batch $\dataset^{\x}$,  which corresponds to the number of vertices on % the convex hull of $\batch$.
-its convex hull.
-%The expected number of vertices on the convex hull of $\batch$ % 
-This value is bounded by:
-\begin{enumerate}
-    \item $O(B^{(d-1)/(d+1)})$ if $\dataset^{\x}$ is sampled uniformly at random from a unit ball \cite{Raynaud_1970}, or
-    \item $O(\log^{d-1} B)$ if $\dataset^{\x}$ is sampled uniformly at random from the unit hypercube \cite{BentleyKST78}, or
-    \item $O(\log^{(d-1)/2} B)$ if $\dataset^{\x}$ is sampled from a normal distribution with covariance matrix $\mathbf{I}_d$ \cite{Raynaud_1970}.
-\end{enumerate}
-\end{proof}
-
 
 \section{Partial derivative with respect to the bias}
 \label{app:partial_derivative}
@@ -182,7 +167,7 @@ Hence, by selecting $\varepsilon=\sqrt{2\pi}\frac{\Delta}{B^2}\delta$, all the p
 with probability at least $1-\delta$.
 
 \section{Attacks Configuration}\label{app:model_init}
-In our attacks, we used the same initialization strategies for ImageNet and HARUS. Each row of the input weights $\Win$ is initialized with identical values drawn from a normal distribution $\Win_i \sim\mathcal{N}(0, 10^{-2})$, while classification weights' column values are drawn from $\W_i^{(2)} \sim \mathcal{N}(0, 10^{-2})$. However, the choice of the distribution does not represent a limiting factor, and different distribution can be employed. The classification bias values $\bout_i$ are set to $10^{25}$. We chose a large value for the classification bias according to \eqref{eq:control_grad}. We did not select a specific value for $\varepsilon$, instead, we iteratively selected as many bias values as were compatible with the number of communication rounds $T$ available to the attacker. Consequently, a total of $NT$ bias values were selected following Algorithm~\ref{algo:update_hp}.
+In our attacks, we used the same initialization strategies for ImageNet and HARUS. Each row of the input weights $\Win$ is initialized with identical values drawn from a normal distribution $\Win_i \sim\mathcal{N}(0, 10^{-2})$, while classification weights' column values are drawn from $\W_i^{(2)} \sim \mathcal{N}(0, 10^{-2})$. However, the choice of the distribution does not represent a limiting factor, and different distribution can be employed. The classification bias values $\bout_i$ are set to $10^{25}$. We chose a large value for the classification bias according to \eqref{eq:logit_prec}. We did not select a specific value for $\varepsilon$, instead, we iteratively selected as many bias values as were compatible with the number of communication rounds $T$ available to the attacker. Consequently, a total of $NT$ bias values were selected following Algorithm~\ref{algo:update_hp}.
 
 
 To test the CAH attack, we draw the weights $\Win \sim \mathcal{N}(0, \frac{1}{2})$ and set the scaling factor $s=0.99$ for ImageNet experiments, following the setup described in \citeA{boenischWhenCuriousAbandon2023}. For experiments on HARUS, we draw the input weights from a normal distribution $\Win \sim \mathcal{N}(0, 1)$ and select $s=0.97$ after a tuning process. For the CIFAR-10 experiments, we set the CAH scaling factor to $s=0.95$, following the configuration proposed in~\citeA{boenischWhenCuriousAbandon2023}.

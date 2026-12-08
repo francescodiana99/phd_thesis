@@ -179,7 +179,7 @@
 \begin{theorem}
 Consider training a least squares regression through FedAvg (Algorithm~\ref{algo:fedavg}) with batch size $B$ and local epochs $E$. Assume that 
 \begin{enumerate}
-    \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$ equal to the number of features plus one;\footnote{Remember that a client's design matrix has a number of rows equal to the input features of the samples in the client's local training dataset.}
+    \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$, where $d$ is the number of input features plus one;\footnote{The design matrix contains one column for each input feature and an additional column of ones to account for the intercept.}
     \item the components of the stochastic (mini-batch) gradient are distributed as sub-Gaussian random variables with variance proxy $\sigma^2$, i.e.,
     \[
         \E\!\left[\exp\!\left(\frac{\ei[i]}{\sigma^2}\right)\right]
@@ -307,7 +307,7 @@ We are going now to consider that each row is estimated through a disjoint set o
 \end{equation}
 \end{proof}
 
-\subsubsection{About the Eigenvalues of the Matrix W.}
+\subsubsection{About the Eigenvalues of the Matrix W}\label{app:eigenvalues_W}
 
 $\H=\x_u^{T} \x_u$ is diagonalizable, i.e., $\H=\mathbf{U} \Lambda \mathbf{U}^{T}$ with $\mathbf{U}$ an orthonormal matrix and $\Lambda$ a diagonal one. After some calculations
 $$
@@ -529,50 +529,13 @@ We evaluate the performance of active attacks under different numbers of active 
 
 
 
-\subsection{Defense}
+\subsection{Hyperparameters for DP-SGD}
 \label{app:defense}
-To mitigate privacy leakage, we apply a federated version of DP-SGD~\cite{Abadi_dp}, which provides ($\epsilon, \delta$) sample-level differential privacy guarantees~\cite{Dwork, slDP}. More precisely, the clients clip and add Gaussian noises to their gradients in FL.  We used Opacus~\cite{Opacus} to incorporate a $(1,1\cdot10^{-5})$-differentially private defense on Income-L and Medical datasets, and $(1,1\cdot10^{-6})$-differentially private defense on Income-A.
-All attacks are targeted at a randomly chosen single client. Other experimental settings are consistent with those used in the neural network experiments. 
 
-\paragraph{Hyperparameters for defense}
 We adjust the clipping norm for each dataset and select the one that yields the lowest validation loss in the final global model.
 For Income-L and Income-A datasets, the clipping norm is tuned over the set $\{1\cdot 10^6, 3\cdot 10^6, 5 \cdot 10^6, 7\cdot 10^6, 9\cdot 10^6, 1\cdot 10^7, 3\cdot 10^7, 5 \cdot 10^7\}$. For Medical dataset, the clipping norm is tuned over the set $\{5 \cdot 10^5, 7\cdot 10^5, 9\cdot 10^5, 1\cdot 10^6, 3\cdot 10^6, 5 \cdot 10^6, 7\cdot 10^6, 9\cdot 10^6\}$.
 
 %Clients train a neural network with a single hidden layer of 128 neurons using the ReLU activation function. The FedAvg protocol is employed with 1 local epoch, batch size 32 for 100 communication rounds.
 %Hyperparameter tuning details for both training and attacks can be found in Appendix~\ref{app:hyperparameters}. 
 
-\begin{table}[H]
-    \centering
-    \small
-    \setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.08}
-    \begin{tabular}{@{}lccc@{}}
-        \toprule
-        \textbf{Attack} & \multicolumn{3}{c}{\textbf{Dataset}} \\
-        \cmidrule(l){2-4}
-        & \textbf{Income-L} & \textbf{Income-A} & \textbf{Medical} \\
-        \midrule
-        \multicolumn{4}{@{}l}{\textbf{Passive}} \\
-        \quad Grad     & $59.34 \pm 3.58$          & $50.52 \pm 2.49$          & $63.51 \pm 6.63$ \\
-        \quad Grad-w-O & $\mathbf{77.67} \pm 1.01$ & $53.83 \pm 0.19$          & $91.09 \pm 0.08$ \\
-        \quad Ours     & $48.69 \pm 4.03$          & $\mathbf{58.08} \pm 0.11$ & $\mathbf{94.19} \pm 0.23$ \\
-        \midrule
-        \multicolumn{4}{@{}l}{\textbf{Active (10 rounds)}} \\
-        \quad Grad     & $59.34 \pm 3.58$          & $50.52 \pm 2.49$          & $63.51 \pm 6.63$ \\
-        \quad Grad-w-O & $\mathbf{77.67} \pm 1.01$ & $54.42 \pm 2.77$          & $91.09 \pm 0.08$ \\
-        \quad Ours     & $62.04 \pm 3.16$          & $\mathbf{57.60} \pm 0.85$ & $\mathbf{93.96} \pm 0.41$ \\
-        \midrule
-        \multicolumn{4}{@{}l}{\textbf{Active (50 rounds)}} \\
-        \quad Grad     & $59.34 \pm 3.58$          & $50.52 \pm 2.49$          & $63.51 \pm 6.63$ \\
-        \quad Grad-w-O & $\mathbf{77.67} \pm 1.01$ & $54.42 \pm 2.77$          & $91.09 \pm 0.08$ \\
-        \quad Ours     & $71.37 \pm 1.86$          & $\mathbf{57.25} \pm 0.86$ & $\mathbf{94.30} \pm 0.08$ \\
-        \midrule
-        Model-w-O      & $79.33 \pm 1.11$          & $58.53 \pm 0.61$          & $94.30 \pm 0.08$ \\
-        \bottomrule
-    \end{tabular}
-    \caption{The AIA accuracy over one (random chosen) targeted client's local dataset evaluated under both honest-but-curious (passive) and malicious (active) adversaries across Income L, Income-A and Medical FL datasets. The standard deviation is evaluated over three FL training runs. All clients train a neural network through a federated version of DP-SGD with 1 local epoch and batch size 32, providing ($\epsilon=1$, $\delta=1\cdot 10^{-5}$) sample level differential privacy for every client on Medical and Income-L, and ($\epsilon=1$, $\delta=1\cdot 10^{-6}$) sample level differential privacy on Income-A.}
-    \label{tab:dp_32}
-\end{table}
 
-Table~\ref{tab:dp_32} presents the results with both active and honest-but-curious adversaries. 
-Our passive attacks significantly outperform Grad baselines on Income-A and Medical datasets, achieving over 30 and 8 percentage point improvements on Income-A and Medical datasets, respectively. Furthermore, our attacks improve also Grad-w-O baseline by 4 percentage points on Income-A and 3 percentage points on Medical. Surprisingly, passive gradient-based attacks demonstrate better performance than Ours on Income-L, despite having near-zero cosine similarity. This observation suggest that cosine similarity may not be a suitable metric for gradient-based attacks' optimization. Moving to the active adversary, our attacks exhibit minimal performance changes between rounds 10 and 50 on Income-A and Medical datasets, as they approach the empirical optimal performance achievable by Model-w-O. Conversely, on Income-L, where performance margins are larger, our attack surpass Grad by 3 and 12 percentage points after 10 and 50 active rounds, respectively, with potential for further optimization to match the optimal local model performance.
