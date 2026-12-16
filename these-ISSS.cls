@@ -1528,7 +1528,7 @@
 			\newcommand\mainmatter{%
 				\addtocounter{@front}{\value{page}}
 				\immediate\write\@auxout{%
-					\string\newlabel{last@page@front}{{}{\roman{@front}}{}{}{}}}
+					\string\newlabel{last@page@front}{{}{\roman{@front}}{}{page.\roman{@front}}{}}}
 				\setcounter{chapter}{0}
 				\@intablesfalse
 				\@mainmattertrue

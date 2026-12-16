@@ -108,8 +108,10 @@ where
 \end{equation}
 As before, the sums implicitly consider only neurons belonging to active computational paths for $\x_j$.
 
-
-Equation~\eqref{eq:dl_db_general} shows that the gradient with respect to the bias of an attacked neuron is obtained by propagating the classification gradient backward through all subsequent layers. As long as the activation pattern of the intermediate ReLU layers is preserved across the attack rounds, the corresponding active paths remain unchanged. By assigning identical random values to the columns of the intermediate weight matrices $\W^{(2)},\ldots,\W^{(L-1)}$, the attacker can then preserve the symmetry of the downstream gradient contributions across the attacked neurons, maintaining the gradient-control mechanism required by the parallel search.
+Equation~\eqref{eq:dl_db_general} shows that the gradient with respect to the bias of an attacked neuron is obtained by propagating the classification gradient backward through all subsequent layers.
+To preserve the gradient contributions of individual samples across attack rounds, the attacker keeps the parameters of all subsequent layers fixed throughout the search.
+This alone is not sufficient, as the activation patterns of the intermediate ReLU layers must also be preserved to ensure that the corresponding active computational paths remain unchanged.
+By assigning identical random values to the columns of the intermediate weight matrices $\W^{(2)},\ldots,\W^{(L-1)}$, the attacker can then preserve the symmetry of the downstream gradient contributions across the attacked neurons, maintaining the gradient-control mechanism required by the parallel search.
 
 \section{Bound on the Number of Rounds} \label{app:bound_on_rounds}
 For full-batch updates, $B=n$. Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq B$.
@@ -166,13 +168,13 @@ Hence, by selecting $\varepsilon=\sqrt{2\pi}\frac{\Delta}{B^2}\delta$, all the p
 \end{equation}
 with probability at least $1-\delta$.
 
-\section{Attacks Configuration}\label{app:model_init}
-In our attacks, we used the same initialization strategies for ImageNet and HARUS. Each row of the input weights $\Win$ is initialized with identical values drawn from a normal distribution $\Win_i \sim\mathcal{N}(0, 10^{-2})$, while classification weights' column values are drawn from $\W_i^{(2)} \sim \mathcal{N}(0, 10^{-2})$. However, the choice of the distribution does not represent a limiting factor, and different distribution can be employed. The classification bias values $\bout_i$ are set to $10^{25}$. We chose a large value for the classification bias according to \eqref{eq:logit_prec}. We did not select a specific value for $\varepsilon$, instead, we iteratively selected as many bias values as were compatible with the number of communication rounds $T$ available to the attacker. Consequently, a total of $NT$ bias values were selected following Algorithm~\ref{algo:update_hp}.
+\section{Attack Configuration}\label{app:model_init}
+In our attacks, we used the same initialization strategies for ImageNet and HARUS. Each row of the input weights $\Win$ is initialized with identical values drawn from a normal distribution $\Win_i \sim\mathcal{N}(0, 10^{-2})$, while classification weights' column values are drawn from $\W_i^{(2)} \sim \mathcal{N}(0, 10^{-2})$. However, the choice of the distribution does not represent a limiting factor, and a different distribution can be employed. The classification bias values $\bout_i$ are set to $10^{25}$. We chose a large value for the classification bias according to \eqref{eq:logit_prec}. We did not select a specific value for $\varepsilon$. Instead, we iteratively selected as many bias values as were compatible with the number of communication rounds $T$ available to the attacker. Consequently, a total of $NT$ bias values were selected following Algorithm~\ref{algo:update_hp}.
 
 
 To test the CAH attack, we draw the weights $\Win \sim \mathcal{N}(0, \frac{1}{2})$ and set the scaling factor $s=0.99$ for ImageNet experiments, following the setup described in \citeA{boenischWhenCuriousAbandon2023}. For experiments on HARUS, we draw the input weights from a normal distribution $\Win \sim \mathcal{N}(0, 1)$ and select $s=0.97$ after a tuning process. For the CIFAR-10 experiments, we set the CAH scaling factor to $s=0.95$, following the configuration proposed in~\citeA{boenischWhenCuriousAbandon2023}.
 
-To minimize reconstruction errors arising from numerical inaccuracy, the results in the main paper are obtained using double precision. However, additional single precision experiments are presented in Appendix.~\ref{app:add_res_ctp}.
+To minimize reconstruction errors arising from numerical inaccuracy, the results in the main chapter are obtained using double precision. However, additional single-precision experiments are presented in Appendix~\ref{app:add_res_ctp}.
 
 
 \section{Effect of Multiple Local Steps}
@@ -222,7 +224,7 @@ Figure~\ref{fig:noise_effect} reports the reconstruction performance for differe
 
 \label{app:add_res_ctp}
 
-The experiments in the main chapter are performed using double-precision to minimize numerical errors when comparing gradient observations. To evaluate whether the attack relies on this increased numerical precision, we additionally repeat representative experiments using single-precision arithmetic on HARUS and ImageNet, as well as on the convolutional architecture evaluated on CIFAR-10.
+The experiments in the main chapter are performed using double precision to minimize numerical errors when comparing gradient observations. To evaluate whether the attack relies on this increased numerical precision, we additionally repeat representative experiments using single-precision arithmetic on HARUS and ImageNet, as well as on the convolutional architecture evaluated on CIFAR-10.
 
 Tables~\ref{tab:harus_sp} and~\ref{tab:imagenet_sp} report the results for HARUS and ImageNet, respectively. Overall, the reconstruction performance remains comparable to that obtained in double precision. On HARUS, the attack perfectly reconstructs batches of up to $256$ samples after only $5$ communication rounds and progressively recovers increasingly large batches as additional rounds become available. After $50$ rounds, it reconstructs $99.90\%$ of a batch containing $4096$ samples. Similarly, on ImageNet, the attack achieves complete reconstruction for batches of up to $512$ samples and reconstructs $99.71\%$ of a batch containing $1024$ images after $10$ rounds.
 

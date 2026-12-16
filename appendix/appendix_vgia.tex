@@ -2070,7 +2070,7 @@ of gradient factorization throughout local training.
 
 \subsection{Additional Experimental Results}\label{app:fedavg_double_prec_res}
 
-Tables~\ref{tab:fedavg_harus_rmse01} and~\ref{tab:fedavg_king_county_rmse01} provide additional evidence of VGIA's effectiveness under FedAvg. Consistent with the results reported in~\ref{sec:fedavg_vgia_exp}, VGIA substantially outperforms CTP across all evaluated configurations, both in the number of correctly reconstructed samples and in reconstruction accuracy. However, robustness to local optimization varies across datasets. While VGIA maintains relatively low reconstruction error rates on HARUS, its verification reliability deteriorates more substantially on King County Housing as the number of local optimization steps increases.
+Tables~\ref{tab:fedavg_harus_rmse01} and~\ref{tab:fedavg_king_county_rmse01} provide additional evidence of VGIA's effectiveness under FedAvg. Consistent with the results reported in Section~\ref{sec:fedavg_vgia_exp}, VGIA substantially outperforms CTP across all evaluated configurations, both in the number of correctly reconstructed samples and in reconstruction accuracy. However, robustness to local optimization varies across datasets. While VGIA maintains relatively low reconstruction error rates on HARUS, its verification reliability deteriorates more substantially on King County Housing as the number of local optimization steps increases.
 
 \begin{table}[t]
     \centering
@@ -2864,7 +2864,8 @@ Example & Sample & AGEP & SCHL & WKHP & SEX & COW & MAR & RELP & RAC1P & ST \\
 \centering
 \small
 \caption{First five features of samples reconstructed from a HARUS batch of $B=2048$ records.}
-\begin{tabular}{llrrrrr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
 \toprule
 Example & Sample &
 \texttt{tBody-mean-X} &
@@ -2885,7 +2886,7 @@ Example & Sample &
 4 & Rec. & 0.25 & -0.026  & -0.21  &  0.66 &  0.55 \\
 4 & True      & 0.25 & -0.026  & -0.21  &  0.66 &  0.55 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \label{tab:harus-reconstructed-originals}
 \end{table}
 
@@ -2894,7 +2895,8 @@ Example & Sample &
 \caption{Reconstruction examples from a batch of 2048 samples from the King County Housing dataset. The table shows 8 of the 18 features of the dataset.}
 
 \small
-\begin{tabular}{llrrrrrrrr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
 \toprule
 Example & Sample & Bedrooms & Bathrooms & Sqft living & Condition & Grade & Sqft above & Sqft basement & Year built \\
 \midrule
@@ -2910,6 +2912,6 @@ Example & Sample & Bedrooms & Bathrooms & Sqft living & Condition & Grade & Sqft
 4 & Rec. & 5 & 2.50 & 3490 & 4 & 9  & 1840 & 1650 & 1958 \\
 4 & True      & 5 & 2.50 & 3490 & 4 & 9  & 1840 & 1650 & 1958 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \label{tab:king-county-reconstructed-originals}
 \end{table}

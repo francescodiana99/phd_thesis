@@ -8,7 +8,7 @@ The preceding chapter demonstrated that a malicious server can exploit the geome
 To address these limitations, we introduced a Verifiable Gradient Inversion Attack (VGIA), an analytical attack that enables a malicious server to certify the isolation of individual records from aggregated gradients. Building on the hyperplane-based geometric approach developed in the previous chapter, VGIA introduces an algebraic subspace test that determines whether a region delimited by parallel hyperplanes contains exactly one input. 
 Unlike CTP, which relies on a user-chosen threshold $\varepsilon$ to terminate the refinement of non-empty regions, VGIA can identify regions whose samples have already been isolated and exclude them from further exploration, adapting the search to the actual distribution of the client's data.
 
-Experiments on image and tabular datasets, covering both regression and classification tasks, demonstrate high reconstruction rates under large-batch aggregation, including regimes where previous methods fail or cannot reliably assess reconstruction fidelity. VGIA also reduces the number of communication rounds required compared with CTP, while allowing the server to automatically distinguish certified reconstructions from unresolved candidates. 
+Experiments on image and tabular datasets, covering both regression and classification tasks, demonstrate high reconstruction rates under large-batch aggregation, including regimes where previous methods fail or cannot reliably assess reconstruction fidelity. VGIA also reduces the number of communication rounds required to achieve complete recovery compared with CTP, while allowing the server to automatically distinguish certified reconstructions from unresolved candidates.
 
 
 \section{Motivation}
@@ -130,11 +130,11 @@ To recall the underlying mechanism, consider a model whose first (attacked) laye
 \[
 z_i^a = \mathrm{ReLU}\!\left(\W_i^a \x + b_i^a\right),
 \]
-where $\x \in \mathbb{R}^d$ denotes the input to the attacked layer. As shown in Equation~\ref{eq:aggr_obs}, the attacker can retrieve a linear combination of the batch inputs, where only samples that activate neuron $i$ have a nonzero coefficient $\alpha_j$, and therefore contribute to $\o_i$. Disentangling individual samples from the aggregate $\o_i$ is the central challenge in analytic gradient inversion.
+where $\x \in \mathbb{R}^d$ denotes the input to the attacked layer. As shown in Equations~\eqref{eq:obs_derivation} and~\eqref{eq:alpha_derivation}, the attacker can retrieve a linear combination of the batch inputs, where only samples that activate neuron $i$ have a nonzero coefficient $\alpha_j$, and therefore contribute to $\o_i$. Disentangling individual samples from the aggregate $\o_i$ is the central challenge in analytic gradient inversion.
 
 To address the limitations of existing reconstruction attacks, the previous chapter introduced a geometric interpretation of ReLU-based leakage, detailed in Section~\ref{sec:limit}, which motivated the CTP attack presented in Section~\ref{sec:our_attack}. By interpreting ReLU activation boundaries as hyperplanes, CTP progressively partitions the input space into slices, identifies regions containing client inputs, and reconstructs individual samples from their gradient contributions.
 
-CTP can identify empty slices and discard them from subsequent queries, but it cannot determine whether a non-empty slice contains a single sample or multiple samples. As a result, every non-empty slice is recursively bisected until its width falls below a user-defined threshold \(\varepsilon\). This stopping criterion introduces two limitations. First, if two inputs have projections along the normal direction of \(\W_i^a\) that differ by less than \(\varepsilon\), CTP may terminate before separating them, leading to an incorrect reconstruction. Second, setting \(\varepsilon\) unnecessarily small increases the number of communication rounds, since the attack continues refining slices that may already contain a single sample. Figure~\ref{fig:ctp_ok} illustrates a successful case in which CTP recovers three inputs after 6 rounds, using 3 hyperplanes per round and 18 hyperplanes in total. Figure~\ref{fig:ctp_miss}, instead, illustrates a failure case in which two inputs remain within the same \(\varepsilon\)-wide slice and cannot be separated. Under a realistic blind threat model, the adversary does not know the distances between sample projections in advance and therefore cannot select \(\varepsilon\) reliably.
+CTP can identify empty slices and discard them from subsequent queries (Algorithm~\ref{algo:update_search}), but it cannot determine whether a non-empty slice contains a single sample or multiple samples. As a result, every non-empty slice is recursively bisected until its width falls below a user-defined threshold \(\varepsilon\). This stopping criterion introduces two limitations. First, if two inputs have projections along the normal direction of \(\W_i^a\) that differ by less than \(\varepsilon\), CTP may terminate before separating them, leading to an incorrect reconstruction. Second, setting \(\varepsilon\) unnecessarily small increases the number of communication rounds, since the attack continues refining slices that may already contain a single sample. Figure~\ref{fig:ctp_ok} illustrates a successful case in which CTP recovers three inputs after 6 rounds, using 3 hyperplanes per round and 18 hyperplanes in total. Figure~\ref{fig:ctp_miss}, instead, illustrates a failure case in which two inputs remain within the same \(\varepsilon\)-wide slice and cannot be separated. Under a realistic blind threat model, the adversary does not know the distances between sample projections in advance and therefore cannot select \(\varepsilon\) reliably.
 
 
 \begin{figure}[tb]
@@ -165,25 +165,24 @@ Figure~\ref{fig:new_ok} illustrates that, by correctly identifying slices that c
 
 We first present VGIA for an $L$-layer fully connected neural network with a single scalar output and ReLU activations. In this setting, the attacked first layer is parameterized by weights $\W^a \in \real^{N\times d}$ and biases $\b^a \in \real^N$, and is followed by a ReLU activation. The last layer is parameterized by weights $\W^L \in \real^{1 \times M}$ and bias $b^{L} \in \real$, where $M$ denotes the number of neurons in layer $L-1$.
 
-Then, we extend the attack to multidimensional outputs, including multiclass classification tasks, in Section~\ref{sec:multiclass_vgia}. We also investigate the applicability of VGIA beyond the assumptions underlying its theoretical guarantees. Section~\ref{sec:fedavg_vgia_exp} covers FedAvg, and Appendix~\ref{app:silu_gelu} covers smooth activation functions such as SiLU and GELU. In both settings, the verification test becomes approximate but remains a principled criterion for assessing successful isolation. Furthermore, in Section~\ref{sec:scalemia_comparison}, we demonstrate how VGIA can be applied to ResNets and ViTs. In these architectures, the verification mechanism operates on intermediate representations, while the recovery of the original inputs relies on a decoder, as in~\citeA{shiScaleMIAScalableModel2025}.
+We then extend the attack to multidimensional outputs, including multiclass classification tasks, in Section~\ref{sec:multiclass_vgia}. In Section~\ref{sec:carrier_construction}, we introduce alternative model modifications aimed at reducing attack detectability. Section~\ref{sec:scalemia_comparison} demonstrates how VGIA can be applied to ResNets and ViTs, where the verification mechanism operates on intermediate representations and the recovery of the original inputs relies on a decoder, as in~\citeA{shiScaleMIAScalableModel2025}. We also investigate the applicability of VGIA beyond the assumptions underlying its theoretical guarantees, considering FedAvg in Section~\ref{sec:fedavg_vgia_exp} and smooth activation functions such as SiLU and GELU in Appendix~\ref{app:silu_gelu}. In both settings, the verification test becomes approximate but remains a principled criterion for assessing successful isolation.
 
 
-
-
-\subsubsection{Verifiable Isolation}
+\subsubsection{Verifiable Isolation}\label{sec:verifiable_isolation}
 The first step of our attack is to extract the contribution of the inputs lying between two consecutive hyperplanes.
 
 Within a single round, the attacker can test multiple parallel hyperplanes with normal vector $\mathbf w$ by targeting different neurons and setting their weight vectors to $\mathbf w$ (e.g., $\W_i^a=\W_{i'}^a=\mathbf w$ for two targeted neurons $i$ and $i'$), while assigning the corresponding neurons different biases (so $b_i^a \neq b_{i'}^a$). For simplicity, we assume that all neurons in the layer are targeted.
 
 
-Following the notation of Chapter~\ref{chap:ctp}, where the aggregated weight and bias gradients are denoted by $\g_k$ and $h_k$ in Equations~\eqref{eq:aggr_obs} and~\eqref{eq:aggr_coeff}, respectively, we denote the weight-gradient observation for neuron $i$ by $\g_i$.
+Following the notation introduced in Chapter~\ref{chap:ctp},  we denote by $\g_i$ the aggregated weight gradient of neuron $i$, which, following Equation~\eqref{eq:aggr_obs}, can be expressed as
 \begin{align}
-    \g_i &\coloneqq \frac{\partial \loss}{\partial \W_i^a} = \frac{1}{B} \sum_{j=1}^B \frac{\partial \loss_j}{\partial z_{i}^a}\, \x_j\, \indicator_{z_{i,j}^a>0} = \frac{1}{B} \sum_{j \in \mathcal{A}_i} \frac{\partial \loss_j}{\partial z_{i}^a}\, \x_j
+    \g_i &\coloneqq \frac{\partial \loss}{\partial \W_i^a} = \frac{1}{B} \sum_{j=1}^B \frac{\partial \loss_j}{\partial b_{i}^a}\, \x_j\, =\frac{1}{B} \sum_{j=1}^B \frac{\partial \loss_j}{\partial z_{i}^a}\, \x_j\, \indicator_{z_{i,j}^a>0} \notag\\
+    &= \frac{1}{B} \sum_{j \in \mathcal{A}_i} \frac{\partial \loss_j}{\partial z_{i}^a}\, \x_j
     =\frac{1}{B} \sum_{j \in \mathcal{A}_i}
     \frac{\partial \loss_j}{\partial z^L}\frac{\partial z^L}{\partial z_i^a}\x_j, \label{eq:weight_gradient}
 \end{align}
 
-where the indicator function $\indicator_{z_{i,j}^a>0}$ specifies whether neuron $i$ is activated by sample $\x_j$, $B$ is the batch size, and $\mathcal{A}_i = \{j \in [B] \mid \W_i^a \x_j + b_i^a > 0\}$ denotes the set of indices that activate neuron $i$. The corresponding bias-gradient observation is denoted by $h_i = \frac{\partial \loss}{\partial b_i^a}$, in line with Chapter~\ref{chap:ctp}.
+where the indicator function $\indicator_{z_{i,j}^a>0}$ specifies whether neuron $i$ is activated by sample $\x_j$, $B$ is the batch size, and $\mathcal{A}_i = \{j \in [B] \mid \W_i^a \x_j + b_i^a > 0\}$ denotes the set of indices that activate neuron $i$.
 
 In general, the partial derivative $\frac{\partial z^L}{\partial z_i^a}$  
 %from the network output to neuron $i$ in layer $a$ 
@@ -205,7 +204,11 @@ Dividing~\eqref{eq:weight_gradient} by the constant $g_i$ and subtracting it fro
     \frac{\partial \loss_j}{\partial z^{L}} \x_j \label{eq:hp_diff}.
 \end{align}
 
-This quantity is computable by the server, which observes the client gradient and knows the constants $g_i$ and $g_{i+1}$. The rescaling is essential to the construction because it removes the architecture-dependent factors from the gradient observations. Consequently, when the rescaled gradients of two consecutive neurons are subtracted, the contributions of samples activating both neurons cancel exactly in~\eqref{eq:hp_diff}, leaving only the contribution of samples located between the corresponding hyperplanes. Without rescaling, the factors $g_i$ and $g_{i+1}$ would generally differ, preventing this cancellation and leaving residual contributions from samples in $\mathcal{A}_i$.
+This quantity is computable by the server, which observes the client gradient and knows the constants $g_i$ and $g_{i+1}$. In the previous chapter, the cancellation of gradient contributions in Equation~\eqref{eq:ctp_weight_diff} is ensured by using identical columns in the weight matrix $\W^L$. The rescaling in~\eqref{eq:hp_diff} relaxes this constraint, allowing for more general weight configurations. Without rescaling, the neuron-dependent factors $g_i$ and $g_{i+1}$ would generally differ, preventing the cancellation of the contributions from samples in $\mathcal{A}_i$. Removing these factors ensures that only the contributions of samples located between the corresponding hyperplanes remain.
+
+Furthermore, while in CTP the server keeps the downstream parameters fixed across attack rounds to ensure that gradient observations from different rounds can be compared, the construction in~\eqref{eq:hp_diff} allows these parameters to vary across rounds, since the contributions of samples outside the slice cancel out.
+
+% This quantity is computable by the server, which observes the client gradient and knows the constants $g_i$ and $g_{i+1}$. The rescaling is essential to the construction because it removes the architecture-dependent factors from the gradient observations. Consequently, when the rescaled gradients of two consecutive neurons are subtracted, the contributions of samples activating both neurons cancel exactly in~\eqref{eq:hp_diff}, leaving only the contribution of samples located between the corresponding hyperplanes. Without rescaling, the factors $g_i$ and $g_{i+1}$ would generally differ, preventing this cancellation and leaving residual contributions from samples in $\mathcal{A}_i$.
 
 The resulting slice vector therefore directly indicates whether the interval between the two hyperplanes contains any data. If $\mathcal{A}_i$ coincides with $\mathcal{A}_{i+1}$, no sample lies in the interval and the corresponding slice vector is zero. The server can discard such empty slices and, in subsequent rounds, place new hyperplanes only within intervals associated with nonempty slice vectors. In this way, the attack progressively prunes empty regions of the search space and concentrates its queries on intervals that contain client samples.
 
@@ -251,11 +254,8 @@ most $q-1$ inputs.
 
 Proposition~\ref{prop:sample_isolation} provides the criterion used by VGIA to decide whether a slice has been fully resolved. If the span condition holds, each non-empty induced sub-slice contains a single input and can be reconstructed as described below. If the condition does not hold, the slice remains unresolved and is further refined in subsequent rounds.
 
-Figure~\ref{fig:vgia_isolation_sequence} illustrates the verification mechanism of Proposition~\ref{prop:sample_isolation} over three consecutive attack rounds. As long as the two inputs remain within the same sub-slice, the span condition is not satisfied, indicating that further refinement is necessary. Once the inputs are separated into distinct sub-slices, the span condition holds, allowing the attacker to certify successful isolation.
+Figure~\ref{fig:vgia_isolation_sequence} illustrates the verification mechanism of Proposition~\ref{prop:sample_isolation} over three consecutive attack rounds. Figure~\ref{fig:vgia_isolation_sequence}(a) shows the initial observation. As long as the two inputs remain within the same sub-slice, as in Figure~\ref{fig:vgia_isolation_sequence}(b), the span condition is almost surely not satisfied, indicating that further refinement is necessary. Once the inputs are separated into distinct sub-slices, as in Figure~\ref{fig:vgia_isolation_sequence}(c), the span condition holds, allowing the attacker to certify successful isolation.
 
-Figure~\ref{fig:vgia_isolation_sequence} illustrates the search process over three
-consecutive rounds, separating the geometry of the queried slices from the
-subspace test performed on the observed gradients.
 \begin{figure}[!htbp]
     \centering
     \resizebox{\linewidth}{!}{\input{assets/chapter_4/search_example/isolation_verification_tikz.tex}}
@@ -278,7 +278,7 @@ Once an isolated slice has been identified, the attacker can recover the corresp
 $\slice_k^{t+1} = \beta_j^{t+1}\x_j$, where
 $\beta_j^{t+1} \coloneqq \frac{1}{B}\frac{\partial \loss_j}{\partial z^{L}}$.
 Recovering $\x_j$ therefore only requires estimating the scalar $\beta_j^{t+1}$.
-This coefficient can be obtained from the gradients with respect to the attacked-layer biases. Expanding $\frac{\partial \loss}{\partial b_i^a}$ as in~\eqref{eq:weight_gradient} and applying the same rescaling and subtraction as in~\eqref{eq:hp_diff} gives
+This coefficient can be obtained from the gradients with respect to the attacked-layer biases. Expanding $\frac{\partial \loss}{\partial b_i^a}$ as in~\eqref{eq:aggr_coeff} and applying the same rescaling and subtraction as in~\eqref{eq:hp_diff} gives
 \begin{equation}
 \frac{\frac{\partial \loss}{\partial b_{i+1}^a}}{g_{i+1}}
 -
@@ -344,7 +344,7 @@ By progressively removing empty and certified slices from the search space, VGIA
 
 \paragraph{Numerical Span-Membership Test}
 \label{sec:span_membership}
-In practice, the span-membership condition used by \textsc{CheckIsolation} (Algorithm~\ref{algo:check_isolation}) is evaluated by comparing a relative projection residual against a numerical tolerance. Consider a non-empty slice at round $t$ with slice vector $\slice_k^t$ and the corresponding refined slice vectors $\slice_k^{t+1},\ldots,\slice_{k+q-2}^{t+1}$ obtained at round $t+1$. Let $\mathbf{V}$ be the matrix whose columns are the nonzero refined slice vectors collected in $\mathcal{V}_{\textrm{temp}}$ in Algorithm~\ref{algo:check_isolation}. In exact arithmetic, the verification criterion of Proposition~\ref{prop:sample_isolation} is equivalent to
+In practice, the span-membership condition used by \textsc{CheckIsolation} (Algorithm~\ref{algo:check_isolation}, line~\ref{line:check_isolation_span}) is evaluated by comparing a relative projection residual against a numerical tolerance. Consider a non-empty slice at round $t$ with slice vector $\slice_k^t$ and the corresponding refined slice vectors $\slice_k^{t+1},\ldots,\slice_{k+q-2}^{t+1}$ obtained at round $t+1$. Let $\mathbf{V}$ be the matrix whose columns are the nonzero refined slice vectors collected at round $t+1$ in $\mathcal{V}_{\textrm{temp}}$ in Algorithm~\ref{algo:check_isolation}. In exact arithmetic, the verification criterion of Proposition~\ref{prop:sample_isolation} is equivalent to
 $\operatorname{rank}(\mathbf{V})=\operatorname{rank}([\mathbf{V},\slice_k^t])$,
 which is expressed in the algorithm as an equality between subspace dimensions. To evaluate this condition numerically, we rely on an orthogonal projection.
 
@@ -497,7 +497,7 @@ $M\leftarrow\min(|\mathcal I|,\lfloor N/3\rfloor)$\;
         \eIf{
         $\dim\!\left(\mathrm{span}\!\left(\mathcal V_{\mathrm{temp}}\right)\right)
         =
-        \dim\!\left(\mathrm{span}\!\left(\mathcal V_{\mathrm{temp}},\slice'\right)\right)$}{
+        \dim\!\left(\mathrm{span}\!\left(\mathcal V_{\mathrm{temp}},\slice'\right)\right)$\label{line:check_isolation_span}}{
 
             $\mathcal R
             \leftarrow
@@ -542,7 +542,7 @@ Thus, for each class $c$ and sample $\x_j$, the model output becomes
     z_{j,c}^L=c_c\mathbf{u}^{\top} \z^{L-1}_j + b_c^L.
 \end{equation}
 
-Let us define the scalar projection $r_j := \mathbf{u}^{\top}\z^{L-1}_j$, then we have $z_{j,c}^L=c_cr_j+b_c^L$.
+We define the scalar projection $r_j := \mathbf{u}^{\top}\z^{L-1}_j$, so we have $z_{j,c}^L=c_cr_j+b_c^L$.
 Through our model modifications, the attacker can fix the parameters of all the intermediate layers to make them implement an affine mapping. Hence, the map from $\z_j^a$ to $r_j$ is affine within each attack round, and the attacker can ensure that the derivative with respect to neuron $i$ in the attacked layer is a nonzero scalar:
 \begin{equation}
     \frac{\partial r_j}{\partial z_{i,j}^a}
@@ -590,170 +590,123 @@ then
 Thus, \eqref{eq:hp_diff} becomes:
 \begin{equation}
     \frac{1}{g_{i+1}}\frac{\partial \loss}{\partial \W_{i+1}^a}-\frac{1}{g_i}\frac{\partial \loss}{\partial \W_i^a}=\frac{1}{B}\sum_{\substack{j\in\activeset_{i+1}\\j\notin\activeset_i}} \rho_j\x_j.
+    \label{eq:hp_diff_class}
 \end{equation}
 The same process applies to $\beta_j$ in Equation~\eqref{eq:rec_coeff} and enables exact reconstruction of the input once isolation has been certified. Additionally, target recovery can be performed by directly solving Equation~\eqref{eq:target_rec}, evaluating each candidate label $\hat{y}_k$ and selecting the one that minimizes the reconstruction error.
 
 \subsection{Alternative Model Modifications}
 \label{sec:carrier_construction}
 
-In the previous sections, we considered a simple model construction based on assigning positive weights and biases to the downstream layers to obtain an input-independent Jacobian. However, the cancellation mechanism in Equation~\eqref{eq:hp_diff} only requires the gradient contribution of each sample to factorize into a known neuron-dependent coefficient and a sample-dependent term shared across all attacked neurons. We now introduce an alternative construction that restricts parameter modifications to layers $a$ and $a+1$, providing greater flexibility when adapting VGIA to FedAvg while limiting the impact on the original model and potentially reducing attack detectability.
+In Section~\ref{sec:verifiable_isolation}, we assign positive weights and biases to all layers following the attacked layer $a$ so that, for every attacked neuron $i$, the downstream partial derivative $g_i = \partial z^L / \partial z_i^a$ is nonzero and independent of the input $\x$. This allows the server to rescale the aggregated weight gradients by $g_i$ and cancel out samples activating both neurons in Equation~\eqref{eq:hp_diff}.
 
-Let $\mathcal{P}$ denote the set of attacked neurons in layer $a$, with $N_a=|\mathcal{P}|\leq N$. For each attacked neuron $i\in\mathcal{P}$, the server sets $\W_i^a=\w$ and adjusts the corresponding bias according to Algorithm~\ref{algo:set_hp_biases}. The remaining neurons in layer $a$ retain their original parameters.
 
-Let layer $a+1$ contain $M$ neurons, with $\W^{a+1}\in\real^{M\times N}$. The server selects a neuron $\kappa$, referred to as the \emph{carrier neuron}, and assigns nonzero connections from every attacked neuron in layer $a$ to the carrier in layer $a+1$, while removing the connections from non-attacked neurons:
+While conceptually simple, this baseline construction has two major drawbacks. First, under a stronger threat model where clients inspect the received parameters, it leaves detectable statistical signatures: identical weight vectors across all neurons in layer $a$, exclusively positive weights and biases in all downstream layers, and, in the multiclass setting (Section~\ref{sec:multiclass_vgia}), a rank-one output weight matrix. Second, under FedAvg (Section~\ref{sec:fedavg_vgia_exp}), a single local update can disrupt the rank-one structure of $\W^L$ in the multiclass setting, breaking gradient cancellation in Equation~\eqref{eq:hp_diff_class}.
+
+To address these limitations, we separate the requirements of the gradient cancellation mechanism from the theoretical guarantees required for the isolation verification. Although the positive downstream construction in Section~\ref{sec:verifiable_isolation} ensures that the assumptions of Proposition~\ref{prop:sample_isolation} hold, the cancellation in Equation~\eqref{eq:hp_diff} only requires each sample $\x_j$ to contribute with the same coefficient to the rescaled gradients of all attacked neurons it activates, without requiring $\partial z^L / \partial z_i^a$ to be input-independent. From Equation~\eqref{eq:weight_gradient}, this holds whenever the per-sample bias gradient factorizes as
+
+\begin{equation}\label{eq:vgia_stealth_factorization}
+    \frac{\partial \loss_j}{\partial b_i^a}
+    = g_i \, \rho_j \, \indicator_{z_{i,j}^a > 0},
+\end{equation}
+where $g_i \neq 0$ is a known constant depending only on neuron $i$, and $\rho_j$ is a scalar depending on sample $j$ (as well as downstream ReLU activations and loss terms) but shared across all attacked neurons $i$. In particular, the all-positive construction is a special case with $\rho_j = \partial \loss_j / \partial z^L$. When the factorization holds, dividing each neuron's aggregated gradient by $g_i$ assigns sample $j$ the same weight $\rho_j$ across every attacked neuron it activates; subtracting two consecutive rescaled gradients therefore cancels all shared samples and isolates only those lying between the two hyperplanes.
+
+To enforce the gradient factorization, the server modifies only layers $a$ and $a+1$, leaving layers $a+2,\dots,L$ unmodified and eliminating all constraints on deeper and output layers. For multiclass FedAvg, we introduce additional downstream modifications to limit parameter drift during local training, as detailed in Section~\ref{sec:fedavg_vgia_exp} and Appendix~\ref{app:fedavg_classification_modifications}.
+
+
+In layer $a$, the server selects a subset $\mathcal{P}$ of $N_a = |\mathcal{P}| \leq N$ attacked neurons. For each $i \in \mathcal{P}$, it sets $\W_i^a = \w$ and assigns the corresponding biases via Algorithm~\ref{algo:set_hp_biases}, while the remaining neurons $i \notin \mathcal{P}$ retain their original parameters. Therefore, $N_a$ directly governs the trade-off between detectability and communication efficiency: a smaller value limits the fraction of identical rows in $\W^a$, whereas a larger $N_a$ allows more hyperplanes to be queried per round, reducing the number of communication rounds required to complete the attack (see Table~\ref{tab:detectability_communication_tradeoff} in Appendix~\ref{app:vgia_detectability_tradeoff}).
+
+In layer $a+1$, which contains $M$ neurons with weight matrix $\W^{a+1} \in \real^{M \times N}$, the server selects a single neuron $\kappa$, referred to as the \emph{carrier neuron}, and sets its incoming weights to
+
 \begin{equation}
     W^{a+1}_{\kappa,i}
     \begin{cases}
-        \neq 0, & i\in\mathcal{P},\\
-        =0, & i\notin\mathcal{P}.
+        \neq 0, & i \in \mathcal{P},\\
+        = 0, & i \notin \mathcal{P}.
     \end{cases}
 \end{equation}
-The server additionally chooses the carrier bias $b_\kappa^{a+1}$ so that its pre-activation remains strictly positive over the admissible input domain. Since the attacker knows the input bounds and all model parameters, it can propagate these bounds through the network and select a bias that guarantees a strictly positive lower bound on the carrier pre-activation. The carrier neuron therefore operates in the linear regime of the ReLU activation.
+As shown in Section~\ref{sec:gradient_factorization}, the nonzero weights $W^{a+1}_{\kappa,i}$ serve directly as the known rescaling coefficients $g_i$, while zeroing the connections from non-attacked neurons ($i \notin \mathcal{P}$) ensures that the carrier pre-activation depends exclusively on neurons in $\mathcal{P}$, i.e., $z_\kappa^{a+1} = \sum_{i \in \mathcal{P}} W^{a+1}_{\kappa,i}\,\mathrm{ReLU}(z_i^a) + b_\kappa^{a+1}$. To prevent the carrier neuron from blocking the backpropagated gradient signal, the server enforces its activation across the entire admissible input domain: using the known input bounds and parameters up to layer $a+1$, it computes a lower bound on $\sum_{i \in \mathcal{P}} W^{a+1}_{\kappa,i}\,\mathrm{ReLU}(z_i^a)$ and chooses $b_\kappa^{a+1}$ large enough to guarantee $z_\kappa^{a+1} > 0$.
 
-The connections from the attacked neurons to the remaining neurons of layer $a+1$ can be configured in two ways.
+From a detectability perspective, zeroing the $N - N_a$ non-attacked entries affects at most a $1/M$ fraction of $\W^{a+1}$, although a small $N_a$ leaves row $\W^{a+1}_{\kappa}$ highly sparse.
 
-\subsubsection{Isolated-Carrier Construction}~\label{sec:isolated_carrirer_fedavg}
-The server removes all connections from the attacked neurons to the non-carrier neurons by setting
-\begin{equation}
-    W^{a+1}_{r,i}=0,
-    \qquad
-    \forall r\in\{1,\ldots,M\}\setminus\{\kappa\},
-    \quad \forall i\in\mathcal{P}.
-    \label{eq:isolated_carrier}
+Finally, the server must constrain the connections from the attacked neurons $i \in \mathcal{P}$ to the non-carrier neurons $r \in \{1, \dots, M\} \setminus \{\kappa\}$ in layer $a+1$. By the chain rule, the gradient at neuron $i \in \mathcal{P}$ sums over all $r \in \{1, \dots, M\}$ weighted by $W^{a+1}_{r,i}$. If left unconstrained, non-carrier weights would mix downstream paths differently across $i$ and break the $g_i \rho_j$ factorization. Instead, the server either sets them to zero or makes them proportional to the corresponding carrier weights, yielding the two constructions below.
+
+\subsubsection{Isolated-Carrier Construction}
+\label{sec:isolated_carrier}
+
+The simplest option to prevent non-carrier neurons from disrupting the factorization is to prune all connections from the attacked neurons to the non-carrier neurons in layer $a+1$:
+\begin{equation}\label{eq:isolated_carrier}
+    W^{a+1}_{r,i} = 0, \qquad \forall r \in \{1, \dots, M\} \setminus \{\kappa\}, \; \forall i \in \mathcal{P}.
 \end{equation}
-Consequently, the influence of the attacked neurons on the downstream network is routed exclusively through the carrier neuron $\kappa$. No constraints on the parameters or activation patterns of the subsequent layers are required.
+All influence of the attacked neurons on the downstream network is then routed exclusively through the carrier neuron $\kappa$, requiring no constraints on layers $a+2, \dots, L$ for gradient factorization. We adopt this construction as the basis for FedAvg in Section~\ref{sec:fedavg_vgia_exp}. However, it introduces an $(M-1) \times N_a$ block of exact zeros in $\W^{a+1}$, which becomes increasingly detectable via parameter inspection as $N_a$ grows.
 
-\subsubsection{Proportional-Connection Construction}\label{sec:carrier_construction_prop}
-A less restrictive configuration consists of constraining the connections from the attacked neurons to each non-carrier neuron to be proportional to the corresponding carrier connections. Specifically, for each non-carrier neuron $r\neq\kappa$, the server selects a scalar $\lambda_r$ and sets
+\subsubsection{Proportional-Connection Construction}
+\label{sec:proportional_connection}
+
+Alternatively, the server can constrain the connections from the attacked neurons $\mathcal{P}$ to each non-carrier neuron $r \neq \kappa$ to be proportional to the carrier weights. Specifically, for each $r \neq \kappa$, the server selects a scalar $\lambda_r \in \real$ and sets
 \begin{equation}
-    W^{a+1}_{r,i}
-    =
-    \lambda_r W^{a+1}_{\kappa,i},
-    \qquad
-    \forall i\in\mathcal{P}.
-    \label{eq:stealth_proportional}
+    W^{a+1}_{r,i} = \lambda_r \, W^{a+1}_{\kappa,i}, \qquad \forall i \in \mathcal{P}.
 \end{equation}
-The isolated-carrier construction corresponds to the special case $\lambda_r=0$ for every $r\neq\kappa$.
+The isolated-carrier construction is recovered as the special case $\lambda_r = 0$ for all $r \neq \kappa$. Choosing nonzero scalars $\lambda_r$ eliminates the $(M-1) \times N_a$ zero block and confines exact zeros strictly to the carrier row $\kappa$, at the cost of inducing a rank-one structure across the $N_a$ attacked columns of $\W^{a+1}$. We adopt this modification when evaluating attack detectability in Section~\ref{sec:detectability}.
 
 \subsubsection{Gradient Factorization}
-Under either construction, the downstream Jacobian associated with an attacked neuron $i\in\mathcal{P}$ can be written as
+\label{sec:gradient_factorization}
+
+We now verify that both constructions yield the target factorization in Equation~\eqref{eq:vgia_stealth_factorization}. Applying the chain rule through layer $a+1$ for any attacked neuron $i \in \mathcal{P}$, and using both $\indicator_{z_\kappa^{a+1} > 0} = 1$ and $W^{a+1}_{r,i} = \lambda_r W^{a+1}_{\kappa,i}$ (with $\lambda_r = 0$ in the isolated-carrier case), the downstream Jacobian factors directly as
 \begin{equation}
-    \frac{\partial\z^L}{\partial z_i^a}
-    =
-    W^{a+1}_{\kappa,i}
+    \frac{\partial \z^L}{\partial z_i^a}
+    = W^{a+1}_{\kappa,i}
     \left[
-        \frac{\partial\z^L}{\partial z_\kappa^{a+1}}
-        +
-        \sum_{\substack{r=1\\r\neq\kappa}}^M
-        \lambda_r
-        \indicator_{z_r^{a+1}>0}
-        \frac{\partial\z^L}{\partial z_r^{a+1}}
+        \frac{\partial \z^L}{\partial z_\kappa^{a+1}}
+        + \sum_{\substack{r=1 \\ r \neq \kappa}}^{M}
+        \lambda_r \, \indicator_{z_r^{a+1} > 0} \frac{\partial \z^L}{\partial z_r^{a+1}}
     \right].
-    \label{eq:stealth_jacobian}
 \end{equation}
-Although the terms inside the brackets may depend on the input and on the activation patterns of the subsequent layers, they are shared across all attacked neurons. Applying the chain rule, we define for each sample $(\x_j,y_j)$ the sample-dependent coefficient
+Here, the expression in brackets depends on the input $\x$ and on the activation patterns of the downstream layers, but is independent of the attacked neuron index $i$. Applying the chain rule to the per-sample loss $\loss_j$, we define for each sample $(\x_j, y_j)$ the scalar
 \begin{equation}
-    \rho_j
-    =
-    \left.
+    \rho_j :=
     \left[
-        \frac{\partial\loss_j}{\partial z_\kappa^{a+1}}
-        +
-        \sum_{\substack{r=1\\r\neq\kappa}}^M
-        \lambda_r
-        \indicator_{z_r^{a+1}>0}
-        \frac{\partial\loss_j}{\partial z_r^{a+1}}
-    \right]
-    \right|_{\x=\x_j},
+        \frac{\partial \loss_j}{\partial z_\kappa^{a+1}}
+        + \sum_{\substack{r=1 \\ r \neq \kappa}}^{M}
+        \lambda_r \, \indicator_{z_r^{a+1} > 0} \frac{\partial \loss_j}{\partial z_r^{a+1}}
+    \right]_{\x = \x_j},
 \end{equation}
-
-which is independent of the attacked-neuron index $i$. Defining $g_i=W^{a+1}_{\kappa,i}$, we recover the same gradient factorization as in Section~\ref{sec:multiclass_vgia},
+and set the known neuron-dependent rescaling coefficient to $g_i := W^{a+1}_{\kappa,i}$, recovering the desired factorization:
 \begin{equation}
-    \frac{\partial\loss_j}{\partial z_i^a}
-    =
-    g_i\rho_j.
-    \label{eq:stealth_factorization}
-\end{equation}
-
-The carrier-based construction achieves the required factorization independently of the depth of the downstream network and its output dimension. Indeed, the loss derivatives $\partial\loss_j/\partial z_r^{a+1}$ appearing in $\rho_j$ are scalars for both regression and classification tasks. In particular, for multiclass classification with cross-entropy loss, we have
-\begin{equation}
-    \frac{\partial\loss_j}{\partial z_r^{a+1}}
-    =
-    \sum_{c=1}^{C}
-    (p_{j,c}-y_{j,c})
-    \frac{\partial z_c^L}{\partial z_r^{a+1}},
-\end{equation}
-where $p_{j,c}$ denotes the predicted probability of class $c$ for sample $j$. The contributions from all classes are thus absorbed into the sample-dependent coefficient $\rho_j$, independently of the attacked-neuron index $i$. The required gradient factorization is therefore achieved without imposing the rank-one structure on the classification layer introduced in Section~\ref{sec:multiclass_vgia}.
-
-Consequently, the weight and bias gradients associated with an attacked neuron $i\in\mathcal{P}$ are
-\begin{equation}
-    \frac{\partial\loss_j}{\partial\W_i^a}
-    =
-    g_i\rho_j\x_j\indicator_{z_{i,j}^a>0},
+    \frac{\partial \loss_j}{\partial z_i^a} = g_i \, \rho_j,
     \qquad
-    \frac{\partial\loss_j}{\partial b_i^a}
-    =
-    g_i\rho_j\indicator_{z_{i,j}^a>0}.
+    \frac{\partial \loss_j}{\partial \W_i^a} = g_i \, \rho_j \, \x_j \, \indicator_{z_{i,j}^a > 0},
+    \qquad
+    \frac{\partial \loss_j}{\partial b_i^a} = g_i \, \rho_j \, \indicator_{z_{i,j}^a > 0}.
 \end{equation}
-Normalization by $g_i$ therefore assigns the same coefficient $\rho_j$ to sample $j$ in the gradients of all attacked neurons activated by the sample.
 
-Let $\mathcal{P}=\{p_1,\ldots,p_{N_a}\}$, where the attacked neurons are ordered according to increasing bias values. Since the associated hyperplanes share the same direction $\w$, their active sets are nested, i.e., $\mathcal{A}_{p_k}\subseteq\mathcal{A}_{p_{k+1}}$. For two consecutive queried hyperplanes associated with neurons $p_k$ and $p_{k+1}$, the normalized gradient difference is
-
+Notice that this factorization holds regardless of downstream network depth or output dimensionality, because each $\partial \loss_j / \partial z_r^{a+1}$ in $\rho_j$ is already a scalar. In particular, for multiclass classification with cross-entropy loss,
 \begin{equation}
-\begin{aligned}
-    \slice_k
-    &=
-    \frac{1}{g_{p_{k+1}}}
-    \frac{\partial\loss}{\partial\W_{p_{k+1}}^a}
-    -
-    \frac{1}{g_{p_k}}
-    \frac{\partial\loss}{\partial\W_{p_k}^a}
-    \\
-    &=
-    \frac{1}{B}
-    \sum_{j\in\mathcal{A}_{p_{k+1}}}
-    \rho_j\x_j
-    -
-    \frac{1}{B}
-    \sum_{j\in\mathcal{A}_{p_k}}
-    \rho_j\x_j
-    \\
-    &=
-    \frac{1}{B}
-    \sum_{j\in
-    \mathcal{A}_{p_{k+1}}\setminus\mathcal{A}_{p_k}}
-    \rho_j\x_j.
-\end{aligned}
-\label{eq:stealth_slice}
+    \frac{\partial \loss_j}{\partial z_r^{a+1}}
+    = \sum_{c=1}^{C} (p_{j,c} - y_{j,c}) \frac{\partial z_c^L}{\partial z_r^{a+1}},
 \end{equation}
-Hence, the gradient contributions of samples activating both neurons cancel exactly, as in Equation~\eqref{eq:hp_diff}. Similarly, the normalized bias-gradient difference is given by
-\begin{equation}
+where $p_{j,c}$ denotes the predicted probability of class $c$ for sample $j$. All class residuals are therefore absorbed into the shared scalar $\rho_j$ before reaching layer $a$, eliminating the need for the rank-one output layer of Section~\ref{sec:multiclass_vgia}.
+
+Ordering the attacked neurons $\mathcal{P} = \{p_1, \dots, p_{N_a}\}$ by increasing bias values yields nested active sets $\mathcal{A}_{p_k} \subseteq \mathcal{A}_{p_{k+1}}$. Rescaling each aggregated gradient by $g_{p_k} = W^{a+1}_{\kappa, p_k}$ and subtracting consecutive neurons cancels all shared samples exactly, recovering the same slice and bias-difference equations as in Equations~\eqref{eq:hp_diff} and~\eqref{eq:rec_coeff}:
+\begin{align}
+    \mathbf{s}_k
+    &= \frac{1}{g_{p_{k+1}}} \frac{\partial \loss}{\partial \W_{p_{k+1}}^a}
+     - \frac{1}{g_{p_k}} \frac{\partial \loss}{\partial \W_{p_k}^a}
+     = \frac{1}{B} \sum_{j \in \mathcal{A}_{p_{k+1}} \setminus \mathcal{A}_{p_k}} \rho_j \, \x_j, \label{eq:stealth_slice} \\
     \beta_k
-    =
-    \frac{1}{g_{p_{k+1}}}
-    \frac{\partial\loss}{\partial b_{p_{k+1}}^a}
-    -
-    \frac{1}{g_{p_k}}
-    \frac{\partial\loss}{\partial b_{p_k}^a}
-    =
-    \frac{1}{B}
-    \sum_{j\in
-    \mathcal{A}_{p_{k+1}}\setminus\mathcal{A}_{p_k}}
-    \rho_j.
-    \label{eq:carrier_rec_coeff}
-\end{equation}
-If the slice contains a single sample $\x_j$ with $\rho_j\neq 0$, then $\slice_k=\rho_j\x_j/B$ and $\beta_k=\rho_j/B$, allowing the attacker to recover the input exactly as $\x_j=\slice_k/\beta_k$.
+    &= \frac{1}{g_{p_{k+1}}} \frac{\partial \loss}{\partial b_{p_{k+1}}^a}
+     - \frac{1}{g_{p_k}} \frac{\partial \loss}{\partial b_{p_k}^a}
+     = \frac{1}{B} \sum_{j \in \mathcal{A}_{p_{k+1}} \setminus \mathcal{A}_{p_k}} \rho_j.
+\end{align}
+Whenever a slice contains a single sample $\x_j$ with $\rho_j \neq 0$, exact reconstruction follows immediately as $\x_j = \mathbf{s}_k / \beta_k$.
 
-However, relaxing the constraints on the downstream network also limits the theoretical guarantees of VGIA. For instance, inactive downstream neurons may block all paths connecting the carrier neuron to the output, yielding $\rho_j=0$ under the isolated-carrier construction. Since the assumptions of Proposition~\ref{prop:sample_isolation} are no longer guaranteed to hold, we assess the effectiveness of the proposed constructions empirically in the following sections.
+As discussed earlier, leaving layers $a+2, \dots, L$ unconstrained relaxes the assumptions of Proposition~\ref{prop:sample_isolation}, so its theoretical guarantees no longer hold. In particular, because the parameters and activation states of the remaining neurons are not controlled, the gradient signal for a sample $\x_j$ may fail to propagate back to layer $a$ or cancel out, yielding $\rho_j = 0$ and eliminating that sample's contribution from the observed gradients. In addition, the sample coefficients $\rho_j$ are no longer guaranteed to remain non-proportional across communication rounds. We therefore evaluate the reliability of both constructions empirically in Sections~\ref{sec:fedavg_vgia_exp} and~\ref{sec:detectability}.
 
 \subsubsection{Opposite Attack Directions}
 \label{sec:opposite_directions}
 
-An additional model modification consists in assigning different search directions to the attacked neurons to reduce the directional regularity of the attacked weight matrix. In principle, VGIA can conduct multiple searches in parallel along independent directions. However, each direction defines a distinct projection of the input domain and therefore requires a separate search, reducing the number of hyperplanes available to refine each projection space.
+Even with $N_a < N$, assigning the same weight vector $\w$ to all attacked neurons creates pairs with cosine similarity $+1$, leaving a directional signature in $\W^a$. In principle, VGIA can conduct multiple searches in parallel along independent directions. However, each direction defines a distinct projection of the input domain and therefore requires a separate search, reducing the number of hyperplanes available to refine each projection space.
 
-A more efficient alternative consists in using two opposite directions, $\w$ and $-\w$. Since the hyperplanes defined by $(\w,b)$ and $(-\w,-b)$ coincide, both directions induce the same one-dimensional search space, up to a reversal of the bias coordinate. The attacker can therefore partition the unresolved search intervals into two disjoint subsets, assigning one subset to the neurons with weight vector $\w$ and the other to those with weight vector $-\w$. Within each subset, the hyperplanes remain parallel and the gradient cancellation mechanism of VGIA applies independently.
-
-The two directions preserve the same search geometry. The comparison in Appendix~\ref{app:vgia_opposite_directions} shows that using two opposite directions reduces the effectiveness of cosine-similarity detectors in the evaluated setting.
+Instead, the server can assign the attacked neurons to two opposite directions, $\w$ and $-\w$. Because $(\w, b)$ and $(-\w, -b)$ define the same hyperplane with opposite active half-spaces, both directions share the same one-dimensional search space up to a bias sign reversal. The server partitions the unresolved search intervals into two disjoint subsets, one assigned to $\w$ and the other to $-\w$, within which active sets remain nested and gradient cancellation applies independently. At the same time, opposite-direction pairs substantially reduce the effectiveness of cosine-similarity detectors, as discussed in Section~\ref{sec:detectability} and Appendix~\ref{app:vgia_opposite_directions}.
 
 
 \section{Experimental Evaluation}
@@ -763,7 +716,9 @@ The two directions preserve the same search geometry. The comparison in Appendix
 We evaluate the attacks on five datasets covering both tabular and image data. For tabular data, we consider ACS Income~\cite{income_dataset} and King County Housing~\cite{kingcountyhousing} for regression tasks, and HARUS~\cite{harus} for classification. For image classification, we use CIFAR-10~\cite{cifar10} and ImageNet~\cite{imagenet}.
 
 \subsubsection{Model Architecture and Training Configuration}
-Unless otherwise stated, each client trains a three-layer fully connected neural network (FC-NN) with ReLU activations, comprising $N=1000$ neurons in the first hidden layer and 100 neurons in the second. Clients update the model using full-batch FedSGD. To mitigate numerical instabilities, computations are performed in double precision, with gradients computed individually for each sample and subsequently aggregated. The numerical tolerance for the span-membership test is set to $\tau_{\mathrm{span}}=10^{-9}$. Appendix~\ref{app:span_precision} investigates the robustness of VGIA to variations in the numerical tolerance, the use of single-precision arithmetic, and batched gradient computation.
+Unless otherwise stated, each client trains a three-layer fully connected neural network (FC-NN) with ReLU activations, comprising $N=1000$ neurons in the first hidden layer and 100 neurons in the second, and updates the model using full-batch FedSGD. Extensions to ResNet and Vision Transformer architectures, FedAvg, and smooth activation functions (SiLU and GELU) are evaluated in Sections~\ref{sec:scalemia_comparison} and~\ref{sec:fedavg_vgia_exp} and Appendix~\ref{app:silu_gelu}, respectively.
+
+To mitigate numerical instabilities, computations are performed in double precision, with gradients computed individually for each sample and subsequently aggregated. The numerical tolerance for the span-membership test is set to $\tau_{\mathrm{span}}=10^{-9}$. Appendix~\ref{app:span_precision} investigates the robustness of VGIA to variations in the numerical tolerance, the use of single-precision arithmetic, and batched gradient computation.
 
 \subsubsection{Baselines}
 We compare VGIA against CAH~\cite{boenischWhenCuriousAbandon2023} and CTP~\cite{ctp_paper}, the state-of-the-art attack under the malicious threat model presented in Chapter~\ref{chap:ctp}. 
@@ -797,10 +752,10 @@ Appendix~\ref{app:examples} provides examples of reconstructed tabular records a
 \centering
 \small
 \newcommand{\vgiaPanel}[1]{%
-  \parbox[c][0.105\textheight][c]{0.3\textwidth}{%
-    \centering\includegraphics[width=0.3\textwidth,height=0.13\textheight,keepaspectratio]{#1}}}
+  \parbox[c][0.095\textheight][c]{0.3\textwidth}{%
+    \centering\includegraphics[width=0.3\textwidth,height=0.115\textheight,keepaspectratio]{#1}}}
 \newcommand{\vgiaDataset}[1]{%
-  \parbox[b][\dimexpr0.105\textheight+2em\relax][c]{1.5em}{%
+  \parbox[b][\dimexpr0.095\textheight+2em\relax][c]{1.5em}{%
     \centering\rotatebox[origin=c]{90}{\scriptsize #1}}}
 \setlength{\tabcolsep}{0pt}
 \begin{tabular}{@{}c@{\hspace{0.5em}}c@{\hspace{0.5em}}c@{\hspace{0.5em}}c@{}}
@@ -822,7 +777,7 @@ Appendix~\ref{app:examples} provides examples of reconstructed tabular records a
 \subfloat[\label{fig:kch_efficiency}]{\vgiaPanel{assets/chapter_4/king_county/efficiency.pdf}} \\
 \vgiaDataset{ImageNet} &
 \subfloat[\label{fig:imagenet_good_epsilon}]{\vgiaPanel{assets/chapter_4/imagenet/1024_figure3_imagenet_ctp_no_epsilon.pdf}} &
-\subfloat[\label{fig:imagenet_bad_epsilon}]{\vgiaPanel{assets/chapter_4/imagenet/1024_figure3_imagenet_ctp_no_epsilon.pdf}} &
+\subfloat[\label{fig:imagenet_bad_epsilon}]{\vgiaPanel{assets/chapter_4/imagenet/1024_figure3_imagenet_ctp_epsilon_1em2.pdf}} &
 \subfloat[\label{fig:imagenet_efficiency}]{\vgiaPanel{assets/chapter_4/imagenet/efficiency_imagenet.pdf}}
 \end{tabular}
 \caption[VGIA comparisons across datasets]{Attack performance of VGIA, CAH, and CTP  when the target client trains a three-layer fully connected neural network, using full-batch FedSGD, on a local dataset of $B=2048$ samples from ACS Income, CIFAR-10, HARUS and King County Housing. Results on ImageNet are on a local dataset of $B=1024$ samples. (a,b,d,e,g,h,j,k,m,n) Number of correct samples and reconstruction error under varying attack-round budgets. (c,f,i,l,o) Number of rounds required for the adversary to identify all samples (i.e., achieve verifiability) across target datasets with different values of $\varepsilon_{\mathbf w}$. CTP$_{=}$ assumes  knowledge of $\varepsilon_{\mathbf w}$.
@@ -835,7 +790,7 @@ CTP$_{<}$ corresponds to a conservative choice, with $\varepsilon$ such that $\v
 \subsection{Extension to ResNet and Transformer Architectures}
 \label{sec:scalemia_comparison}
 
-To extend the applicability of VGIA beyond fully-connected neural networks, we integrate our verifiable search mechanism into the reconstruction framework of \citeA{shiScaleMIAScalableModel2025}. We adopt the same threat model as Scale-MIA, extending the assumptions introduced in Section~\ref{sec:vgia_threat_model} by allowing the server to modify the model architecture and access an auxiliary dataset $\mathcal{D}_{aux}$ drawn from a distribution similar to that of the training data.
+To extend the applicability of VGIA beyond fully connected neural networks, we integrate our verifiable search mechanism into the reconstruction framework of \citeA{shiScaleMIAScalableModel2025}. We adopt the same threat model as Scale-MIA, extending the assumptions introduced in Section~\ref{sec:vgia_threat_model} by allowing the server to modify the model architecture and access an auxiliary dataset $\mathcal{D}_{aux}$ drawn from a distribution similar to that of the training data.
 
 
 Scale-MIA leverages the linear leakage block introduced by~\citeA{fowlRobbingFedDirectly2021} to disentangle individual gradient contributions in the latent space and recover the corresponding input embeddings. These are subsequently mapped back to the input space through a decoder trained on $\mathcal{D}_{aux}$. We adapt VGIA to the reconstruction framework of Scale-MIA by replacing its CDF-based hyperplane placement strategy with the verifiable search mechanism described in Algorithm~\ref{algo:vgia_parallelattack}. Under the assumptions of Proposition~\ref{prop:sample_isolation}, VGIA certifies the isolation of individual embeddings, allowing the attacker to decode only verified embeddings and thus avoid reconstructing images from mixtures of multiple sample contributions.
@@ -883,10 +838,10 @@ Importantly, image-quality metrics alone can provide a misleading assessment of 
 \begin{figure*}
     \centering 
     \subfloat[ResNet]{%
-        \includegraphics[width=1\linewidth]{assets/chapter_4/cifar/resnet_recon.png}
+        \includegraphics[width=\linewidth]{assets/chapter_4/cifar/resnet_recon.png}%
     }\\
     \subfloat[ViT]{%
-        \includegraphics[width=1\linewidth]{assets/chapter_4/cifar/recon_vit.png}
+        \includegraphics[width=\linewidth]{assets/chapter_4/cifar/recon_vit.png}%
     }\vspace{0.025\linewidth}
     \caption{Examples of reconstructed images from VGIA on a batch of $B=1024$ CIFAR-10 samples.}
     \label{fig:rec_examples}
@@ -895,10 +850,10 @@ Importantly, image-quality metrics alone can provide a misleading assessment of 
 
 \subsection{Results on FedAvg}\label{sec:fedavg_vgia_exp}
 
-Under FedSGD, the server observes gradients evaluated at the model parameters it has sent to the client. Under FedAvg, local optimization affects two properties on which VGIA relies. First, updates to the weights and biases of the attacked neurons displace the hyperplanes defining the slices, potentially changing the set of samples contributing to each slice vector. Second, updates to the subsequent layers can disrupt the gradient factorization in Equation~\eqref{eq:stealth_factorization} that underlies the slice vectors in Equation~\eqref{eq:stealth_slice}. Consequently, initially empty slices may yield nonzero vectors, and the span relations used to verify sample isolation may no longer hold exactly. We therefore adapt both the model configuration and the verification procedure to account for the effects of local optimization.
+Under FedSGD, the server observes gradients evaluated at the model parameters it has sent to the client. Under FedAvg, local optimization affects two properties on which VGIA relies. First, updates to the weights and biases of the attacked neurons displace the hyperplanes defining the slices, potentially changing the set of samples contributing to each slice vector. Second, updates to the subsequent layers can disrupt the gradient factorization in Equation~\eqref{eq:vgia_stealth_factorization} that underlies the slice vectors in Equation~\eqref{eq:stealth_slice}. Consequently, initially empty slices may yield nonzero vectors, and the span relations used to verify sample isolation may no longer hold exactly. We therefore adapt both the model configuration and the verification procedure to account for the effects of local optimization.
 
 \subsubsection{Model Modifications}
-We adopt the isolated-carrier construction introduced in Section~\ref{sec:isolated_carrirer_fedavg} for both regression and classification tasks. Although the construction ensures gradient factorization at the beginning of local training, successive optimization steps may compromise it through variations in the normalization coefficients $g_i$ and the emergence of nonzero connections between attacked and non-carrier neurons.
+We adopt the isolated-carrier construction introduced in Section~\ref{sec:isolated_carrier} for both regression and classification tasks. Although the construction ensures gradient factorization at the beginning of local training, successive optimization steps may compromise it through variations in the normalization coefficients $g_i$ and the emergence of nonzero connections between attacked and non-carrier neurons.
 
 To limit variations in the normalization coefficients $g_i$, we exploit the positive homogeneity of ReLU to rescale the carrier parameters by a factor $\zeta$. The rescaling reduces the relative variation of $g_i$ during the first local SGD step by a factor $\zeta^2$, at the cost of increasing the relative variation of the carrier’s $\kappa$ outgoing weights. Therefore, this hyperparameter affects reconstruction performance.
 
@@ -1006,13 +961,13 @@ Here, building on the alternative constructions introduced in Section~\ref{sec:c
 
 \subsection{Attack Configuration}
 
-We adopt the proportional-connection construction introduced in Section~\ref{sec:carrier_construction_prop}, targeting a subset $\mathcal{P}$ of $N_a<N$ neurons in the attacked layer and selecting a carrier neuron in layer $a+1$. All parameters not involved in the attack retain their client-updated values across communication rounds, allowing the rest of the network to evolve through standard federated training.
+We adopt the proportional-connection construction introduced in Section~\ref{sec:proportional_connection}, targeting a subset $\mathcal{P}$ of $N_a<N$ neurons in the attacked layer and selecting a carrier neuron in layer $a+1$. All parameters not involved in the attack retain their client-updated values across communication rounds, allowing the rest of the network to evolve through standard federated training.
 
 To further reduce the statistical signatures of the attack, the server employs two opposite reference directions, $\w$ and $-\w$, as discussed in Section~\ref{sec:opposite_directions}, and independently perturbs the weight vector of each attacked neuron $i\in\mathcal{P}$. The perturbations are obtained by sampling Gaussian vectors and projecting them onto the subspace orthogonal to the corresponding reference direction. A parameter $p$ controls the relative magnitude of the orthogonal perturbation, while the norm of each attacked weight vector is preserved. Additional details on the perturbation mechanism are provided in Appendix~\ref{app:vgia_detectability_perturbation}.
 
 \subsection{Detectability Metrics}\label{sec:detectability_metrics}
 
-We evaluate the detectability of VGIA using statistical metrics proposed by~\citeA{carletti2026detectability}, designed to identify anomalous structures in the parameters of linear layers. 
+We evaluate the detectability of VGIA using statistical metrics proposed by~\citeA{Carletti_2026}, designed to identify anomalous structures in the parameters of linear layers.
 
 \paragraph{Neuron Diversity}
 Neuron diversity measures the dissimilarity between neuron weight vectors through their average pairwise Euclidean distance:
@@ -1045,7 +1000,7 @@ The rank ratio measures the degree of linear independence among neuron weight ve
 \end{equation}
 Values below one indicate rank deficiency, which can arise when an attacker imposes linear dependencies among neuron weight vectors. As shown in Appendix~\ref{app:vgia_detectability_perturbation}, even small perturbations of the attack directions are sufficient to eliminate rank deficiency while preserving high reconstruction rates.
 
-\citeA{carletti2026detectability} also consider two bias-based detection criteria that identify monotonically ordered biases and regular spacing between consecutive bias values. VGIA can modify both properties without changing the geometry of the queried hyperplanes. We therefore exclude these criteria from the evaluation.
+\citeA{Carletti_2026} also consider two bias-based detection criteria that identify monotonically ordered biases and regular spacing between consecutive bias values. VGIA can modify both properties without changing the geometry of the queried hyperplanes. We therefore exclude these criteria from the evaluation.
 
 In addition, we investigate cosine-similarity-based statistics to characterize directional regularities within and across communication rounds.
 
@@ -1083,7 +1038,7 @@ Finally, we consider a complementary loss-based sanity check in which the client
 
 \subsubsection{Experimental Setup}
 
-We conduct our experiments on CIFAR-10 with a batch size of $B = 2048$, using double-precision arithmetic and the proportional-connection construction described in Section~\ref{sec:carrier_construction_prop}. The server targets $N_a = 10$ neurons per round, with a maximum communication budget of 1000 rounds. The attack is repeated over 100 independent seeds. The weight vectors of the attacked neurons are constructed by perturbing two opposite reference directions, $\mathbf{w}$ and $-\mathbf{w}$, with perturbation magnitude $p = 10^{-7}$.
+We conduct our experiments on CIFAR-10 with a batch size of $B = 2048$, using double-precision arithmetic and the proportional-connection construction described in Section~\ref{sec:proportional_connection}. The server targets $N_a = 10$ neurons per round, with a maximum communication budget of 1000 rounds. The attack is repeated over 100 independent seeds. The weight vectors of the attacked neurons are constructed by perturbing two opposite reference directions, $\mathbf{w}$ and $-\mathbf{w}$, with perturbation magnitude $p = 10^{-7}$.
 
 To reduce the contribution of the attacked neurons to the mean pairwise cosine similarity, the server assigns $N_a'$ neurons to direction $\w$ and the remaining $N_a-N_a'$ neurons to direction $-\w$. In the absence of perturbations, pairs of neurons assigned to the same direction contribute $+1$ to the sum of pairwise cosine similarities, while pairs assigned to opposite directions contribute $-1$. The sum over all pairs of attacked neurons is therefore
 \begin{equation}
@@ -1146,7 +1101,7 @@ The results in Table~\ref{tab:run_level_detection} show that the considered dete
 
 For the remaining detectors, the impact on reconstruction performance is marginal, with average correct reconstruction rates above 98.7\% and reconstruction error below 0.1\%, even though perturbing the attack directions breaks the exact attacked neuron parallelism.
 
-Overall, the experiments suggest that VGIA, attacking with a limited subset of neurons, can remain effective even when clients continuously monitor the received models. Despite calibration conditions favorable to the client, the evaluated statistics rarely identify the attack before near-complete reconstruction is achieved. Nevertheless, the results concern individual detectors and do not exclude the possibility that combining multiple statistics or exploiting alternative properties of the received models could improve detection.
+Overall, the experiments suggest that VGIA, attacking with a limited subset of neurons, with two opposite perturbed directions, can remain effective even when clients continuously monitor the received models. Despite calibration conditions favorable to the client, the evaluated statistics rarely identify the attack before near-complete reconstruction is achieved. Nevertheless, the results concern individual detectors and do not exclude the possibility that combining multiple statistics or exploiting alternative properties of the received models could improve detection.
 
 Appendix~\ref{app:per_round_detection} reports complementary single-round and cross-round detection experiments without early stopping. Additional experiments investigating the trade-off between the number of attacked neurons, attack detectability, and communication cost are presented in Appendix~\ref{app:vgia_detectability_tradeoff}. As expected, increasing the number of attacked neurons reduces the number of communication rounds required to complete the attack, but also amplifies its statistical signatures, making the attack easier to detect.
 
@@ -1314,7 +1269,7 @@ In Section~\ref{sec:detectability}, we investigated how VGIA can be modified to 
 
 First, CTP relies on Assumption~\ref{ass:grad}, which requires the contribution of each sample to the observed gradients to remain independent of the bias values used during the search. In the original CTP implementation, the server assigns large-magnitude biases to the final classification layer to satisfy this condition. Such an unusual parameter configuration can provide a highly detectable signature of the attack.
 
-A second limitation arises from the need to compare gradient observations across communication rounds. Unlike VGIA, CTP requires the sample-dependent coefficients $\alpha_j$ in Equation~\eqref{eq:obs_derivation} to not change throughout the search. Consequently, the relevant downstream parameters, from the attacked layer to the final classification layer, must remain fixed or be modified in a way that preserves these coefficients. 
+A second limitation arises from the need to compare gradient observations across communication rounds. Unlike VGIA, CTP requires the sample-dependent coefficients $\partial \loss_j / \partial b_i^a$ in Equation~\eqref{eq:aggr_obs} to not change throughout the search. As discussed in Section~\ref{sec:control_weights} and in Appendix~\ref{app:gener_nn}, this requires the relevant downstream parameters to remain fixed throughout the search.
 
 Therefore, in its current formulation, CTP is generally more detectable than VGIA, as it requires conspicuous modifications to the classification layer and imposes stricter constraints on the evolution of downstream parameters throughout the attack.
 
@@ -1338,7 +1293,7 @@ In this chapter, we introduced VGIA, a novel analytical attack in federated lear
 
 Our comparative analysis of CTP and VGIA highlights several trade-offs between reconstruction coverage, verification reliability, communication efficiency, and numerical robustness. Although VGIA addresses fundamental limitations of CTP, its algebraic verification mechanism is more sensitive to numerical errors. Similarly, under FedAvg, multiple local optimization steps perturb the gradient structure exploited by the attack, preventing formal guarantees of reconstruction correctness. Nevertheless, our experiments show that the verification mechanism remains beneficial beyond the theoretically guaranteed regime. Improving the numerical robustness of VGIA and developing methods for automatically selecting and adapting the verification thresholds constitute promising directions for future research.
 
-In principle, VGIA also remains applicable under secure aggregation~\citeA{secure_aggregation_bonawitz}, provided that the aggregated updates preserve the structure required by the attack. Secure aggregation increases the number of samples contributing to the observed aggregate in~\eqref{eq:obs_derivation}, making their geometric isolation more challenging.
+In principle, VGIA also remains applicable under secure aggregation~\citeA{secure_aggregation_bonawitz}, provided that the aggregated updates preserve the structure required by the attack. Secure aggregation increases the number of samples contributing to the aggregated gradients in Equations~\eqref{eq:aggr_obs} and~\eqref{eq:aggr_coeff}, making their geometric isolation more challenging.
 
 Although a comprehensive evaluation against practical defenses remains an open research direction, our preliminary experiments in Appendix~\ref{sec:vgia_defenses} demonstrate near-complete recovery under the tested clipping thresholds and substantial recovery under Gaussian noise. Our detectability analysis further shows that suitable parameter configurations can evade several client-side detection rules (Section~\ref{sec:detectability}), highlighting the challenges associated with detecting malicious model modifications.
 

@@ -1,19 +1,72 @@
 % !TEX root = sommaire.tex
 
 %%------------------------------------------------ Le résumé et les mots-clés -
-\begin{ResumeMotsCles}
 %% Résumé en français : pas plus de 2000 caractères
 \begin{resume}
-Les macarons c'est bon par nature, c'est le propre même du macaron que d'être bon. Au vue de l'affluence constante aux divers magasins Ladurée on peut supposer que les macarons qu'on y trouve sont meilleurs qu'ailleurs. Cette thèse vise à donner des idées et pistes sur le pourquoi du comment que les macarons de Ladurée sont si bons.
+\small
+\setlength{\parskip}{0.4\baselineskip}
+L'apprentissage fédéré (FL) est un cadre collaboratif permettant à des clients distribués d'entraîner conjointement des modèles d'apprentissage automatique, coordonnés par un serveur central, sans partager leurs données brutes. Bien que la conservation locale empêche leur exposition directe au serveur, les mises à jour échangées peuvent divulguer des informations sensibles sur les données locales des clients. Cette thèse étudie les vulnérabilités de confidentialité en FL face à un serveur central non fiable, sous les modèles de menace «~honnête mais curieux~» et «~malveillant~». Elle propose de nouvelles attaques dans un but constructif~: clarifier ce qu'un serveur peut inférer ou reconstruire afin d'établir des références plus solides pour l'audit de confidentialité et la conception de systèmes.
+
+La première contribution porte sur les attaques par inférence d'attributs (AIA) en régression fédérée. Nous introduisons un cadre d'AIA en deux étapes, fondé sur le modèle, pour adversaires passifs et actifs, surmontant les limites des méthodes par gradients. L'attaquant reconstruit ou approxime d'abord le modèle local optimal d'un client ciblé, puis l'exploite pour inférer des attributs sensibles à partir d'enregistrements partiellement connus. En régression par moindres carrés avec attributs sensibles binaires, nous établissons des garanties théoriques reliant la précision de l'attaque à l'erreur d'entraînement locale et à l'influence de l'attribut sur les prédictions. Pour les réseaux de neurones généraux, nous proposons une attaque active de serveur malveillant accélérant la convergence vers le modèle local optimal par des étapes d'optimisation côté serveur sur les mises à jour du client. Empiriquement, nos attaques surpassent systématiquement les références fondées sur les gradients.
+
+La deuxième contribution traite de la reconstruction complète de données par un serveur malveillant. Nous donnons d'abord une interprétation géométrique des attaques analytiques par parcimonie existantes et caractérisons théoriquement leurs limites selon la taille des lots et la dimension des entrées. Sur cette base, nous introduisons Cutting Through Privacy (CTP), un algorithme de reconstruction par hyperplans manipulant les paramètres de couches entièrement connectées ReLU pour contrôler les contributions individuelles au gradient et isoler progressivement les données privées. Contrairement aux approches antérieures, CTP est indépendant de la dimension des entrées et reconstruit des lots arbitrairement grands d'images ou de données tabulaires, moyennant suffisamment de tours de communication, avec une reconstruction exacte sur des lots de plusieurs ordres de grandeur supérieurs à l'état de l'art.
+
+La troisième contribution lève une limite pratique commune aux attaques de reconstruction existantes. Sans accès aux données originales, un attaquant ne peut distinguer de manière fiable un véritable enregistrement d'entraînement d'un artefact de reconstruction, surtout pour les données tabulaires où l'inspection manuelle est impossible. Pour y remédier, nous introduisons Verifiable Gradient Inversion Attack (VGIA), associant un partitionnement par hyperplans à un test algébrique de sous-espace certifiant qu'une région contient un unique enregistrement. En écartant les régions vides ou déjà isolées, VGIA élimine les critères d'arrêt heuristiques, s'adapte à la distribution du client et reconstruit de grands lots d'images et de données tabulaires, en classification comme en régression, en moins de tours de communication que CTP.
+
+Enfin, la thèse discute les principaux enseignements de ces contributions, les difficultés rencontrées, les défis liés à des déploiements plus réalistes, ainsi que les perspectives de recherche vers des systèmes d'apprentissage fédéré dignes de confiance.
 \end{resume}
 
 %% Résumé en anglais : pas plus de 2000 caractères
 \begin{abstract}
-Macarons are so good.
+\small
+\setlength{\parskip}{0.4\baselineskip}
+Federated Learning (FL) is a collaborative framework that enables distributed clients to jointly train machine learning models under the coordination of a central server without sharing their raw local data. While keeping data localized prevents direct exposure of raw records to the central server, the model updates exchanged during training can still leak sensitive information about clients' local datasets. This thesis investigates privacy vulnerabilities in FL from the perspective of an untrusted central server under both honest-but-curious and malicious threat models. It introduces novel attacks with the constructive goal of clarifying what a server can infer or reconstruct, establishing stronger baselines for rigorous privacy auditing and system design.
+
+The first contribution examines attribute inference attacks (AIAs) in federated regression tasks. We introduce a two-stage model-based AIA framework for both passive and active adversaries that overcomes the limitations of existing gradient-based methods. First, the attacker reconstructs or approximates a targeted client's optimal local model; second, it uses that model to infer sensitive attributes from partially known records. For least-squares regression with binary sensitive attributes, we derive theoretical guarantees connecting attack accuracy to local training error and the attribute's influence on predictions. For general neural networks, we introduce an active malicious-server attack that accelerates convergence to the optimal local model by applying server-side optimization steps to the client's updates. Empirically, our attacks consistently outperform gradient-based baselines.
+
+The second contribution addresses full data reconstruction under a malicious server. We first present a geometric interpretation of existing sparsity-based analytical attacks and theoretically characterize their limitations with respect to batch size and input dimensionality. Building on this analysis, we introduce Cutting Through Privacy (CTP), a hyperplane-based reconstruction algorithm that manipulates the parameters of fully connected ReLU layers to control individual gradient contributions and progressively isolate private samples. Unlike prior approaches, CTP is agnostic to input dimensionality and can recover arbitrarily large batches of both image and tabular data given sufficient communication rounds, achieving exact reconstruction on batches orders of magnitude larger than state-of-the-art baselines.
+
+
+The third contribution addresses a practical limitation shared by existing data reconstruction attacks. Without access to the original data, an attacker cannot reliably tell whether a recovered sample is a genuine training record or a reconstruction artifact, especially for tabular data where manual inspection is infeasible. To overcome this limitation, we introduce the Verifiable Gradient Inversion Attack (VGIA), which combines hyperplane-based partitioning with an algebraic subspace test to certify when a region contains a single record. By discarding empty and already isolated regions, VGIA removes the need for heuristic stopping criteria, adapts to the client's data distribution, and recovers large image and tabular batches across both classification and regression tasks in fewer communication rounds than CTP.
+
+To conclude, the thesis discusses the main takeaways from these contributions, the difficulties encountered, open challenges under more realistic deployments, and future research directions toward trustworthy federated learning systems.
 \end{abstract}
 
 %% Mots-clés en français
-\motscles{Pâtisserie, Macaron, Ladurée.}
+\motscles{Apprentissage fédéré, Attaques sur la confidentialité, Attaques par inférence d'attributs, Attaques par reconstruction de données, Inversion de gradients.}
 %% Mots-clés en anglais
-\keywords{Pastry, Macaron, Ladurée.}
-\end{ResumeMotsCles}
+\keywords{Federated Learning, Privacy Attacks, Attribute Inference Attacks, Data Reconstruction Attacks, Gradient Inversion.}
+
+% The class stores both abstracts in boxes. Break pages when printing them.
+\makeatletter
+\newcommand{\thesisAbstractPages}[1]{%
+  \cleardoublepage
+  \begingroup
+    \pagestyle{empty}
+    \selectlanguage{french}
+    \begin{center}
+      {\Large\bfseries \@titre\par}#1
+    \end{center}
+    \copy\fourth@coverGlobB
+    \medskip
+    \noindent\textbf{Mots-clés :} \@motscles\par
+    \newpage
+    \selectlanguage{english}
+    \begin{center}
+      {\Large\bfseries \@title\par}#1
+    \end{center}
+    \copy\fourth@coverGlobA
+    \medskip
+    \noindent\textbf{Keywords:} \@keywords\par
+    \unvcopy\@classificationBoxGlobal
+    \clearpage
+  \endgroup
+}
+\thesisAbstractPages{}
+
+% Repeat the same two-page layout at the end, retaining the author's name.
+\renewcommand{\fourthcover}{%
+  \thesisAbstractPages{\medskip\large\@firstname\ \IFmiddlename\@lastname\par}%
+  \@mainmatterfalse
+}
+\makeatother
