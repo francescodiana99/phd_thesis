@@ -33,101 +33,98 @@
 \renewcommand{\thempfootnote}{\arabic{mpfootnote}}
 \newcommand{\indicator}{\mathds{1}}
 
-\def\dataset{\ensuremath{\mathcal{D}}}
-\def\x{{\mathbf{x}}}
-\def\y{{\mathbf{y}}}
-\def\b{{\mathbf{b}}}
-\def\X{{\mathbf{X}}}
-\def\o{{\mathbf{o}}}
-\def\z{{\mathbf{z}}}
-\def\C{\ensuremath{\mathcal{C}}}
-\def\real{\mathbb{R}}
-\def\interger{\mathbb{N}}
-\def\E{\mathbb{E}}
+\newcommand{\dataset}{\ensuremath{\mathcal{D}}}
+\newcommand{\x}{{\mathbf{x}}}
+\newcommand{\biasvec}{{\mathbf{b}}}
+\newcommand{\X}{{\mathbf{X}}}
+\newcommand{\obsvec}{{\mathbf{o}}}
+\newcommand{\z}{{\mathbf{z}}}
+\newcommand{\C}{\ensuremath{\mathcal{C}}}
+\newcommand{\real}{\mathbb{R}}
+\newcommand{\interger}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
 \newcommand{\prob}{\mathbb{P}}
-\def\localupdaterule{\mathrm{Local\_Update}}
-\def\dataset{\ensuremath{\mathcal{D}}}
-\def\localdataset{\dataset_u}
-\def\subclients{\ensuremath{\mathcal{U}_s}}
-\def\clients{\ensuremath{\mathcal{U}}}
-\def\model{\theta}
-\def\samplespace{{\mathcal{Z}}}
-\def\messages{\ensuremath{\mathcal{M}}}
-\def\roundsclient{\ensuremath{\mathcal{T}_u}}
-\def\mimicfunction{{\obs}}
-\def\model{\theta}
-\def\localmodel{\theta_u^*}
-\def\localmodelsen{\theta_u^{*,s}}
-\def\localmodelpub{\theta_u^{*,p}}
-\def\globallossfunction{{\loss}}
-\def\locallossfunction{{\loss_u}}
-\def\weights{w}
-\def\gradient{\mathbf{g}}
-\def\cc{\mathbf{u}}
-\def\locallossfunctioncc{{\loss_\cc}}
-\def\locallossfunctionbc{{\loss_{\bar u}}}
-\def\localmodelcc{\theta_\cc^*}
-\def\y{\mathbf{y}_u}
-\def\xhalf{\mathbf{Z}_u}
-\def\H{\mathbf{H}}
-\def\i{\mathbf{I}}
-\def\W{\mathbf{W}}
-\def\V{\mathbf{V}}
-\def\vv{\mathbf{v}}
-\def\a{\mathbf{A}}
-\def\u{\mathbf{U}}
-\def\g{\mathbf{g}}
-\def\trace{\mathbf{trace}}
-\def\e{\mathbf{\epsilon}}
-\def\ga{\mathbf{\gamma}}
-\def\var{\mathbb{V}\mathrm{ar}}
-\def\distribution{\ensuremath{\mathcal{D}}}
-\def\extacc{Acc^{Ext}_u}
-\def\acc{Acc_u}
-\def\algo{\ensuremath{\mathcal{A}}}
-\def\s{\mathbf{s}_u}
-\def\hats{\hat \s}
-\def\ham{d_{H}(\s,\hats)}
-\def\P{\mathbf{P}}
-\def\ei{\mathbf{e}(\model)}
-\def\e{\mathbf{e}}
-\def\h{\mathbf{h}}
-\def\prior{\rho}
-\def\truepositive{\ensuremath{\mathcal{P}}}
-\def\truenegative{\ensuremath{\mathcal{N}}}
-\def\domain{\mathbb{D}}
-\def\subtime{\mathbf{T}}
-\def\Win{\W^{a}}
-\def\Wout{\W^{L}}
-\def\bin{\b^{a}}
-\def\bout{\b^{L}}
-\def\oi{\mathbf{g}_{i}}
-\def\oj{\mathbf{g}_{j}}
-\def\ob{g_{b_{i}}}
-\def\intervals{\ensuremath{\mathcal{I}}}
-\def\obs{\ensuremath{\mathcal{G}}}
-\def\bini{b_i^{a}}
-\def\obsnew{\obs_{\mathrm{new}}}
-\def\loss{\ensuremath{\mathcal{L}}}
-\def\alphas{\mathbf{\alpha}}
-\def\batch{\ensuremath{\mathcal{B}}}
-\def\zini{z^{a}_i}
-\def\gradlossjwi{\frac{\partial \loss_j}{\partial \W_i^a}}
-\def\gradlossjbi{\frac{\partial \loss_j}{\partial b_i^a}}
-\def\gradlossjW{\frac{\partial \loss_j}{\partial \W}}
-\def\gradlossjb{\frac{\partial \loss_j}{\partial \b}}
-\def\gradlosswi{\frac{\partial \loss}{\partial \W_i}}
-\def\gradlossbi{\frac{\partial \loss}{\partial b_i^a}}
-\def\gradlossjzi{\frac{\partial \loss_j}{\partial z_i}}
-\def\gradzibi{\frac{\partial z_i}{\partial b_i^a}}
-\def\activeset{\mathcal{A}}
-\def\gradlosswiatt{\frac{\partial \loss}{\partial \W_i^a}}
-\def\gradlossbiatt{\frac{\partial \loss}{\partial b_i^a}}
-\def\slice{\mathbf{s}}
-\def\gradziwi{\frac{\partial z_i}{\partial \W_i^a}}
+\newcommand{\localupdaterule}{\mathrm{Local\_Update}}
+\newcommand{\localdataset}{\dataset_u}
+\newcommand{\subclients}{\ensuremath{\mathcal{U}_s}}
+\newcommand{\clients}{\ensuremath{\mathcal{U}}}
+\newcommand{\model}{\theta}
+\newcommand{\samplespace}{{\mathcal{Z}}}
+\newcommand{\messages}{\ensuremath{\mathcal{M}}}
+\newcommand{\roundsclient}{\ensuremath{\mathcal{T}_u}}
+\newcommand{\mimicfunction}{{\obs}}
+\newcommand{\localmodel}{\theta_u^*}
+\newcommand{\localmodelsen}{\theta_u^{*,s}}
+\newcommand{\localmodelpub}{\theta_u^{*,p}}
+\newcommand{\globallossfunction}{{\loss}}
+\newcommand{\locallossfunction}{{\loss_u}}
+\newcommand{\weights}{w}
+\newcommand{\gradient}{\mathbf{g}}
+\newcommand{\cc}{\mathbf{u}}
+\newcommand{\locallossfunctioncc}{{\loss_\cc}}
+\newcommand{\locallossfunctionbc}{{\loss_{\bar u}}}
+\newcommand{\localmodelcc}{\theta_\cc^*}
+\newcommand{\clientTargets}{\mathbf{y}_u}
+\newcommand{\xhalf}{\mathbf{Z}_u}
+\newcommand{\gramMatrix}{\mathbf{H}}
+\newcommand{\identityMatrix}{\mathbf{I}}
+\newcommand{\W}{\mathbf{W}}
+\newcommand{\V}{\mathbf{V}}
+\newcommand{\vv}{\mathbf{v}}
+\newcommand{\matrixA}{\mathbf{A}}
+\newcommand{\matrixU}{\mathbf{U}}
+\newcommand{\g}{\mathbf{g}}
+\newcommand{\trace}{\mathbf{trace}}
+\newcommand{\ga}{\mathbf{\gamma}}
+\newcommand{\var}{\mathbb{V}\mathrm{ar}}
+\newcommand{\distribution}{\ensuremath{\mathcal{D}}}
+\newcommand{\extacc}{Acc^{Ext}_u}
+\newcommand{\acc}{Acc_u}
+\newcommand{\algo}{\ensuremath{\mathcal{A}}}
+\newcommand{\s}{\mathbf{s}_u}
+\newcommand{\hats}{\hat \s}
+\newcommand{\ham}{d_{H}(\s,\hats)}
+\newcommand{\publicMatrix}{\mathbf{P}}
+% Residuals and gradient noise use the same glyph in different contexts.
+\newcommand{\residualvec}{\mathbf{e}}
+\newcommand{\gradientNoise}{\mathbf{e}}
+\newcommand{\h}{\mathbf{h}}
+\newcommand{\prior}{\rho}
+\newcommand{\truepositive}{\ensuremath{\mathcal{P}}}
+\newcommand{\truenegative}{\ensuremath{\mathcal{N}}}
+\newcommand{\domain}{\mathbb{D}}
+\newcommand{\subtime}{\mathbf{T}}
+\newcommand{\Win}{\W^{a}}
+\newcommand{\Wout}{\W^{L}}
+\newcommand{\bin}{\biasvec^{a}}
+\newcommand{\bout}{\biasvec^{L}}
+\newcommand{\oi}{\mathbf{g}_{i}}
+\newcommand{\oj}{\mathbf{g}_{j}}
+\newcommand{\ob}{g_{b_{i}}}
+\newcommand{\intervals}{\ensuremath{\mathcal{I}}}
+\newcommand{\obs}{\ensuremath{\mathcal{G}}}
+\newcommand{\bini}{b_i^{a}}
+\newcommand{\obsnew}{\obs_{\mathrm{new}}}
+\newcommand{\loss}{\ensuremath{\mathcal{L}}}
+\newcommand{\alphas}{\mathbf{\alpha}}
+\newcommand{\batch}{\ensuremath{\mathcal{B}}}
+\newcommand{\zini}{z^{a}_i}
+\newcommand{\gradlossjwi}{\frac{\partial \loss_j}{\partial \W_i^a}}
+\newcommand{\gradlossjbi}{\frac{\partial \loss_j}{\partial b_i^a}}
+\newcommand{\gradlossjW}{\frac{\partial \loss_j}{\partial \W}}
+\newcommand{\gradlossjb}{\frac{\partial \loss_j}{\partial \biasvec}}
+\newcommand{\gradlosswi}{\frac{\partial \loss}{\partial \W_i}}
+\newcommand{\gradlossbi}{\frac{\partial \loss}{\partial b_i^a}}
+\newcommand{\gradlossjzi}{\frac{\partial \loss_j}{\partial z_i}}
+\newcommand{\gradzibi}{\frac{\partial z_i}{\partial b_i^a}}
+\newcommand{\activeset}{\mathcal{A}}
+\newcommand{\gradlosswiatt}{\frac{\partial \loss}{\partial \W_i^a}}
+\newcommand{\gradlossbiatt}{\frac{\partial \loss}{\partial b_i^a}}
+\newcommand{\slice}{\mathbf{s}}
+\newcommand{\gradziwi}{\frac{\partial z_i}{\partial \W_i^a}}
 \DeclareMathOperator*{\argmax}{argmax}
 \DeclareMathOperator{\Dist}{\textbf {Dist}}
-\def\w{\mathbf{w}}
+\newcommand{\w}{\mathbf{w}}
 
 \newcommand{\francesco}[1]{\textcolor{red}{\textbf{Francesco:} #1}}
 

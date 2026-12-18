@@ -113,14 +113,14 @@ Let $E_u$ be the mean square error of a given least squares regression model $\m
 
 \begin{proof}
     
-Let $\s \in \real^{S_u}$ be the vector of unknown sensitive binary attributes $\{s_u(i), \forall i \in \{1, \ldots, S_u\}\}$ of client $u$, and let $\y \in \real^{S_u}$ denote the corresponding target values in the local dataset $\localdataset$. Let $\model[:p] \in \real^{d-1}$ denote the model parameters associated with the public attributes and the intercept. The adversary has access to the matrix of public attributes $\P \in \real^{S_u\times(d-1)}$, augmented with a column of ones to account for the intercept, and to the corresponding target values $\y$.
+Let $\s \in \real^{S_u}$ be the vector of unknown sensitive binary attributes $\{s_u(i), \forall i \in \{1, \ldots, S_u\}\}$ of client $u$, and let $\clientTargets \in \real^{S_u}$ denote the corresponding target values in the local dataset $\localdataset$. Let $\model[:p] \in \real^{d-1}$ denote the model parameters associated with the public attributes and the intercept. The adversary has access to the matrix of public attributes $\publicMatrix \in \real^{S_u\times(d-1)}$, augmented with a column of ones to account for the intercept, and to the corresponding target values $\clientTargets$.
 
-The goal for the adversary is to decode the values of the binary sensitive attribute $\s \in\{0,1\}^{S_u}$ given $(\P, \y)$ by solving~\eqref{eq:aia_model_based}, i.e., checking for each point which value for the sensitive attribute leads to a smaller loss.
+The goal for the adversary is to decode the values of the binary sensitive attribute $\s \in\{0,1\}^{S_u}$ given $(\publicMatrix, \clientTargets)$ by solving~\eqref{eq:aia_model_based}, i.e., checking for each point which value for the sensitive attribute leads to a smaller loss.
 
 It is easy to verify that the problem can be equivalently solved through the following two-step procedure.
 First, the adversary computes the vector of real values:
 $$
-\tilde{\mathbf{s}}_u = \argmin_{\s\in \real^{S_u}} ||\P\model[:p]+ \s\model[s] - \y ||_2^2 = \frac{\y-\P\model[:p]}{\model[s]}.  
+\tilde{\mathbf{s}}_u = \argmin_{\s\in \real^{S_u}} ||\publicMatrix\model[:p]+ \s\model[s] - \clientTargets ||_2^2 = \frac{\clientTargets-\publicMatrix\model[:p]}{\model[s]}.
 $$
 Then, the adversary reconstructs the vector of sensitive features $\hat{\mathbf{s}}_u \in \{0,1\}^{S_u}$ as follows
 \begin{equation}\label{eq:sensitive_prediction_condition}
@@ -132,13 +132,13 @@ Then, the adversary reconstructs the vector of sensitive features $\hat{\mathbf{
 ,\,\,\,\forall i\in \{1, ..., S_u\}. 
 \end{equation}
 
-Let $\e$ be the vector of residuals for the local dataset, i.e., $\e_u = \y - (\P\model[:p]+ \s\model[s])$. We then have
+Let $\residualvec$ be the vector of residuals for the local dataset, i.e., $\residualvec_u = \clientTargets - (\publicMatrix\model[:p]+ \s\model[s])$. We then have
 \begin{equation}\label{eq:sensitive_relation}
-    \s = \frac{\y - \P \model[:p] - \e_u}{\model[s]} = \tilde{\mathbf{s}}_u - \frac{\e_u}{\model[s]}. 
+    \s = \frac{\clientTargets - \publicMatrix \model[:p] - \residualvec_u}{\model[s]} = \tilde{\mathbf{s}}_u - \frac{\residualvec_u}{\model[s]}.
 \end{equation}
 
 Let us say that the sensitive feature of sample $i$ has been erroneously reconstructed, i.e., $s_u(i) \neq \hat s_u(i)$; then \eqref{eq:sensitive_prediction_condition} implies that $|s_u(i) - \tilde s_u(i)|\ge 1/2$, and from
- \eqref{eq:sensitive_relation} it follows that $|e_u(i)|^2 \ge \model[s]^2/4$. As $E_u S_u= \lVert \e_u \rVert_2^2$, there can be at most $4 E_u S_u/\model[s]^2$ samples erroneously reconstructed, from which we can conclude the result.
+ \eqref{eq:sensitive_relation} it follows that $|e_u(i)|^2 \ge \model[s]^2/4$. As $E_u S_u= \lVert \residualvec_u \rVert_2^2$, there can be at most $4 E_u S_u/\model[s]^2$ samples erroneously reconstructed, from which we can conclude the result.
  \end{proof}
 
 Proposition~\ref{prop:attribute_nonprivate} indicates that the model-based AIA performs better the more the model overfits the dataset.
@@ -162,21 +162,21 @@ Second, we show that an active adversary can potentially reconstruct any client'
 
 We consider a federated least-squares regression setting, where clients collaboratively train a linear regression model by minimizing a quadratic loss. The key idea of our approach is to exploit the structure of the local gradient descent updates to formulate the reconstruction of the client's optimal local model as a linear regression problem.
 
-Let $\x_u \in \real^{S_u \times d}$ be the design matrix of client $u$, assumed to have rank $d$, and let $\y \in \real^{S_u}$ be the corresponding target values. The local least-squares objective is
+Let $\x_u \in \real^{S_u \times d}$ be the design matrix of client $u$, assumed to have rank $d$, and let $\clientTargets \in \real^{S_u}$ be the corresponding target values. The local least-squares objective is
 \begin{equation}\label{eq:local_ols_loss}
-    \locallossfunction(\model) = \frac{1}{S_u}\lVert \x_u\model - \y\rVert_2^2.
+    \locallossfunction(\model) = \frac{1}{S_u}\lVert \x_u\model - \clientTargets\rVert_2^2.
 \end{equation}
-Let $\H = \x_u^\top \x_u$ and let $\localmodel$ denote the minimizer of~\eqref{eq:local_ols_loss}. The gradient of the local loss with respect to the model parameters can then be expressed as
+Let $\gramMatrix = \x_u^\top \x_u$ and let $\localmodel$ denote the minimizer of~\eqref{eq:local_ols_loss}. The gradient of the local loss with respect to the model parameters can then be expressed as
 \begin{equation}\label{eq:local_ols_grad}
     \nabla \locallossfunction(\model)
-    = \frac{2}{S_u}\x_u^\top(\x_u\model - \y)
-    = \frac{2}{S_u}\H(\model - \localmodel).
+    = \frac{2}{S_u}\x_u^\top(\x_u\model - \clientTargets)
+    = \frac{2}{S_u}\gramMatrix(\model - \localmodel).
 \end{equation}
 
 Consider first the setting where the client performs $K$ full-batch gradient descent steps with learning rate $\eta$ at each communication round. Substituting~\eqref{eq:local_ols_grad} into the FedAvg update (Algorithm~\ref{algo:fedavg}, line 7) gives
 \begin{equation}\label{eq:passive_local_step}
     \model_u^t(k)-\localmodel
-    = \left(\i-\frac{2\eta}{S_u}\H\right)
+    = \left(\identityMatrix-\frac{2\eta}{S_u}\gramMatrix\right)
       \left(\model_u^t(k-1)-\localmodel\right).
 \end{equation}
 Iterating~\eqref{eq:passive_local_step} for $K$ local steps gives the model difference observed by the adversary at communication round $t$,
@@ -186,9 +186,9 @@ Iterating~\eqref{eq:passive_local_step} for $K$ local steps gives the model diff
 \end{equation}
 where
 \begin{equation}
-    \W = \i - \left(\i-\frac{2\eta}{S_u}\H\right)^K.
+    \W = \identityMatrix - \left(\identityMatrix-\frac{2\eta}{S_u}\gramMatrix\right)^K.
 \end{equation}
-Since $\H$ is positive definite, for $K \geq 1$ and $0 < \eta \leq S_u/(2\lambda_{\max}(\H))$, all the eigenvalues of $\W$ are strictly positive (see Appendix~\ref{app:eigenvalues_W}), and thus $\W$ is invertible. Multiplying~\eqref{eq:model_diff_W} by $\W^{-1}$ gives
+Since $\gramMatrix$ is positive definite, for $K \geq 1$ and $0 < \eta \leq S_u/(2\lambda_{\max}(\gramMatrix))$, all the eigenvalues of $\W$ are strictly positive (see Appendix~\ref{app:eigenvalues_W}), and thus $\W$ is invertible. Multiplying~\eqref{eq:model_diff_W} by $\W^{-1}$ gives
 \begin{equation}
     \model_u^t(0) = \W^{-1}
     \left(\model_u^t(0)-\model_u^t(K)\right) + \localmodel.
@@ -252,11 +252,11 @@ Consider training a least squares regression model through FedAvg (Algorithm~\re
     \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$, where $d$ is the number of input features plus one;\footnote{The design matrix contains one column for each input feature and an additional column of ones to account for the intercept.}
     \item the components of the stochastic (mini-batch) gradient are distributed as sub-Gaussian random variables with variance proxy $\sigma^2$, i.e.,
     \[
-        \E\!\left[\exp\!\left(\frac{\ei[i]}{\sigma^2}\right)\right]
+        \E\!\left[\exp\!\left(\frac{\gradientNoise(\model)[i]}{\sigma^2}\right)\right]
         \leq \exp(1),
         \qquad \forall \model,\quad \forall i\in\{1,\dots,d\},
     \]
-    where $\ei = \gradient(\model) - \nabla \locallossfunction(\model)$;\footnote{This condition implies a bounded variance for each component of the stochastic gradient.}
+    where $\gradientNoise(\model) = \gradient(\model) - \nabla \locallossfunction(\model)$;\footnote{This condition implies a bounded variance for each component of the stochastic gradient.}
 \item the input model vectors at an observed round are independent of the previous stochastic gradients computed by the attacked client;
 \item there exists $\underline{\lambda}>0$ such that $\forall n_u \in \mathbb{N}$, we can always select $n_u$ observation rounds so that $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right) \ge \underline{\lambda}$, where $\lambda_{\min}(\mathbf{A})$ denotes the smallest eigenvalue of the matrix $\mathbf{A}$, and $\Theta_{\text{out}}$ is defined in Algorithm~\ref{algo:lineardecode}.
 \end{enumerate}

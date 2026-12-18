@@ -31,7 +31,7 @@ The limitations of optimization-based reconstruction motivate the analytical app
 
 
 To formalize this idea, consider a client training a neural network containing a fully connected (FC) layer followed by a ReLU activation. Let $\x \in \mathbb{R}^{d}$ and $\z \in \mathbb{R}^{N}$ denote, respectively, the input to the layer and its output after the ReLU activation. In particular, when the considered layer is the input layer of the network, $\x$ coincides with the original data sample.
-Let $\W \in \mathbb{R}^{N \times d}$ and $\b \in \mathbb{R}^{N}$ denote the weight matrix and the bias vector, respectively. 
+Let $\W \in \mathbb{R}^{N \times d}$ and $\biasvec \in \mathbb{R}^{N}$ denote the weight matrix and the bias vector, respectively.
 The output of the $i$-th neuron in the layer is $z_i = \relu(\W_i \x + b_i)$. 
 Given a sample $(\x_j, y_j)$, let $\loss_j$ and $z_{i,j}$ denote the loss and the output of neuron~$i$ for this sample, respectively. The gradient of the loss with respect to $\W_i$ and $b_i$ can be computed as follows\footnote{
  The expression $\frac{\partial\mathbf{f}}{\partial \x}$, where $\mathbf{f}: \mathbb R^d \to \mathbb{R}^N$, can also be interpreted as the Jacobian of the function $\mathbf f$, with the (less common) convention that 
@@ -102,11 +102,11 @@ The attacker can then only observe the  gradient of the average loss $\loss = \f
 \begin{equation}\label{eq:aggr_coeff}
      \frac{\partial \loss}{\partial b_i} =  \frac{1}{B} \sum_{j=1 }^B \frac{\partial \loss_j}{\partial b_i}.\\
 \end{equation}
-If $\frac{\partial \loss}{\partial b_i}\neq 0$---implying that at least one input activates neuron~$i$---the attacker can reconstruct a combination $\o_i$ of the inputs from this gradient \cite[Theorem~1]{ZHANG2023119421}:
+If $\frac{\partial \loss}{\partial b_i}\neq 0$---implying that at least one input activates neuron~$i$---the attacker can reconstruct a combination $\obsvec_i$ of the inputs from this gradient \cite[Theorem~1]{ZHANG2023119421}:
 %(i.e., at least one input activates neuron $i$), 
 
 \begin{align}
-    \o_i &= \frac{\partial{\loss}}{\partial{\W_i}}  \left( \frac{\partial{\mathcal{L}}}{\partial{b_i}} \right) ^{-1} = \sum_{j=1}^B \alpha_j \x_j, \label{eq:obs_derivation} \\
+    \obsvec_i &= \frac{\partial{\loss}}{\partial{\W_i}}  \left( \frac{\partial{\mathcal{L}}}{\partial{b_i}} \right) ^{-1} = \sum_{j=1}^B \alpha_j \x_j, \label{eq:obs_derivation} \\
     \alpha_j &=  \frac{\frac{\partial{\loss_j}}{\partial{b_{i}}}} {\sum^{B}_{k=1} \frac{\partial{\loss_k}}{\partial{b_{i}}}}.\label{eq:alpha_derivation}
 \end{align}
 Equations~\ref{eq:obs_derivation}  and \ref{eq:alpha_derivation} are the starting points for different attacks.
@@ -179,7 +179,7 @@ We suppose that clients follow the FedSGD protocol and at each round compute a f
 
 Consider that the client under attack has dataset $\dataset$ with corresponding inputs $\dataset_{\x}$.
 
-For simplicity, we assume that the neural network consists solely of an FC input layer with ReLU activations (with parameters $\Win \in \mathbb{R}^{N \times d}$ and $\bin \in \mathbb{R}^{N}$) and an FC classification layer (with parameters $\W^{L} \in \mathbb{R}^{C\times N}$ and $\b^{L} \in \mathbb{R}^{C}$). The output of the network can be expressed as $\z^{L}=\W^{L}\z^{a}+\b^{L} \in \mathbb{R}^C$, where $\z^{a}~=\relu(\W^{a}\x+\b^{a}) \in \mathbb{R}^N$.
+For simplicity, we assume that the neural network consists solely of an FC input layer with ReLU activations (with parameters $\Win \in \mathbb{R}^{N \times d}$ and $\bin \in \mathbb{R}^{N}$) and an FC classification layer (with parameters $\W^{L} \in \mathbb{R}^{C\times N}$ and $\biasvec^{L} \in \mathbb{R}^{C}$). The output of the network can be expressed as $\z^{L}=\W^{L}\z^{a}+\biasvec^{L} \in \mathbb{R}^C$, where $\z^{a}~=\relu(\W^{a}\x+\biasvec^{a}) \in \mathbb{R}^N$.
 The attack can also be extended to fully connected networks with an arbitrary number of layers $L>2$, as well as to other architectures by incorporating model modifications proposed in previous works. In Section~\ref{sec:ctp_experiments}, for example, we evaluate the attack on convolutional neural networks by adapting the modifications introduced by~\citeA{boenischWhenCuriousAbandon2023}. An analogous extension to Transformer architectures can be obtained by modifying the attention layers following the construction proposed by~\citeA{fowlDecepticonsCorruptedTransformers2022}. 
 The server selects a random hyperplane by sampling $\Win_i$ from an arbitrary random distribution. During different communication rounds, it sends the client under attack a model whose parameters are constant except for the bias value $\bini$.
 Geometrically, changing $\bini$ corresponds to translating the hyperplane through the input space (see Figure~\ref{fig:geometry}). The goal is to find a sequence of scalars $\hat b^{a}_{i,0} \leq \dots \leq \hat b^{a}_{i,n}$ such that for each consecutive pair of hyperplanes $\Win_i \x + \hat b^{a}_{i,k} = 0$ and $\Win_i \x + \hat b^{a}_{i,k+1} = 0$, exactly one input $\x_j$ in the client's local dataset lies between them.
@@ -326,7 +326,7 @@ show that if sample $\x_j$ activates neuron $i$, then
 \end{equation}
 where
 \begin{equation}
-    z^{L}_k = \W^{L}_k(\relu(\W^{a}\x_j+\b^{a})) + b^{L}_k.
+    z^{L}_k = \W^{L}_k(\relu(\W^{a}\x_j+\biasvec^{a})) + b^{L}_k.
 \end{equation}
 
 
@@ -338,7 +338,7 @@ classes $k\in \mathcal{C}$.
 Specifically, each value $b_k^L$ is chosen such that
 \begin{equation}\label{eq:logit_prec}
     \left|
-    \W_k^L\relu(\W^a\x_j+\b^a)
+    \W_k^L\relu(\W^a\x_j+\biasvec^a)
     \right|
     < \frac{1}{2}\operatorname{ulp}(b_k^L),
 \end{equation}

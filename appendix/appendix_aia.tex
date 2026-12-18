@@ -182,11 +182,11 @@ Consider training a least squares regression through FedAvg (Algorithm~\ref{algo
     \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$, where $d$ is the number of input features plus one;\footnote{The design matrix contains one column for each input feature and an additional column of ones to account for the intercept.}
     \item the components of the stochastic (mini-batch) gradient are distributed as sub-Gaussian random variables with variance proxy $\sigma^2$, i.e.,
     \[
-        \E\!\left[\exp\!\left(\frac{\ei[i]}{\sigma^2}\right)\right]
+        \E\!\left[\exp\!\left(\frac{\gradientNoise(\model)[i]}{\sigma^2}\right)\right]
         \leq \exp(1),
         \qquad \forall \model,\quad \forall i\in\{1,\dots,d\},
     \]
-    where $\ei = \gradient(\model) - \nabla \locallossfunction(\model)$;\footnote{This condition implies a bounded variance for each component of the stochastic gradient.}
+    where $\gradientNoise(\model) = \gradient(\model) - \nabla \locallossfunction(\model)$;\footnote{This condition implies a bounded variance for each component of the stochastic gradient.}
 \item the input model vectors at an observed round are independent of the previous stochastic gradients computed by the attacked client;
 \item there exists $\underline{\lambda}>0$ such that $\forall n_u \in \mathbb{N}$, we can always select $n_u$ observation rounds so that $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right) \ge \underline{\lambda}$, where $\lambda_{\min}(\mathbf{A})$ denotes the smallest eigenvalue of the matrix $\mathbf{A}$, and $\Theta_{\text{out}}$ is defined in Algorithm~\ref{algo:lineardecode}.
 \end{enumerate}
@@ -201,51 +201,51 @@ The error of the reconstructed model $\hat\model^*_u$ of Algorithm~\ref{algo:lin
 \end{theorem}
 \end{savenotes}
 
-Before presenting the proof, we discuss the assumptions. The first assumption can be relaxed at the cost of replacing in the proof the inverse $\H^{-1}$ of the matrix $\H = \x_u^{T} \x_u$ by its pseudo-inverse $\H^\dagger$. The second assumption is common in the analysis of stochastic gradient methods~\cite{agarwal2012stochastic,pmlr-v70-jin17a,vlaski2021,li2020high,zhou2020convergence}. The third assumption is technically not satisfied in our scenario as the stochastic gradients computed by the attacked client $i$ before an observed round $t_n$ have contributed to determining the models sent back by client $i$ at rounds $t < t_n$ and then the global model $\theta^{t_n}(0)$ sent by the server to client~$i$. Nevertheless, we observe that $\theta^{t_n}(0)$ is almost independent of client $i$'s stochastic gradients if the set of clients is very large. Moreover, the assumption is verified if we assume a more powerful adversary who can act as a man in the middle and arbitrarily modify the model sent to the client. Finally, the fourth assumption corresponds to the ``well-behaved data assumption'' for a generic linear regression problem, which is required to be able to prove the consistency of the estimators, i.e., that they converge with probability $1$ to the correct value as the number of samples diverges (see for example~\cite[Thm.~3.11]{shao2003mathematical}).
-In this context, we can observe that $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right)=\frac{1}{n_u}\lambda_{\min}\!\left(\Theta_{\text{out}}^{T} \Theta_{\text{out}}\right)=\frac{1}{n_u}\sigma_{\min}^2\!\left(\Theta_{\text{out}}\right)=\frac{1}{n_u}\min_{\mathbf{z}, \lVert \mathbf z\rVert= 1} \lVert \Theta_{\text{out}} \mathbf z\rVert_2^2$. Now, suppose that the components of the gradient noise $\e(\theta)$ are independent, each with variance lower bounded by $\tau^2>0$. It follows that $\E[\lVert \Theta_{\text{out}} \mathbf z\rVert_2^2]\ge n_u \tau^2 \frac{d}{d+1} \lVert\mathbf z \rVert_2^2 =n_u \tau^2 \frac{d}{d+1}$. This suggests that $\sigma_{\min}^2\!\left(\Theta_{\text{out}}\right)$ grows linearly with $n_u$ and then it is possible to lower bound $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right)$ with a positive constant.
+Before presenting the proof, we discuss the assumptions. The first assumption can be relaxed at the cost of replacing in the proof the inverse $\gramMatrix^{-1}$ of the matrix $\gramMatrix = \x_u^{T} \x_u$ by its pseudo-inverse $\gramMatrix^\dagger$. The second assumption is common in the analysis of stochastic gradient methods~\cite{agarwal2012stochastic,pmlr-v70-jin17a,vlaski2021,li2020high,zhou2020convergence}. The third assumption is technically not satisfied in our scenario as the stochastic gradients computed by the attacked client $i$ before an observed round $t_n$ have contributed to determining the models sent back by client $i$ at rounds $t < t_n$ and then the global model $\theta^{t_n}(0)$ sent by the server to client~$i$. Nevertheless, we observe that $\theta^{t_n}(0)$ is almost independent of client $i$'s stochastic gradients if the set of clients is very large. Moreover, the assumption is verified if we assume a more powerful adversary who can act as a man in the middle and arbitrarily modify the model sent to the client. Finally, the fourth assumption corresponds to the ``well-behaved data assumption'' for a generic linear regression problem, which is required to be able to prove the consistency of the estimators, i.e., that they converge with probability $1$ to the correct value as the number of samples diverges (see for example~\cite[Thm.~3.11]{shao2003mathematical}).
+In this context, we can observe that $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right)=\frac{1}{n_u}\lambda_{\min}\!\left(\Theta_{\text{out}}^{T} \Theta_{\text{out}}\right)=\frac{1}{n_u}\sigma_{\min}^2\!\left(\Theta_{\text{out}}\right)=\frac{1}{n_u}\min_{\mathbf{z}, \lVert \mathbf z\rVert= 1} \lVert \Theta_{\text{out}} \mathbf z\rVert_2^2$. Now, suppose that the components of the gradient noise $\gradientNoise(\theta)$ are independent, each with variance lower bounded by $\tau^2>0$. It follows that $\E[\lVert \Theta_{\text{out}} \mathbf z\rVert_2^2]\ge n_u \tau^2 \frac{d}{d+1} \lVert\mathbf z \rVert_2^2 =n_u \tau^2 \frac{d}{d+1}$. This suggests that $\sigma_{\min}^2\!\left(\Theta_{\text{out}}\right)$ grows linearly with $n_u$ and then it is possible to lower bound $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right)$ with a positive constant.
 
 \begin{proof}
-Let $\H = \x_u^T\x_u$ which is positive definite.
-Let $\y\in \real^{S_u}$ be the labels in the local dataset $\localdataset$ with size~$S_u=|\localdataset|$. 
+Let $\gramMatrix = \x_u^T\x_u$ which is positive definite.
+Let $\clientTargets\in \real^{S_u}$ be the labels in the local dataset $\localdataset$ with size~$S_u=|\localdataset|$.
 %of the client $c$. Let $m$ be the number of the local samples, i.e.,~$m=|\localdataset|$. The local loss function of client $c$ is:   
 \begin{equation}\label{eq:localloss_linear_regression}
-    \locallossfunction(\model) = \frac{\left\lVert \x_u \model -\y\right\rVert^2}{S_u}
+    \locallossfunction(\model) = \frac{\left\lVert \x_u \model -\clientTargets\right\rVert^2}{S_u}
 \end{equation}
 
-We know that $\localmodel = (\x_u^T\x_u)^{-1} \x_u^T\y$. When computing the stochastic gradient, we have:
+We know that $\localmodel = (\x_u^T\x_u)^{-1} \x_u^T\clientTargets$. When computing the stochastic gradient, we have:
 \begin{equation}\label{eq:gradient_sim_e}
-    \gradient(\model) =  \nabla \locallossfunction(\model)+ \ei = \frac{2}{S_u}\left( \H \model - \H\localmodel \right) + \ei.
+    \gradient(\model) =  \nabla \locallossfunction(\model)+ \gradientNoise(\model) = \frac{2}{S_u}\left( \gramMatrix \model - \gramMatrix\localmodel \right) + \gradientNoise(\model).
 \end{equation}
-At round $t$, if selected, client $u$ receives the server model and executes Algorithm~\ref{algo:fedavg}. Let $\model^t_u(k)$ be the model after the $k$-{th} local update. To simplify the notation, in the following, we replace $\mathbf{e}(\model^t_u(k))$ by $\e_k$.
+At round $t$, if selected, client $u$ receives the server model and executes Algorithm~\ref{algo:fedavg}. Let $\model^t_u(k)$ be the model after the $k$-{th} local update. To simplify the notation, in the following, we replace $\mathbf{e}(\model^t_u(k))$ by $\gradientNoise_k$.
 Replacing \eqref{eq:gradient_sim_e} in line~\ref{algoline:gradient_update} of~Algorithm~\ref{algo:fedavg}, we have
 
 \begin{equation*}
-    \model_u^t(K) =  \left(\i -  \frac{2\eta}{S_u}\H\right)^{K} \model_u^t(0) +  \left[ \i -  \left(\i -  \frac{2\eta}{S_u}\H\right)^{K} \right]\localmodel 
-      - \sum_{k=1}^{K}\left(\i -  \frac{2\eta}{S_u}\H\right)^{k-1}\eta\e_{K-k+1}.%(E\lceil \frac{m}{b}\rceil-k)
+    \model_u^t(K) =  \left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{K} \model_u^t(0) +  \left[ \identityMatrix -  \left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{K} \right]\localmodel
+      - \sum_{k=1}^{K}\left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{k-1}\eta\gradientNoise_{K-k+1}.%(E\lceil \frac{m}{b}\rceil-k)
 \end{equation*}
 
 where $K=E\lceil \frac{S_u}{B}\rceil$ as in each epoch there are $\lceil \frac{S_u}{B}\rceil$ local steps.
 % Note that, since each element of $\e$ follows subgaussian distribution with variance proxy $\sigma^2$, the random vector $\e$ is subgaussian with variance proxy $\sigma^2$.
-Let $\W = \left[ \i -  \left(\i -  \frac{2\eta}{S_u}\H\right)^{K} \right]$. $\W$ is proven to be invertible in Lemma~\ref{lem:invert}. We then have
+Let $\W = \left[ \identityMatrix -  \left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{K} \right]$. $\W$ is proven to be invertible in Lemma~\ref{lem:invert}. We then have
 
 \begin{equation}
    \model_u^t(0) =\W^{-1}\left(  \model_u^t(0)-\model_u^t(K)\right) + \localmodel 
-   - \W^{-1}  \sum_{k=1}^{K}\left(\i -  \frac{2\eta}{S_u}\H\right)^{k-1}\eta\e_{K-k+1} \label{eq:ols}
+   - \W^{-1}  \sum_{k=1}^{K}\left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{k-1}\eta\gradientNoise_{K-k+1} \label{eq:ols}
 \end{equation}
 
-  Let $\ga^t = -\eta\W^{-1} \sum_{k=1}^{K}\left(\i -  \frac{2\eta}{S_u}\H\right)^{k-1}\e_{K-k+1}$.  
+  Let $\ga^t = -\eta\W^{-1} \sum_{k=1}^{K}\left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{k-1}\gradientNoise_{K-k+1}$.
  Let $\mathbf{x}[i]$ be the $i^{th}$ element of vector $\mathbf{x}$ and $\mathbf{X}[i,:]$ and $\mathbf{X}[:,i]$ be the $i^{th}$ row and column of the matrix $\mathbf{X}$, respectively.
-Since every element in $\e$ is sub-Gaussian and the weighted sum of independent sub-Gaussian variables is still sub-Gaussian, $\ga[i]$ is sub-Gaussian with $\E[\ga^t[i]] = 0$ and 
+Since every element in $\gradientNoise$ is sub-Gaussian and the weighted sum of independent sub-Gaussian variables is still sub-Gaussian, $\ga[i]$ is sub-Gaussian with $\E[\ga^t[i]] = 0$ and
 \begin{align*}
-\var[\ga^t[i]]& \leq d\eta^2\sigma^2 \lVert \W^{-1} \rVert_2^2  \sum_{k=1}^{K}\left\lVert \left(\i -  \frac{2\eta}{S_u}\H\right)^{k-1}\right\rVert^2_2\\
+\var[\ga^t[i]]& \leq d\eta^2\sigma^2 \lVert \W^{-1} \rVert_2^2  \sum_{k=1}^{K}\left\lVert \left(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix\right)^{k-1}\right\rVert^2_2\\
     &= 
-    \frac{d\eta^2\sigma^2}{\lambda^2_{\text{min}}(\W)} \sum_{k=1}^{K}\left\lVert (\i -  \frac{2\eta}{S_u}\H)^{k-1}\right\rVert^2_2\\
-    &=  \frac{d\eta^2\sigma^2}{\lambda^2_{\text{min}}(\W)} \sum_{k=1}^{K} \rho_{\max}^2( (\i -  \frac{2\eta}{S_u}\H)^{k-1}),\\
+    \frac{d\eta^2\sigma^2}{\lambda^2_{\text{min}}(\W)} \sum_{k=1}^{K}\left\lVert (\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix)^{k-1}\right\rVert^2_2\\
+    &=  \frac{d\eta^2\sigma^2}{\lambda^2_{\text{min}}(\W)} \sum_{k=1}^{K} \rho_{\max}^2( (\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix)^{k-1}),\\
 \end{align*}
 where $\rho_{\max}(\mathbf{A})$ is the spectral radius of matrix $\mathbf{A}$.
 
-Let $\Lambda$ be a diagonal matrix whose entries are the positive eigenvalues of $\H$ and $\lambda_{\max}(\H)$ be the largest eigenvalue of $\H$, i.e.,~$\lambda_{\max}(\H) = \lVert\Lambda \rVert_1$. When $\eta \leq \frac{S_u}{2\lambda_{\max}(\H)}$, the diagonal values in $\frac{2\eta}{S_u}\Lambda$ are positive and smaller than or equal to $1$. 
-Moreover, the matrix  $(\i -  \frac{2\eta}{S_u}\H)^{k-1}$ is positive semi-definite and we have $\rho_{\max}[(\i -  \frac{2\eta}{S_u}\H)^{k-1}] \leq 1$. Thus, we have
+Let $\Lambda$ be a diagonal matrix whose entries are the positive eigenvalues of $\gramMatrix$ and $\lambda_{\max}(\gramMatrix)$ be the largest eigenvalue of $\gramMatrix$, i.e.,~$\lambda_{\max}(\gramMatrix) = \lVert\Lambda \rVert_1$. When $\eta \leq \frac{S_u}{2\lambda_{\max}(\gramMatrix)}$, the diagonal values in $\frac{2\eta}{S_u}\Lambda$ are positive and smaller than or equal to $1$.
+Moreover, the matrix  $(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix)^{k-1}$ is positive semi-definite and we have $\rho_{\max}[(\identityMatrix -  \frac{2\eta}{S_u}\gramMatrix)^{k-1}] \leq 1$. Thus, we have
 %According to Bernoulli's inequality\footnote{$\forall t\geq 1, 0\leq x\leq 1$, we know $1-(1-x)^t\leq tx$.}, we have then 
 \begin{equation}\label{eq:bound_var_noise}
     \var[\ga[i]] \leq \frac{d\eta^2\sigma^2 K}{\lambda^2_{\text{min}}(\W)}. 
@@ -309,42 +309,42 @@ We now assume that each row is estimated through a disjoint set of $n_u$ inspect
 
 \subsubsection{About the Eigenvalues of the Matrix W}\label{app:eigenvalues_W}
 
-$\H=\x_u^{T} \x_u$ is diagonalizable, i.e., $\H=\mathbf{U} \Lambda \mathbf{U}^{T}$ with $\mathbf{U}$ an orthonormal matrix and $\Lambda$ a diagonal one. After some calculations
+$\gramMatrix=\x_u^{T} \x_u$ is diagonalizable, i.e., $\gramMatrix=\mathbf{U} \Lambda \mathbf{U}^{T}$ with $\mathbf{U}$ an orthonormal matrix and $\Lambda$ a diagonal one. After some calculations
 $$
 \begin{aligned}
-\W & =I-\left(I-\frac{2 \eta}{S_u} \H\right)^{E \left\lceil\frac{S_u}{b}\right\rceil} \\
+\W & =I-\left(I-\frac{2 \eta}{S_u} \gramMatrix\right)^{E \left\lceil\frac{S_u}{b}\right\rceil} \\
 & =\mathbf{U}\left(I-\left(I-\frac{2 \eta}{S_u} \Lambda\right)^{E \left\lceil\frac{S_u}{b}\right\rceil}\right) \mathbf{U}^{T}.
 \end{aligned}
 $$
 Then 
 $$
 \begin{aligned}
-\lambda_{\min}(\W) &=1-\left(1-\frac{2 \eta}{S_u} \lambda_{\min}(\H)\right)^{E \left\lceil\frac{S_u}{b}\right\rceil}\\ 
-\lambda_{\max}(\W) &=1-\left(1-\frac{2 \eta}{S_u} \lambda_{\max}(\H)\right)^{E \left\lceil\frac{S_u}{b}\right\rceil}
+\lambda_{\min}(\W) &=1-\left(1-\frac{2 \eta}{S_u} \lambda_{\min}(\gramMatrix)\right)^{E \left\lceil\frac{S_u}{b}\right\rceil}\\
+\lambda_{\max}(\W) &=1-\left(1-\frac{2 \eta}{S_u} \lambda_{\max}(\gramMatrix)\right)^{E \left\lceil\frac{S_u}{b}\right\rceil}
 %\lambda_{\\max}(\W)& =1-\left(1-\frac{2 \eta}{S_u} \lambda_{\text {\max }}(H)\right)^{E \left\lceil\frac{S_u}{b}\right\rceil}\right]
 \end{aligned}
 $$
 
 \begin{lemma}\label{lem:invert}
-Let $\a$ be a symmetric positive definite matrix. $\i - (\i-\a)^n$ is invertible for $n\geq 0$.
+Let $\matrixA$ be a symmetric positive definite matrix. $\identityMatrix - (\identityMatrix-\matrixA)^n$ is invertible for $n\geq 0$.
 \end{lemma}
 
 \begin{proof}
-Since $\a$ is positive definite and symmetric, it can be decomposed as $\u\Lambda\u^T$, where $\u\u^T = \i$ and $\Lambda$ is a diagonal matrix whose entries are the positive eigenvalues of $\a$. Thus we have
+Since $\matrixA$ is positive definite and symmetric, it can be decomposed as $\matrixU\Lambda\matrixU^T$, where $\matrixU\matrixU^T = \identityMatrix$ and $\Lambda$ is a diagonal matrix whose entries are the positive eigenvalues of $\matrixA$. Thus we have
 \begin{align*}
-    \i-(\i-\a)^n &= \u\i\u^T - (\u\i\u^T - \u\Lambda\u^T)^n \\
-    & =\u\i\u^T - \u(\i -\Lambda)^n\u^T\\
-    &= \u (\i-(\i-\Lambda)^n)\u^T.
+    \identityMatrix-(\identityMatrix-\matrixA)^n &= \matrixU\identityMatrix\matrixU^T - (\matrixU\identityMatrix\matrixU^T - \matrixU\Lambda\matrixU^T)^n \\
+    & =\matrixU\identityMatrix\matrixU^T - \matrixU(\identityMatrix -\Lambda)^n\matrixU^T\\
+    &= \matrixU (\identityMatrix-(\identityMatrix-\Lambda)^n)\matrixU^T.
 \end{align*}
-Since $\Lambda$ has only positive diagonal entries, the eigenvalues of $\i-(\i-\a)^n$ are nonzero. So  $\i-(\i-\a)^n$ is invertible and its inverse is $\u (\i-(\i-\Lambda)^n)^{-1}\u^T$.
+Since $\Lambda$ has only positive diagonal entries, the eigenvalues of $\identityMatrix-(\identityMatrix-\matrixA)^n$ are nonzero. So  $\identityMatrix-(\identityMatrix-\matrixA)^n$ is invertible and its inverse is $\matrixU (\identityMatrix-(\identityMatrix-\Lambda)^n)^{-1}\matrixU^T$.
 \end{proof}
 
 
 \subsection{Proof of Proposition~\ref{cor:linear_reconstruction}}\label{app:proof_corollary}
 \begin{proof}
-When FedAvg is executed with full batch (i.e., $\ei = \mathbf{0}$), according to Eqs.~\ref{eq:gradient_sim_e} and~\ref{eq:ols}, we have
+When FedAvg is executed with full batch (i.e., $\gradientNoise(\model) = \mathbf{0}$), according to Eqs.~\ref{eq:gradient_sim_e} and~\ref{eq:ols}, we have
 \begin{align}
-        \gradient(\model) =  \nabla \locallossfunction(\model)= \frac{2}{S_u}\left( \H \model - \H\localmodel \right) \nonumber \\ 
+        \gradient(\model) =  \nabla \locallossfunction(\model)= \frac{2}{S_u}\left( \gramMatrix \model - \gramMatrix\localmodel \right) \nonumber \\
           \model_u^t(0) =\W^{-1}\left(  \model_u^t(0)-\model_u^t(K)\right) + \localmodel. \label{eq:ols_no_noise}
 \end{align}
 
@@ -356,13 +356,13 @@ Then once $n_u>d$, by solving $d$ multivariate linear equations (Eq.~\ref{eq:ols
 \begin{proof}
 To prove the lower bound for the communications, we construct a specific ``hard'' scenario. This scenario is inspired by the lower bound for the convergence of gradient methods minimizing smooth convex functions~\cite[Sect.~2.1.2]{nesterov2003introductory}.
 
-Let $\cc$ be the client having the local dataset ($\x_u$, $\y$) such that $\H_\cc= \x_u^T\x_u$ is a tridiagonal matrix with $\H_\cc[i,i+1] = \H_\cc[i+1,i] = -1/2$ and $\H_\cc[i,i] = 1, \forall i\in \{1,2,...,d\}$, and $\x_u^T\y=[1/2,0,0,...,0]^T$.\footnote{One example for the local data ($\x_u$, $\y$) satisfying the condition: $\x_u\in\real^{d\times d}$ with $\x_u[1, 1] = 1; \x_u[i+1,i+1] =\sqrt{1-\frac{1}{4\x_u[i, i]^2}}$ and $\x_u[i+1, i]=\frac{-1}{2\x_u[i, i]}, \forall i\in \{1, ..., d-1\}$; $\x_u[i,i+1]=\x_u[i, j]=0, \forall |i-j|\geq 1$. $\y\in\real^{d}$ with $\y[1] = \frac{1}{2}$ and $\y[i+1]= \frac{-\x_u[i+1, i]\y[i]}{\x_u[i+1, i+1]},  \forall i\in \{1, ..., d-1\}$.} We have
+Let $\cc$ be the client having the local dataset ($\x_u$, $\clientTargets$) such that $\gramMatrix_\cc= \x_u^T\x_u$ is a tridiagonal matrix with $\gramMatrix_\cc[i,i+1] = \gramMatrix_\cc[i+1,i] = -1/2$ and $\gramMatrix_\cc[i,i] = 1, \forall i\in \{1,2,...,d\}$, and $\x_u^T\clientTargets=[1/2,0,0,...,0]^T$.\footnote{One example for the local data ($\x_u$, $\clientTargets$) satisfying the condition: $\x_u\in\real^{d\times d}$ with $\x_u[1, 1] = 1; \x_u[i+1,i+1] =\sqrt{1-\frac{1}{4\x_u[i, i]^2}}$ and $\x_u[i+1, i]=\frac{-1}{2\x_u[i, i]}, \forall i\in \{1, ..., d-1\}$; $\x_u[i,i+1]=\x_u[i, j]=0, \forall |i-j|\geq 1$. $\clientTargets\in\real^{d}$ with $\clientTargets[1] = \frac{1}{2}$ and $\clientTargets[i+1]= \frac{-\x_u[i+1, i]\clientTargets[i]}{\x_u[i+1, i+1]},  \forall i\in \{1, ..., d-1\}$.} We have
 \begin{eqnarray}
-\locallossfunctioncc(\model) &=& \frac{1}{S_u} \left(\model^T\H_\cc\model-2(\x_u^T\y)^T\model - \y^T\y \right) \nonumber\\
+\locallossfunctioncc(\model) &=& \frac{1}{S_u} \left(\model^T\gramMatrix_\cc\model-2(\x_u^T\clientTargets)^T\model - \clientTargets^T\clientTargets \right) \nonumber\\
 &=& \frac{1}{S_u} \left(\sum_{i=1}^{d} \model_{[i]}^2 - \sum_{i=1}^{d-1} \model_{[i]}\model_{[i+1]} -\model_{[1]} - C \right) \label{eq:loss_function_design}
 \end{eqnarray}
-where $C=\y^T\y$ is a constant and
-$\localmodelcc =\arg\min \locallossfunctioncc(\model) =  (\H_\cc)^{-1}\x_u^T\y = [1-\frac{1}{d+1}, 1-\frac{2}{d+1}, ..., 1-\frac{d}{d+1}]^T$~\cite{nesterov2003introductory}. According to~\eqref{eq:loss_function_design}, we know that if $\model_{[i]}=\model_{[i+1]}=\ldots=\model_{[d]}=0$, then
+where $C=\clientTargets^T\clientTargets$ is a constant and
+$\localmodelcc =\arg\min \locallossfunctioncc(\model) =  (\gramMatrix_\cc)^{-1}\x_u^T\clientTargets = [1-\frac{1}{d+1}, 1-\frac{2}{d+1}, ..., 1-\frac{d}{d+1}]^T$~\cite{nesterov2003introductory}. According to~\eqref{eq:loss_function_design}, we know that if $\model_{[i]}=\model_{[i+1]}=\ldots=\model_{[d]}=0$, then
 $\nabla\locallossfunctioncc (\model)_{[i+1]}=\ldots=\nabla\locallossfunctioncc (\model)_{[d]} = 0$. 
 
 
@@ -402,7 +402,7 @@ and
 Therefore, to reach the nonzero global optimum, the client $\cc$ needs to communicate with the server (be selected by the server) at least $d$ times.
 
 Moreover, to recover the local optimum of client $\cc$, the adversary must listen on the communication channel at least $d$ times.
-In fact, suppose that the client $\cc$ holds another local data set which gives $\H_{\cc}'$ equal to $\H_{\cc}$ but for the last row and the last column that are zeros. In this case, the adversary will have the same observation under $\H_{\cc}$ and under $\H_{\cc}'$ till round $d-1$.
+In fact, suppose that the client $\cc$ holds another local data set which gives $\gramMatrix_{\cc}'$ equal to $\gramMatrix_{\cc}$ but for the last row and the last column that are zeros. In this case, the adversary will have the same observation under $\gramMatrix_{\cc}$ and under $\gramMatrix_{\cc}'$ till round $d-1$.
 \label{proof_com}
 \end{proof}
 
@@ -411,7 +411,7 @@ In fact, suppose that the client $\cc$ holds another local data set which gives 
 In all our experiments, each client follows the FedAvg update rule~\cite{pmlr-v54-mcmahan17a}, performing multiple local stochastic-gradient steps. The detailed update rule is given in Algorithm~\ref{algo:fedavg}.
 
 \subsection{Toy Dataset Setting}\label{app:toydataset}
-We test our proposed passive LMRA~(Algorithm~\ref{algo:lineardecode}) on a toy federated least squares regression with two clients. Each client $u$ has 1024 samples with 10 features, where nine numerical features are sampled from a uniform distribution over $[0,1)$ and one binary feature is sampled from a Bernoulli distribution with $p=1/2$. The prediction $\y$ is generated from the regression model $\y = \x_u\model^*+\mathbf{\epsilon}$ where $\mathbf{\epsilon}$ is drawn from $\mathcal{N}(0, 0.1)^{S_u}$ and the optimal local model $\model^*\in \real^{d}$ is drawn from the standard normal distribution where $d=11$. 
+We test our proposed passive LMRA~(Algorithm~\ref{algo:lineardecode}) on a toy federated least squares regression with two clients. Each client $u$ has 1024 samples with 10 features, where nine numerical features are sampled from a uniform distribution over $[0,1)$ and one binary feature is sampled from a Bernoulli distribution with $p=1/2$. The prediction $\clientTargets$ is generated from the regression model $\clientTargets = \x_u\model^*+\mathbf{\epsilon}$ where $\mathbf{\epsilon}$ is drawn from $\mathcal{N}(0, 0.1)^{S_u}$ and the optimal local model $\model^*\in \real^{d}$ is drawn from the standard normal distribution where $d=11$.
 The training is run by FedAvg with 1 local epoch, batch sizes $64$, $256$, and $1024$, and 5 seeds each. The number of communication rounds is 300, and the honest-but-curious adversary eavesdrops on only $d+1=12$ messages from rounds $\mathcal{T}=\{i\cdot20 | i\in \{0,1,...,11\}\}$.
 
 Note that, for the full-batch scenario (i.e.,~$B=S_u$), numerical inversion errors in line~\ref{algoline:ols} may prevent the exact computation of the local model, particularly when $\Theta_{\text{out}}$ is ill-conditioned. That explains why in Figure~\ref{fig:linear_toy}, we have $||\hat\model^*-\model^*||_2$ close to but not exactly equal to zero when $B=S_u$.\footnote{In practice, the adversary can optimize the set of messages considered to minimize the condition number of $\Theta_{\text{out}}$.}

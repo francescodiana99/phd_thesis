@@ -126,11 +126,11 @@ In the following, we focus on clients updating the global model with full-batch 
 
 \subsection{Preliminaries}\label{subsec:preliminaries}
 Our work builds upon the fundamental observation that the gradients of a fully connected (FC) layer followed by a ReLU activation can encode sufficient information to analytically reconstruct the layer inputs, as described in Section~\ref{sec:ctp_background}. 
-To recall the underlying mechanism, consider a model whose first (attacked) layer is a linear layer with $N$ neurons, parameterized by weights $\W^a \in \mathbb{R}^{N \times d}$ and biases $\b^a \in \mathbb{R}^N$. For neuron $i$, the post-activation output is
+To recall the underlying mechanism, consider a model whose first (attacked) layer is a linear layer with $N$ neurons, parameterized by weights $\W^a \in \mathbb{R}^{N \times d}$ and biases $\biasvec^a \in \mathbb{R}^N$. For neuron $i$, the post-activation output is
 \[
 z_i^a = \mathrm{ReLU}\!\left(\W_i^a \x + b_i^a\right),
 \]
-where $\x \in \mathbb{R}^d$ denotes the input to the attacked layer. As shown in Equations~\eqref{eq:obs_derivation} and~\eqref{eq:alpha_derivation}, the attacker can retrieve a linear combination of the batch inputs, where only samples that activate neuron $i$ have a nonzero coefficient $\alpha_j$, and therefore contribute to $\o_i$. Disentangling individual samples from the aggregate $\o_i$ is the central challenge in analytic gradient inversion.
+where $\x \in \mathbb{R}^d$ denotes the input to the attacked layer. As shown in Equations~\eqref{eq:obs_derivation} and~\eqref{eq:alpha_derivation}, the attacker can retrieve a linear combination of the batch inputs, where only samples that activate neuron $i$ have a nonzero coefficient $\alpha_j$, and therefore contribute to $\obsvec_i$. Disentangling individual samples from the aggregate $\obsvec_i$ is the central challenge in analytic gradient inversion.
 
 To address the limitations of existing reconstruction attacks, the previous chapter introduced a geometric interpretation of ReLU-based leakage, detailed in Section~\ref{sec:limit}, which motivated the CTP attack presented in Section~\ref{sec:our_attack}. By interpreting ReLU activation boundaries as hyperplanes, CTP progressively partitions the input space into slices, identifies regions containing client inputs, and reconstructs individual samples from their gradient contributions.
 
@@ -163,7 +163,7 @@ VGIA addresses the two main limitations of CTP. First, it introduces an algebrai
 
 Figure~\ref{fig:new_ok} illustrates that, by correctly identifying slices that contain a single input, VGIA reconstructs all samples in only $4$ rounds ($12$ hyperplanes), compared to $6$ rounds ($18$ hyperplanes) for CTP (Figure~\ref{fig:ctp_ok}). Moreover, Figure~\ref{fig:new_adv} shows that VGIA's protocol adapts the number of rounds and hyperplanes to the specific batch: in this example, it continues for $8$ rounds to isolate all inputs, whereas CTP (Fig.~\ref{fig:ctp_miss}) stops too early and produces an incorrect reconstruction.
 
-We first present VGIA for an $L$-layer fully connected neural network with a single scalar output and ReLU activations. In this setting, the attacked first layer is parameterized by weights $\W^a \in \real^{N\times d}$ and biases $\b^a \in \real^N$, and is followed by a ReLU activation. The last layer is parameterized by weights $\W^L \in \real^{1 \times M}$ and bias $b^{L} \in \real$, where $M$ denotes the number of neurons in layer $L-1$.
+We first present VGIA for an $L$-layer fully connected neural network with a single scalar output and ReLU activations. In this setting, the attacked first layer is parameterized by weights $\W^a \in \real^{N\times d}$ and biases $\biasvec^a \in \real^N$, and is followed by a ReLU activation. The last layer is parameterized by weights $\W^L \in \real^{1 \times M}$ and bias $b^{L} \in \real$, where $M$ denotes the number of neurons in layer $L-1$.
 
 We then extend the attack to multidimensional outputs, including multiclass classification tasks, in Section~\ref{sec:multiclass_vgia}. In Section~\ref{sec:carrier_construction}, we introduce alternative model modifications aimed at reducing attack detectability. Section~\ref{sec:scalemia_comparison} demonstrates how VGIA can be applied to ResNets and ViTs, where the verification mechanism operates on intermediate representations and the recovery of the original inputs relies on a decoder, as in~\citeA{shiScaleMIAScalableModel2025}. We also investigate the applicability of VGIA beyond the assumptions underlying its theoretical guarantees, considering FedAvg in Section~\ref{sec:fedavg_vgia_exp} and smooth activation functions such as SiLU and GELU in Appendix~\ref{app:silu_gelu}. In both settings, the verification test becomes approximate but remains a principled criterion for assessing successful isolation.
 
@@ -188,7 +188,7 @@ In general, the partial derivative $\frac{\partial z^L}{\partial z_i^a}$
 %from the network output to neuron $i$ in layer $a$ 
 depends on the input $\x$, because downstream ReLU gates may switch on or off as $\x$ changes. 
 %Concretely, $\frac{\partial z^L}{\partial z_i^a}(\x)$ is typically $\x$-dependent. 
-However, the malicious server can choose the parameters of the subsequent layers $(\W^{a+1:L}, \b^{a+1:L})$, so
+However, the malicious server can choose the parameters of the subsequent layers $(\W^{a+1:L}, \biasvec^{a+1:L})$, so
 that the activation pattern of all ReLUs after layer $a$ is fixed for all inputs of interest.
 Once this is achieved, $z^L$ becomes an affine function of $z^a$, and the server can ensure that the Jacobian entry $\frac{\partial z^L}{\partial z_i^a}$ is a nonzero constant, denoted by $g_i$.
 
@@ -378,7 +378,7 @@ Draw a vector $\mathbf{w}\in \real^d$ and set each row of $\W^a$ to $\mathbf{w}$
 
 \For{$t\in\{1,\ldots,T\}$}{
 
-    $(\b^a,\mathcal I)\leftarrow$
+    $(\biasvec^a,\mathcal I)\leftarrow$
     \hyperref[algo:set_hp_biases]{$\textsc{SetHyperplanes}(\mathcal I)$}
     \tcp*[r]{Set malicious bias values w.r.t. $\mathcal I$}
     \label{line:vgia_update_hyperplane}
@@ -387,7 +387,7 @@ Draw a vector $\mathbf{w}\in \real^d$ and set each row of $\W^a$ to $\mathbf{w}$
 
     Server receives gradient updates
     $\frac{\partial\loss}{\partial\W^a}$ and
-    $\frac{\partial\loss}{\partial\b^a}$\;
+    $\frac{\partial\loss}{\partial\biasvec^a}$\;
 
     Server computes $\slice_k^t$ using \eqref{eq:hp_diff} and
     $\beta_k^t$ using \eqref{eq:rec_coeff} for
@@ -432,7 +432,7 @@ $M\leftarrow\min(|\mathcal I|,\lfloor N/3\rfloor);
 
     $q\leftarrow\lfloor N/M\rfloor+\indicator_{k\leq r}$\;
 
-    $\b^a_{j:j+q-1}\gets
+    $\biasvec^a_{j:j+q-1}\gets
     \begin{cases}
         \left(l_k+i\frac{u_k-l_k}{q}\right)_{i=1}^{q}
         & \textbf{if}\; k>1 \textbf{ and } l_k=u_{k-1}\\
@@ -442,7 +442,7 @@ $M\leftarrow\min(|\mathcal I|,\lfloor N/3\rfloor);
 
     $j\leftarrow j+q$\;
 }
-\Return{$\b^a$, $\mathcal I$}\;
+\Return{$\biasvec^a$, $\mathcal I$}\;
 \end{algorithm2e}
 
 

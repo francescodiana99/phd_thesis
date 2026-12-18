@@ -40,9 +40,9 @@ Our method can be extended to fully connected neural networks with an arbitrary 
 
 We first consider a network with two hidden layers, corresponding to $L=3$:
 \begin{align*}
-\z^{a} &= \relu(\W^{a} \x_j+\b^{a}), \\
-\z^{(2)} &= \relu(\W^{(2)} \z^{a}+\b^{(2)}), \\
-\z^{L} &= \W^{L} \z^{(2)}+\b^{L},
+\z^{a} &= \relu(\W^{a} \x_j+\biasvec^{a}), \\
+\z^{(2)} &= \relu(\W^{(2)} \z^{a}+\biasvec^{(2)}), \\
+\z^{L} &= \W^{L} \z^{(2)}+\biasvec^{L},
 \end{align*}
 where $\W^{a} \in \mathbb{R}^{N\times d}$,
 $\W^{(2)} \in \mathbb{R}^{m\times N}$, and
