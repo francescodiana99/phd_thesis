@@ -176,43 +176,29 @@
 \section{Theoretical Results}
 \subsection{Proof of Theorem~\ref{prop:stochastic_case}}\label{app:stochasticproof}
 \begin{savenotes}
-\begin{theorem}
-Consider training a least squares regression through FedAvg (Algorithm~\ref{algo:fedavg}) with batch size $B$ and local epochs $E$. Assume that 
-\begin{enumerate}
-    \item the client's design matrix $\x_u\in \real^{S_u\times d}$ has rank $d$, where $d$ is the number of input features plus one;\footnote{The design matrix contains one column for each input feature and an additional column of ones to account for the intercept.}
-    \item the components of the stochastic (mini-batch) gradient are distributed as sub-Gaussian random variables with variance proxy $\sigma^2$, i.e.,
-    \[
-        \E\!\left[\exp\!\left(\frac{\gradientNoise(\model)[i]}{\sigma^2}\right)\right]
-        \leq \exp(1),
-        \qquad \forall \model,\quad \forall i\in\{1,\dots,d\},
-    \]
-    where $\gradientNoise(\model) = \gradient(\model) - \nabla \locallossfunction(\model)$;\footnote{This condition implies a bounded variance for each component of the stochastic gradient.}
-\item the input model vectors at an observed round are independent of the previous stochastic gradients computed by the attacked client;
-\item there exists $\underline{\lambda}>0$ such that $\forall n_u \in \mathbb{N}$, we can always select $n_u$ observation rounds so that $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right) \ge \underline{\lambda}$, where $\lambda_{\min}(\mathbf{A})$ denotes the smallest eigenvalue of the matrix $\mathbf{A}$, and $\Theta_{\text{out}}$ is defined in Algorithm~\ref{algo:lineardecode}.
-\end{enumerate}
-%the variance of the stochastic (mini-batch) gradient is bounded,~s.t.
-%\[
-%\E [\left\lVert \gradient(\model) - \nabla \locallossfunction(\model) \right\rVert^2_2 \leq \sigma^2], \forall \model,
-%\]
-The error of the reconstructed model $\hat\model^*_u$ of Algorithm~\ref{algo:lineardecode} is upper bounded w.p.  $\ge 1-\delta$  when $\eta\leq \frac{S_u}{2\lambda_{\max}(\x_u^T\x_u)}$ and
-\begin{equation}
-   \left\lVert \hat\model^*_u - \localmodel \right\rVert_2 = \mathcal{O}\left(\eta\sigma d\sqrt{ d E\left\lceil\frac{S_u}{B}\right\rceil \frac{d+1+\ln \frac{2d}{\delta}}{n_u \cdot \underline{\lambda}}} \right). 
-\end{equation}
-\end{theorem}
+\makeatletter
+% Continue the appendix's footnote counter inside this framed theorem.
+\renewcommand{\mdf@footnoteinput}{%
+    \def\@mpfn{footnote}%
+    \def\thempfn{\thefootnote}%
+    \let\@footnotetext\@mpfootnotetext
+}
+\makeatother
+\stochasticcase*
 \end{savenotes}
 
-Before presenting the proof, we discuss the assumptions. The first assumption can be relaxed at the cost of replacing in the proof the inverse $\gramMatrix^{-1}$ of the matrix $\gramMatrix = \x_u^{T} \x_u$ by its pseudo-inverse $\gramMatrix^\dagger$. The second assumption is common in the analysis of stochastic gradient methods~\cite{agarwal2012stochastic,pmlr-v70-jin17a,vlaski2021,li2020high,zhou2020convergence}. The third assumption is technically not satisfied in our scenario as the stochastic gradients computed by the attacked client $i$ before an observed round $t_n$ have contributed to determining the models sent back by client $i$ at rounds $t < t_n$ and then the global model $\theta^{t_n}(0)$ sent by the server to client~$i$. Nevertheless, we observe that $\theta^{t_n}(0)$ is almost independent of client $i$'s stochastic gradients if the set of clients is very large. Moreover, the assumption is verified if we assume a more powerful adversary who can act as a man in the middle and arbitrarily modify the model sent to the client. Finally, the fourth assumption corresponds to the ``well-behaved data assumption'' for a generic linear regression problem, which is required to be able to prove the consistency of the estimators, i.e., that they converge with probability $1$ to the correct value as the number of samples diverges (see for example~\cite[Thm.~3.11]{shao2003mathematical}).
+Before presenting the proof, we discuss the assumptions. The first assumption can be relaxed at the cost of replacing in the proof the inverse $\gramMatrix^{-1}$ of the matrix $\gramMatrix = \mathbf{X}_u^{T} \mathbf{X}_u$ by its pseudo-inverse $\gramMatrix^\dagger$. The second assumption is common in the analysis of stochastic gradient methods~\cite{agarwal2012stochastic,pmlr-v70-jin17a,vlaski2021,li2020high,zhou2020convergence}. The third assumption is technically not satisfied in our scenario as the stochastic gradients computed by the attacked client $i$ before an observed round $t_n$ have contributed to determining the models sent back by client $i$ at rounds $t < t_n$ and then the global model $\theta^{t_n}(0)$ sent by the server to client~$i$. Nevertheless, we observe that $\theta^{t_n}(0)$ is almost independent of client $i$'s stochastic gradients if the set of clients is very large. Moreover, the assumption is verified if we assume a more powerful adversary who can act as a man in the middle and arbitrarily modify the model sent to the client. Finally, the fourth assumption corresponds to the ``well-behaved data assumption'' for a generic linear regression problem, which is required to be able to prove the consistency of the estimators, i.e., that they converge with probability $1$ to the correct value as the number of samples diverges (see for example~\cite[Thm.~3.11]{shao2003mathematical}).
 In this context, we can observe that $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right)=\frac{1}{n_u}\lambda_{\min}\!\left(\Theta_{\text{out}}^{T} \Theta_{\text{out}}\right)=\frac{1}{n_u}\sigma_{\min}^2\!\left(\Theta_{\text{out}}\right)=\frac{1}{n_u}\min_{\mathbf{z}, \lVert \mathbf z\rVert= 1} \lVert \Theta_{\text{out}} \mathbf z\rVert_2^2$. Now, suppose that the components of the gradient noise $\gradientNoise(\theta)$ are independent, each with variance lower bounded by $\tau^2>0$. It follows that $\E[\lVert \Theta_{\text{out}} \mathbf z\rVert_2^2]\ge n_u \tau^2 \frac{d}{d+1} \lVert\mathbf z \rVert_2^2 =n_u \tau^2 \frac{d}{d+1}$. This suggests that $\sigma_{\min}^2\!\left(\Theta_{\text{out}}\right)$ grows linearly with $n_u$ and then it is possible to lower bound $\lambda_{\min}\!\left(\frac{\Theta_{\text{out}}^{T} \Theta_{\text{out}}}{n_u}\right)$ with a positive constant.
 
 \begin{proof}
-Let $\gramMatrix = \x_u^T\x_u$ which is positive definite.
+Let $\gramMatrix = \mathbf{X}_u^T\mathbf{X}_u$ which is positive definite.
 Let $\clientTargets\in \real^{S_u}$ be the labels in the local dataset $\localdataset$ with size~$S_u=|\localdataset|$.
 %of the client $c$. Let $m$ be the number of the local samples, i.e.,~$m=|\localdataset|$. The local loss function of client $c$ is:   
 \begin{equation}\label{eq:localloss_linear_regression}
-    \locallossfunction(\model) = \frac{\left\lVert \x_u \model -\clientTargets\right\rVert^2}{S_u}
+    \locallossfunction(\model) = \frac{\left\lVert \mathbf{X}_u \model -\clientTargets\right\rVert^2}{S_u}
 \end{equation}
 
-We know that $\localmodel = (\x_u^T\x_u)^{-1} \x_u^T\clientTargets$. When computing the stochastic gradient, we have:
+We know that $\localmodel = (\mathbf{X}_u^T\mathbf{X}_u)^{-1} \mathbf{X}_u^T\clientTargets$. Let $\gradient(\model)$ denote client $u$'s mini-batch gradient at $\model$ (Algorithm~\ref{algo:fedavg}) and $\gradientNoise(\model) = \gradient(\model) - \nabla \locallossfunction(\model)$ be the corresponding gradient noise. We then have:
 \begin{equation}\label{eq:gradient_sim_e}
     \gradient(\model) =  \nabla \locallossfunction(\model)+ \gradientNoise(\model) = \frac{2}{S_u}\left( \gramMatrix \model - \gramMatrix\localmodel \right) + \gradientNoise(\model).
 \end{equation}
@@ -309,7 +295,7 @@ We now assume that each row is estimated through a disjoint set of $n_u$ inspect
 
 \subsubsection{About the Eigenvalues of the Matrix W}\label{app:eigenvalues_W}
 
-$\gramMatrix=\x_u^{T} \x_u$ is diagonalizable, i.e., $\gramMatrix=\mathbf{U} \Lambda \mathbf{U}^{T}$ with $\mathbf{U}$ an orthonormal matrix and $\Lambda$ a diagonal one. After some calculations
+$\gramMatrix=\mathbf{X}_u^{T} \mathbf{X}_u$ is diagonalizable, i.e., $\gramMatrix=\mathbf{U} \Lambda \mathbf{U}^{T}$ with $\mathbf{U}$ an orthonormal matrix and $\Lambda$ a diagonal one. After some calculations
 $$
 \begin{aligned}
 \W & =I-\left(I-\frac{2 \eta}{S_u} \gramMatrix\right)^{E \left\lceil\frac{S_u}{b}\right\rceil} \\
@@ -356,13 +342,13 @@ Then once $n_u>d$, by solving $d$ multivariate linear equations (Eq.~\ref{eq:ols
 \begin{proof}
 To prove the lower bound for the communications, we construct a specific ``hard'' scenario. This scenario is inspired by the lower bound for the convergence of gradient methods minimizing smooth convex functions~\cite[Sect.~2.1.2]{nesterov2003introductory}.
 
-Let $\cc$ be the client having the local dataset ($\x_u$, $\clientTargets$) such that $\gramMatrix_\cc= \x_u^T\x_u$ is a tridiagonal matrix with $\gramMatrix_\cc[i,i+1] = \gramMatrix_\cc[i+1,i] = -1/2$ and $\gramMatrix_\cc[i,i] = 1, \forall i\in \{1,2,...,d\}$, and $\x_u^T\clientTargets=[1/2,0,0,...,0]^T$.\footnote{One example for the local data ($\x_u$, $\clientTargets$) satisfying the condition: $\x_u\in\real^{d\times d}$ with $\x_u[1, 1] = 1; \x_u[i+1,i+1] =\sqrt{1-\frac{1}{4\x_u[i, i]^2}}$ and $\x_u[i+1, i]=\frac{-1}{2\x_u[i, i]}, \forall i\in \{1, ..., d-1\}$; $\x_u[i,i+1]=\x_u[i, j]=0, \forall |i-j|\geq 1$. $\clientTargets\in\real^{d}$ with $\clientTargets[1] = \frac{1}{2}$ and $\clientTargets[i+1]= \frac{-\x_u[i+1, i]\clientTargets[i]}{\x_u[i+1, i+1]},  \forall i\in \{1, ..., d-1\}$.} We have
+Let $\cc$ be the client having the local dataset ($\mathbf{X}_u$, $\clientTargets$) such that $\gramMatrix_\cc= \mathbf{X}_u^T\mathbf{X}_u$ is a tridiagonal matrix with $\gramMatrix_\cc[i,i+1] = \gramMatrix_\cc[i+1,i] = -1/2$ and $\gramMatrix_\cc[i,i] = 1, \forall i\in \{1,2,...,d\}$, and $\mathbf{X}_u^T\clientTargets=[1/2,0,0,...,0]^T$.\footnote{One example for the local data ($\mathbf{X}_u$, $\clientTargets$) satisfying the condition: $\mathbf{X}_u\in\real^{d\times d}$ with $\mathbf{X}_u[1, 1] = 1; \mathbf{X}_u[i+1,i+1] =\sqrt{1-\frac{1}{4\mathbf{X}_u[i, i]^2}}$ and $\mathbf{X}_u[i+1, i]=\frac{-1}{2\mathbf{X}_u[i, i]}, \forall i\in \{1, ..., d-1\}$; $\mathbf{X}_u[i,i+1]=\mathbf{X}_u[i, j]=0, \forall |i-j|\geq 1$. $\clientTargets\in\real^{d}$ with $\clientTargets[1] = \frac{1}{2}$ and $\clientTargets[i+1]= \frac{-\mathbf{X}_u[i+1, i]\clientTargets[i]}{\mathbf{X}_u[i+1, i+1]},  \forall i\in \{1, ..., d-1\}$.} We have
 \begin{eqnarray}
-\locallossfunctioncc(\model) &=& \frac{1}{S_u} \left(\model^T\gramMatrix_\cc\model-2(\x_u^T\clientTargets)^T\model - \clientTargets^T\clientTargets \right) \nonumber\\
+\locallossfunctioncc(\model) &=& \frac{1}{S_u} \left(\model^T\gramMatrix_\cc\model-2(\mathbf{X}_u^T\clientTargets)^T\model - \clientTargets^T\clientTargets \right) \nonumber\\
 &=& \frac{1}{S_u} \left(\sum_{i=1}^{d} \model_{[i]}^2 - \sum_{i=1}^{d-1} \model_{[i]}\model_{[i+1]} -\model_{[1]} - C \right) \label{eq:loss_function_design}
 \end{eqnarray}
 where $C=\clientTargets^T\clientTargets$ is a constant and
-$\localmodelcc =\arg\min \locallossfunctioncc(\model) =  (\gramMatrix_\cc)^{-1}\x_u^T\clientTargets = [1-\frac{1}{d+1}, 1-\frac{2}{d+1}, ..., 1-\frac{d}{d+1}]^T$~\cite{nesterov2003introductory}. According to~\eqref{eq:loss_function_design}, we know that if $\model_{[i]}=\model_{[i+1]}=\ldots=\model_{[d]}=0$, then
+$\localmodelcc =\arg\min \locallossfunctioncc(\model) =  (\gramMatrix_\cc)^{-1}\mathbf{X}_u^T\clientTargets = [1-\frac{1}{d+1}, 1-\frac{2}{d+1}, ..., 1-\frac{d}{d+1}]^T$~\cite{nesterov2003introductory}. According to~\eqref{eq:loss_function_design}, we know that if $\model_{[i]}=\model_{[i+1]}=\ldots=\model_{[d]}=0$, then
 $\nabla\locallossfunctioncc (\model)_{[i+1]}=\ldots=\nabla\locallossfunctioncc (\model)_{[d]} = 0$. 
 
 
@@ -411,7 +397,7 @@ In fact, suppose that the client $\cc$ holds another local data set which gives 
 In all our experiments, each client follows the FedAvg update rule~\cite{pmlr-v54-mcmahan17a}, performing multiple local stochastic-gradient steps. The detailed update rule is given in Algorithm~\ref{algo:fedavg}.
 
 \subsection{Toy Dataset Setting}\label{app:toydataset}
-We test our proposed passive LMRA~(Algorithm~\ref{algo:lineardecode}) on a toy federated least squares regression with two clients. Each client $u$ has 1024 samples with 10 features, where nine numerical features are sampled from a uniform distribution over $[0,1)$ and one binary feature is sampled from a Bernoulli distribution with $p=1/2$. The prediction $\clientTargets$ is generated from the regression model $\clientTargets = \x_u\model^*+\mathbf{\epsilon}$ where $\mathbf{\epsilon}$ is drawn from $\mathcal{N}(0, 0.1)^{S_u}$ and the optimal local model $\model^*\in \real^{d}$ is drawn from the standard normal distribution where $d=11$.
+We test our proposed passive LMRA~(Algorithm~\ref{algo:lineardecode}) on a toy federated least squares regression with two clients. Each client $u$ has 1024 samples with 10 features, where nine numerical features are sampled from a uniform distribution over $[0,1)$ and one binary feature is sampled from a Bernoulli distribution with $p=1/2$. The prediction $\clientTargets$ is generated from the regression model $\clientTargets = \mathbf{X}_u\model^*+\mathbf{\epsilon}$ where $\mathbf{\epsilon}$ is drawn from $\mathcal{N}(0, 0.1)^{S_u}$ and the optimal local model $\model^*\in \real^{d}$ is drawn from the standard normal distribution where $d=11$.
 The training is run by FedAvg with 1 local epoch, batch sizes $64$, $256$, and $1024$, and 5 seeds each. The number of communication rounds is 300, and the honest-but-curious adversary eavesdrops on only $d+1=12$ messages from rounds $\mathcal{T}=\{i\cdot20 | i\in \{0,1,...,11\}\}$.
 
 Note that, for the full-batch scenario (i.e.,~$B=S_u$), numerical inversion errors in line~\ref{algoline:ols} may prevent the exact computation of the local model, particularly when $\Theta_{\text{out}}$ is ill-conditioned. That explains why in Figure~\ref{fig:linear_toy}, we have $||\hat\model^*-\model^*||_2$ close to but not exactly equal to zero when $B=S_u$.\footnote{In practice, the adversary can optimize the set of messages considered to minimize the condition number of $\Theta_{\text{out}}$.}
