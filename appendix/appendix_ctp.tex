@@ -1,4 +1,4 @@
-\chapter{A Hyperplane-based Data Reconstruction Attack in Federated Learning}
+\chapter{A Hyperplane-Based Data Reconstruction Attack in Federated Learning}
 
 
 \section{Partial derivative with respect to the bias}
@@ -114,27 +114,28 @@ This alone is not sufficient, as the activation patterns of the intermediate ReL
 By assigning identical random values to the columns of the intermediate weight matrices $\W^{(2)},\ldots,\W^{(L-1)}$, the attacker can then preserve the symmetry of the downstream gradient contributions across the attacked neurons, maintaining the gradient-control mechanism required by the parallel search.
 
 \section{Bound on the Number of Rounds} \label{app:bound_on_rounds}
-For full-batch updates, $B=n$. Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq B$.
-In the first step we cut the initial interval of width $W$ into intervals of width $\frac{W}{N}$.
-In any later step, we cut each interval at least $\left\lfloor \frac{N}{B} \right\rfloor$ times and hence, the intervals in the next round have a width that is reduced by a factor of at least $\left\lfloor \frac{N}{B} \right\rfloor + 1$.
+%FRANCESCO: minor corrections: 
+%1. at the first round, W is divided in N-1, not N intevals
+%3. Added assumption on N>=n>=2. If N=1, then N-1=0 
+Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq n \geq 2$ and full-batch FedSGD updates.
+In the first step we cut the initial interval of width $W$ into intervals of width $\frac{W}{N-1}$.
+In any later step, we cut each interval at least $\left\lfloor \frac{N}{n} \right\rfloor$ times and hence, the intervals in the next round have a width that is reduced by a factor of at least $\left\lfloor \frac{N}{n} \right\rfloor + 1$.
 We stop when the interval width reaches $\eps$.
 Hence, the number of steps is bounded by
+
 \begin{equation}\label{eq:bound_rounds}
-\left\lceil \log_{\lfloor \frac{N}{B} \rfloor + 1} \left( \frac{W}{N \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{N \cdot \eps} \right) \right\rceil + 1.
+T\leq \left\lceil \log_{\lfloor \frac{N}{B} \rfloor + 1} \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1.
 \end{equation}
+
+
+% \begin{equation}\label{eq:bound_rounds}
+% \left\lceil \log_{\lfloor \frac{N}{n} \rfloor + 1} \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1.
+% \end{equation}
 %The term on the right-hand side represents the number of rounds required for a simple binary search, as would be the case if the attacker were to consider only a single neuron. 
-It is easy to show that this analysis is tight by an example where each interval initially contains a single image.
-
-% Let us finally give an intuition about how to choose the value for $\varepsilon$.
-% Let $\delta$ be the minimum distance that any two input points have.
-% By standard calculations, one can show that their distance projected to a random direction is at least $\delta/d$ in expectation, where $d$ is the dimensionality of the inputs.
-% Assuming that inputs are normalized to $[0,1]^d$, we have that the maximum distance of two inputs is $d$.
-% Hence, using an argument similar to Markov's inequality, we obtain that the distance after projection of two inputs is at least in the order of $\delta/d^3$ with constant probability.
-% Finally, applying a union bound over all pairs of inputs, we can set $\varepsilon = \frac{\delta}{d^3 n^2}$.
-% Hence, the number of rounds is upper bounded in the order of $\log_2\left(\frac{W d n}{N \delta} \right)$.
+It is easy to show that this analysis is tight by an example where each input falls into a distinct interval after the first round.
 
 
-Finally, we show how to select the value for $\varepsilon$. Let $\dataset^{\x}=\{\x_1,\dots,\x_n\}$ be the set of samples that the attacker wants to reconstruct. Assume that inputs have a minimum distance 
+Finally, we show how to select the value for $\varepsilon$. Let $\dataset_{\x}=\{\x_1,\dots,\x_n\}$ be the set of samples that the attacker wants to reconstruct. Assume that inputs have a minimum distance 
 \begin{equation}
     \Delta=\min_{\substack{i,j \\ i \neq j}}\lVert \x_i - \x_j \rVert.
 \end{equation}
@@ -154,25 +155,25 @@ Since
 =
 |\mathrm{p}_{\mathbf{v}}(\x_j,\x_i)|,
 \]
-the union contains only $\binom{B}{2}$ distinct events. Therefore, by the union bound, we get:
+the union contains only $\binom{n}{2}$ distinct events. Therefore, by the union bound, we get:
 
 \begin{align}
     \prob\left(\exists \ i,j \ \land \ i \neq j:  \lvert \mathrm{p}_{\mathbf{v}}(\x_i, \x_j) \rvert < \varepsilon\right) &= \prob\left( \underset{i<j}{\bigcup}\left\{\lvert \mathrm{p}_{\mathbf{v}}(\x_i, \x_j) \rvert < \varepsilon\right\} \right ) \\
     &\leq \sum_{i<j} \prob\left(\lvert \mathrm{p}_{\mathbf{v}}(\x_i, \x_j) \rvert\ < \varepsilon  \right) \\
-    &\leq \frac{B^2}{2}\sqrt{\frac{2}{\pi}}\frac{\varepsilon}{\Delta}.
+    &\leq \frac{n^2}{2}\sqrt{\frac{2}{\pi}}\frac{\varepsilon}{\Delta}.
 \end{align}
 
-Hence, by selecting $\varepsilon=\sqrt{2\pi}\frac{\Delta}{B^2}\delta$, all the projections will be at least $\varepsilon$-distant with high probability. After substituting the value of $\varepsilon$ in \eqref{eq:bound_rounds}, the number of rounds becomes:
+Hence, by selecting $\varepsilon=\sqrt{2\pi}\frac{\Delta}{n^2}\delta$, all the projections will be at least $\varepsilon$-distant with high probability. After substituting the value of $\varepsilon$ in \eqref{eq:bound_rounds}, the number of rounds becomes:
 \begin{equation}\label{eq:final_rounds_bound}
-\left\lceil \log_{\lfloor \frac{N}{B} \rfloor + 1} \left( \frac{WB^2}{\sqrt{2\pi}N\Delta \delta} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{WB^2}{\sqrt{2\pi}N\Delta \delta} \right) \right\rceil + 1,
+T\leq\left\lceil \log_{\lfloor \frac{N}{n} \rfloor + 1} \left( \frac{Wn^2}{\sqrt{2\pi}(N-1)\Delta \delta} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{Wn^2}{\sqrt{2\pi}(N-1)\Delta \delta} \right) \right\rceil + 1,
 \end{equation}
 with probability at least $1-\delta$.
 
 \section{Attack Configuration}\label{app:model_init}
-In our attacks, we used the same initialization strategies for ImageNet and HARUS. Each row of the input weights $\Win$ is initialized with identical values drawn from a normal distribution $\Win_i \sim\mathcal{N}(0, 10^{-2})$, while classification weights' column values are drawn from $\W_i^{(2)} \sim \mathcal{N}(0, 10^{-2})$. However, the choice of the distribution does not represent a limiting factor, and a different distribution can be employed. The classification bias values $\bout_i$ are set to $10^{25}$. We chose a large value for the classification bias according to \eqref{eq:logit_prec}. We did not select a specific value for $\varepsilon$. Instead, we iteratively selected as many bias values as were compatible with the number of communication rounds $T$ available to the attacker. Consequently, a total of $NT$ bias values were selected following Algorithm~\ref{algo:update_hp}.
+In our attacks, we used the same initialization strategies for ImageNet and HARUS. Each row of the input weights $\Win$ is initialized with identical values drawn from a normal distribution $\Win_i \sim\mathcal{N}(0, 10^{-2})$, while classification weights' column values are drawn from $\W_i^{(2)} \sim \mathcal{N}(0, 10^{-2})$. However, the choice of the distribution does not represent a limiting factor, and a different distribution can be employed. The classification bias values $\bout_i$ are set to $10^{25}$ (and $10^{30}$ for the double-precision ImageNet comparison in Section~\ref{sec:exp_results}). We chose a large value for the classification bias according to \eqref{eq:logit_prec}. In the main HARUS and CIFAR-10 experiments, we did not select a specific value for $\varepsilon$; instead, we iteratively selected as many bias values as were compatible with the number of communication rounds $T$ available to the attacker, yielding $NT$ bias values following Algorithm~\ref{algo:update_hp}. For the double-precision ImageNet comparison, an automatic $\varepsilon$ threshold was used (with learning rate $10^{-3}$).
 
 
-To test the CAH attack, we draw the weights $\Win \sim \mathcal{N}(0, \frac{1}{2})$ and set the scaling factor $s=0.99$ for ImageNet experiments, following the setup described in \citeA{boenischWhenCuriousAbandon2023}. For experiments on HARUS, we draw the input weights from a normal distribution $\Win \sim \mathcal{N}(0, 1)$ and select $s=0.97$ after a tuning process. For the CIFAR-10 experiments, we set the CAH scaling factor to $s=0.95$, following the configuration proposed in~\citeA{boenischWhenCuriousAbandon2023}.
+To test the CAH attack, we draw the weights with mean $0$ and standard deviation $0.5$ (i.e., $\Win \sim \mathcal{N}(0, 0.5^2)$) and set the scaling factor $s=0.99$ for ImageNet experiments, following the setup described in \citeA{boenischWhenCuriousAbandon2023}. For experiments on HARUS, we draw the input weights from a normal distribution $\Win \sim \mathcal{N}(0, 1)$ and select $s=0.97$ after a tuning process. For the CIFAR-10 experiments, we set the CAH scaling factor to $s=0.95$, following the configuration proposed in~\citeA{boenischWhenCuriousAbandon2023}.
 
 To minimize reconstruction errors arising from numerical inaccuracy, the results in the main chapter are obtained using double precision. However, additional single-precision experiments are presented in Appendix~\ref{app:add_res_ctp}.
 
