@@ -30,9 +30,10 @@ To formalize this recovery mechanism and the effect of batch aggregation, consid
 Let $\W \in \mathbb{R}^{N \times d}$ and $\biasvec \in \mathbb{R}^{N}$ denote the weight matrix and the bias vector, respectively.
 The output of the $i$-th neuron in the layer is $z_i = \relu(\W_i \x + b_i)$. 
 Given a sample $(\x_j, y_j)$, let $\loss_j$ and $z_{i,j}$ denote the loss and the output of neuron~$i$ for this sample, respectively. The gradient of the loss with respect to $\W_i$ and $b_i$ can be computed as follows\footnote{
- The expression $\frac{\partial\mathbf{f}}{\partial \x}$, where $\mathbf{f}: \mathbb R^d \to \mathbb{R}^N$, can also be interpreted as the Jacobian of the function $\mathbf f$, with the (less common) convention that 
-$\left(\frac{\partial\mathbf{f}}{\partial \x}\right)_{i,j} = \frac{\partial f_j}{\partial x_i}$.
+ The expression $\frac{\partial\mathbf{f}}{\partial \x}$, where $\mathbf{f}: \mathbb R^d \to \mathbb{R}^N$, can also be interpreted as the Jacobian of the function $\mathbf f$, with the convention that 
+$\left(\frac{\partial\mathbf{f}}{\partial \x}\right)_{r,s} = \frac{\partial f_r}{\partial x_s}$.
 }:
+
 \[
 \frac{\partial \loss_j}{\partial \W_i}
 =
@@ -108,7 +109,7 @@ As discussed in Section~\ref{sec:dra}, several analytical attacks exploit the sp
 
 Their effectiveness therefore depends on how many samples in the batch can be isolated from all the others through the activation region of a neuron. In the next section, we characterize this condition geometrically and show that it imposes a fundamental limitation on the reconstruction capabilities of this class of attacks.
 
-Other analytical attacks rely instead on differences between activation sets to isolate individual samples. For instance, \citeA{fowlRobbingFedDirectly2021} configure neurons with different activation thresholds so that the difference between their gradients reveals the contribution of a single input. Related constructions have subsequently extended this principle to other settings, including secure aggregation~\cite{zhaoLOKILargescaleData2023a}, Transformer models~\cite{fowlDecepticonsCorruptedTransformers2022,chu2023panning}, and the reconstruction from intermediate representations~\cite{shiScaleMIAScalableModel2025}. However, these approaches rely on additional prior information related to the victim's data distribution, such as knowledge of the distribution of a projection of the inputs~\cite{fowlRobbingFedDirectly2021,fowlDecepticonsCorruptedTransformers2022,chu2023panning, zhaoLOKILargescaleData2023a} or access to auxiliary data drawn from a similar distribution~\cite{shiScaleMIAScalableModel2025}.
+Other analytical attacks rely instead on differences between activation sets to isolate individual samples. For instance, \citeA{fowlRobbingFedDirectly2021} configure neurons with different activation thresholds so that the difference between their gradients reveals the contribution of a single input. Related constructions have subsequently extended this principle to other settings, including secure aggregation~\cite{zhaoLOKILargescaleData2023a}, Transformer models~\cite{fowlDecepticonsCorruptedTransformers2022,chu2023panning}, and reconstruction from intermediate representations~\cite{shiScaleMIAScalableModel2025}. However, these approaches rely on additional prior information related to the victim's data distribution, such as knowledge of the distribution of a projection of the inputs~\cite{fowlRobbingFedDirectly2021,fowlDecepticonsCorruptedTransformers2022,chu2023panning, zhaoLOKILargescaleData2023a} or access to auxiliary data drawn from a similar distribution~\cite{shiScaleMIAScalableModel2025}.
 
 \section{Limitations of Existing Sparsity-Based Attacks}\label{sec:limit}
 
@@ -166,12 +167,12 @@ We suppose that clients follow the FedSGD protocol and at each round compute a f
 
 Consider that the client under attack has dataset $\dataset$ with corresponding inputs $\dataset_{\x}$.
 
-For simplicity, we assume that the neural network consists solely of an FC input layer with ReLU activations (with parameters $\Win \in \mathbb{R}^{N \times d}$ and $\bin \in \mathbb{R}^{N}$) and an FC classification layer (with parameters $\W^{L} \in \mathbb{R}^{C\times N}$ and $\biasvec^{L} \in \mathbb{R}^{C}$). The output of the network can be expressed as $\z^{L}=\W^{L}\z^{a}+\biasvec^{L} \in \mathbb{R}^C$, where $\z^{a}~=\relu(\W^{a}\x+\biasvec^{a}) \in \mathbb{R}^N$.
+For simplicity, we assume that the neural network consists solely of an FC input layer with ReLU activations (with parameters $\Win \in \mathbb{R}^{N \times d}$ and $\bin \in \mathbb{R}^{N}$) and an FC classification layer (with parameters $\W^{L} \in \mathbb{R}^{C\times N}$ and $\biasvec^{L} \in \mathbb{R}^{C}$). The output of the network can be expressed as $\z^{L}=\W^{L}\z^{a}+\biasvec^{L} \in \mathbb{R}^C$, where $\z^{a} = \relu(\W^{a}\x+\biasvec^{a}) \in \mathbb{R}^N$.
 The attack can also be extended to fully connected networks with an arbitrary number of layers $L>2$, as well as to other architectures by incorporating model modifications proposed in previous works. In Section~\ref{sec:ctp_experiments}, for example, we evaluate the attack on convolutional neural networks by adapting the modifications introduced by~\citeA{boenischWhenCuriousAbandon2023}. An analogous extension to Transformer architectures can be obtained by modifying the attention layers following the construction proposed by~\citeA{fowlDecepticonsCorruptedTransformers2022}. 
 The server selects a random hyperplane by sampling $\Win_i$ from an arbitrary random distribution. During different communication rounds, it sends the client under attack a model whose parameters are fixed except for the bias value $\bini$.
 Geometrically, changing $\bini$ corresponds to translating the hyperplane through the input space (see Figure~\ref{fig:geometry}). The goal is to find a sequence of scalars $\hat b^{a}_{i,0} \leq \dots \leq \hat b^{a}_{i,n}$ such that for each consecutive pair of hyperplanes $\Win_i \x + \hat b^{a}_{i,k} = 0$ and $\Win_i \x + \hat b^{a}_{i,k+1} = 0$, exactly one input $\x_j$ in the client's local dataset lies between them.
 %, that is $\Win_i \x_j + b^{a}_{i,k} < 0$ 
-Note that as the bias transitions between consecutive values in the sequence, a single additional input activates the neuron $i$.
+Note that as the bias transitions between consecutive values in the sequence, a single additional input activates neuron $i$.
 
 \begin{figure}[!htbp]
     \centering
@@ -425,7 +426,7 @@ Set all entries of $\bout$ to the same sufficiently large value\;
     \label{line:ctp_search_state_update}
 }
 
-Reconstruct the inputs from consecutive nonempty intervals in $\obs$, using Equation~\eqref{eq:input_rec}\;\label{line:reconstruction}
+Reconstruct the inputs from consecutive non-empty intervals in $\obs$, using Equation~\eqref{eq:input_rec}\;\label{line:reconstruction}
 \end{algorithm2e}
 
 
@@ -443,7 +444,7 @@ Sort $\obs$ by ascending bias value\;%
 \label{line:ctp_sort_observations}
 
 \For{$i=2,\ldots,|\obs|$}{
-\If(\tcp*[f]{Keep non-empty regions}){$\g_i\neq\g_{i-1}$ or $h_i\neq h_{i-1}$}{\label{line:ctp_compare_gradients}}{
+\If(\tcp*[f]{Keep non-empty regions}){$\g_i\neq\g_{i-1}$ or $h_i\neq h_{i-1}$\label{line:ctp_compare_gradients}}{
             $\obsnew \leftarrow \obsnew \cup
         \{(\g_{i-1},h_{i-1},b_{i-1}^a),
           (\g_i,h_i,b_i^a)\}$\;%
@@ -509,7 +510,7 @@ Return $\bin$\;
 
 \subsection{Complexity Analysis}
 
-To evaluate the time complexity of the attack (Algorithm~\ref{algo:parallelattack}), we decompose the operations performed by the server during each attack round, and subsequently analyze the total computational cost. 
+To evaluate the time complexity of the attack (Algorithm~\ref{algo:parallelattack}), we decompose the operations performed by the server during each attack round and subsequently analyze the total computational cost. 
 
 At each round, the server first prepares the malicious hyperplanes for the targeted client (Algorithm~\ref{algo:parallelattack}, line~\ref{line:udpate_hyperplane}). Since the set of search intervals $\intervals$ contains at most $n$ intervals, sorting them (Algorithm~\ref{algo:update_hp}, line~\ref{line:ctp_sort_intervals}) and assigning $N$ hyperplane biases (Algorithm~\ref{algo:update_hp}, lines~\ref{line:ctp_initial_biases} and~\ref{line:ctp_assign_biases}) together require $\mathcal{O}(n\log n+N)$ operations.\footnote{Each interval retained for further search corresponds to a change in the observed gradients and therefore contains at least one input projection. Consequently, the number of such intervals is at most $n$.}
 
@@ -641,7 +642,7 @@ In contrast, the baseline benefits only marginally from additional communication
         \caption{CIFAR-10}
         \label{fig:heatmap_cifar}
     \end{subfigure}
-    \caption{Percentage of perfectly reconstructed inputs as a function of batch size and number of communication rounds on ImageNet, HARUS, and CIFAR-10, using a two-layer FC-NN with $N=1000$ neurons in the first layer.}
+    \caption{Difference in the percentage of perfectly reconstructed inputs between our attack and CAH as a function of batch size and number of communication rounds on ImageNet, HARUS, and CIFAR-10, using a two-layer FC-NN with $N=1000$ neurons in the first layer. Red cells favor CTP, while blue cells favor CAH.}
     \label{fig:heatmaps}
 \end{figure*}
 
@@ -652,9 +653,9 @@ Second, the different regions of the heatmaps highlight the regimes in which the
 \subsubsection{Effect of the Number of Attack Neurons}
 
 We also evaluate the effect of the number of neurons $N$ in the fully connected attack layer and its relationship with attack accuracy; see Table~\ref{tab:neuron_effect}.
-While we observe that the percentage of reconstructed data increases with a larger number of neurons for both attacks, our attack outperforms the baseline in all but one combination of rounds and neuron counts. In many cases, our attack reconstructs nearly 100 times more inputs than CAH. We highlight a key distinction: the baseline reconstructs around 3.6\% of the input after 50 rounds with 2000 neurons, i.e., using 100000 different random hyperplanes.
+While we observe that the percentage of reconstructed data increases with a larger number of neurons for both attacks, our attack outperforms the baseline in all but one combination of rounds and neuron counts. In many cases, our attack reconstructs nearly 100 times more inputs than CAH. We highlight a key distinction: the baseline reconstructs around 3.6\% of the inputs after 50 rounds with 2000 neurons, i.e., using 100000 different random hyperplanes.
 On the other hand, our attack manages to reconstruct 38\% of the batch after only 10 rounds with 500 neurons, i.e., using only 5000 different hyperplanes.
-In comparison, our attack reconstructs more than 10 times as many input points using 20 times fewer hyperplanes than the baseline,  thanks to its efficient search procedure for correctly positioning the hyperplanes that isolate the inputs.
+In comparison, our attack reconstructs more than 10 times as many input points using 20 times fewer hyperplanes than the baseline, thanks to its efficient search procedure for correctly positioning the hyperplanes that isolate the inputs.
 
 \begin{table}[t]
     \centering
@@ -709,7 +710,7 @@ In comparison, our attack reconstructs more than 10 times as many input points u
 \subsubsection{Effect of Client Data Distribution}
 We evaluate the performance of our attack under both IID and non-IID data distributions. Table~\ref{tab:effect_data_dist} reports results on the ImageNet dataset across different batch sizes and numbers of attack rounds.
 
-In the IID setting, each client samples images uniformly at random from all 1000 available classes. To simulate a non-IID scenario, we assign each client $i$ a distinct subset of classes $\mathcal{C}_i$ such that $\mathcal{C}_i\cap \mathcal{C}_j = \emptyset$, for any $i\not=j$. The result is that the local datasets of two clients do not share any common label. Each local dataset $\dataset_i$ is constructed by sequentially sampling 50 images per class from $\mathcal{C}_i$ until the desired dataset size is reached.
+In the IID setting, each client samples images uniformly at random from all 1000 available classes. To simulate a non-IID scenario, we assign each client $i$ a distinct subset of classes $\mathcal{C}_i$ such that $\mathcal{C}_i\cap \mathcal{C}_j = \emptyset$ for any $i\neq j$. The result is that the local datasets of two clients do not share any common label. Each local dataset $\dataset_i$ is constructed by sequentially sampling 50 images per class from $\mathcal{C}_i$ until the desired dataset size is reached.
 Our results indicate that the attack remains highly effective in both settings. In particular, the attacker successfully reconstructs the entire dataset within 10 and 20 attack rounds for batch sizes of 512 and 1024, respectively. While performance in the non-IID setting is occasionally slightly worse than in the IID case, this difference is marginal. One possible explanation lies in the spatial distribution of the data: the expected distance between two images randomly sampled from a subset of classes is smaller than the expected distance between two images sampled from the full set of classes. As a result, from a geometrical perspective, it becomes more challenging to position hyperplanes that isolate a single image, as $\Delta$ in \eqref{eq:final_rounds_bound} will be smaller than in the IID case.
 \begin{table}[t]
     \centering
@@ -756,7 +757,7 @@ Our results indicate that the attack remains highly effective in both settings. 
 
 \subsubsection{Effect of the Number of Hidden Layers}
 
-As discussed in Section~\ref{sec:our_attack}, our method can be easily adapted to any fully connected neural network with $L$ layers with the ReLU activation function. Implementation details are provided in Appendix~\ref{app:gener_nn}. Here, we present the results on ImageNet using models with 1, 2, 3, and 4 hidden layers. The first layer has  $N=1000$ neurons, while each subsequent layer consists of 100 neurons.  We set the malicious parameters of the input and classification layers as described in App.~\ref{app:model_init}, and generate the columns of each additional hidden layer from $\mathcal{N}(0, 10^{-6})$. The corresponding bias terms are also scaled by a $10^{-3}$ factor. Table~\ref{tab:layers_effect} demonstrates that, regardless of the number of hidden layers, the reconstruction accuracy of the attack exhibits only minor fluctuations caused by numerical precision, confirming that the number of layers does not significantly affect the performance of our attack.
+As discussed in Section~\ref{sec:our_attack}, our method can be easily adapted to any fully connected neural network with $L$ layers with the ReLU activation function. Implementation details are provided in Appendix~\ref{app:gener_nn}. Here, we present the results on ImageNet using models with 1, 2, 3, and 4 hidden layers. The first layer has $N=1000$ neurons, while each subsequent layer consists of 100 neurons. We set the malicious parameters of the input and classification layers as described in App.~\ref{app:model_init}, and generate the columns of each additional hidden layer from $\mathcal{N}(0, 10^{-6})$. The corresponding bias terms are also scaled by a $10^{-3}$ factor. Table~\ref{tab:layers_effect} demonstrates that, regardless of the number of hidden layers, the reconstruction accuracy of the attack exhibits only minor fluctuations caused by numerical precision, confirming that the number of layers does not significantly affect the performance of our attack.
 
 \begin{table}[t]
     \footnotesize
@@ -860,7 +861,7 @@ Finally, from an algorithmic perspective, CTP relies on the choice of a stopping
 
 \section{Conclusions}\label{sec:conclusions}
 
-In this chapter, we introduced a novel analytical data reconstruction attack for federated classification tasks under a malicious-server threat model. By interpreting the activation boundaries of fully connected ReLU neurons geometrically, we first showed that existing sparsity-based attacks are fundamentally limited by their need to separate a sample from all other points in the batch. We then developed a different strategy in which parallel hyperplanes progressively partition the input space and isolate individual records across communication rounds. Given a sufficient communication budget and under the assumptions of our analysis, our Cutting Through Privacy attack can recover the complete client dataset, overcoming the degradation of existing analytical attacks as the batch size grows.
+In this chapter, we introduced a novel analytical data reconstruction attack for federated classification tasks under a malicious-server threat model. By interpreting the activation boundaries of fully connected ReLU neurons geometrically, we first showed that existing sparsity-based attacks are fundamentally limited by their need to separate a sample from all other points in the batch. We then developed a different strategy in which parallel hyperplanes progressively partition the input space and isolate individual records across communication rounds. Given a sufficient communication budget and under the assumptions of our analysis, our \emph{Cutting Through Privacy} attack can recover the complete client dataset, overcoming the degradation of existing analytical attacks as the batch size grows.
 
 Several directions remain for future research. First, a more systematic evaluation against differential privacy mechanisms, including gradient clipping and calibrated noise, would help characterize their effectiveness against adaptive malicious servers. Second, extending the attack to more general local training procedures, particularly multiple local epochs, would require accounting for the evolution of the malicious hyperplanes throughout the local optimization trajectory. Finally, developing analytical end-to-end reconstruction methods for more complex architectures, as well as extending the gradient-control mechanism beyond classification, could broaden the applicability of the proposed geometric approach.
 

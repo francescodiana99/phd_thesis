@@ -117,14 +117,14 @@ By assigning identical random values to the columns of the intermediate weight m
 %FRANCESCO: minor corrections: 
 %1. at the first round, W is divided in N-1, not N intevals
 %3. Added assumption on N>=n>=2. If N=1, then N-1=0 
-Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq n \geq 2$ and full-batch FedSGD updates.
+Assume that the number of neurons is at least the number of input points that we want to recover, i.e., $N \geq n \geq 2$ and that clients perform full-batch FedSGD updates.
 In the first step we cut the initial interval of width $W$ into intervals of width $\frac{W}{N-1}$.
 In any later step, we cut each interval at least $\left\lfloor \frac{N}{n} \right\rfloor$ times and hence, the intervals in the next round have a width that is reduced by a factor of at least $\left\lfloor \frac{N}{n} \right\rfloor + 1$.
 We stop when the interval width reaches $\eps$.
 Hence, the number of steps is bounded by
 
 \begin{equation}\label{eq:bound_rounds}
-T\leq \left\lceil \log_{\lfloor \frac{N}{B} \rfloor + 1} \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1.
+T\leq \left\lceil \log_{\lfloor \frac{N}{n} \rfloor + 1} \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1 \leq \left\lceil\log_2 \left( \frac{W}{(N-1) \cdot \eps} \right) \right\rceil + 1.
 \end{equation}
 
 
@@ -139,7 +139,7 @@ Finally, we show how to select the value for $\varepsilon$. Let $\dataset_{\x}=\
 \begin{equation}
     \Delta=\min_{\substack{i,j \\ i \neq j}}\lVert \x_i - \x_j \rVert.
 \end{equation}
-Draw a random direction vector $\mathbf{v} \sim \mathcal{N}(0, \mathbf{I}_{d\times d})$. The distance of two projections along $\mathbf{v}$ of points in $\dataset^{\x}$ will be the random variable
+Draw a random direction vector $\mathbf{v} \sim \mathcal{N}(0, \mathbf{I}_{d\times d})$. The distance of two projections along $\mathbf{v}$ of points in $\dataset_{\x}$ will be the random variable
 \begin{equation}
    \mathrm{p}_{\mathbf{v}}(\x_i, \x_j)= \langle \x_i-\x_j, \mathbf{v}\rangle \sim \mathcal{N}(0, \lVert \x_i - \x_j \rVert^2).
 \end{equation}
@@ -181,7 +181,7 @@ To minimize reconstruction errors arising from numerical inaccuracy, the results
 \section{Effect of Multiple Local Steps}
 \label{par:local_steps}
 
-We relax the full-batch FedSGD assumption and consider a setting in which the client performs $K>1$ local gradient steps before returning its update to the server. As discussed in Section~\ref{sec:conclusions}, this setting makes reconstruction more challenging because both $\Win$ and $\bin$ are updated during local training. Consequently, the directions and positions of the hyperplanes change across local steps, preventing the attacker from maintaining the precise geometric partition used in the full-batch setting.
+We relax the full-batch FedSGD assumption and consider a setting in which the client performs $K>1$ local gradient steps before returning its update to the server. As discussed in Section~\ref{sec:discussion_ctp}, this setting makes reconstruction more challenging because both $\Win$ and $\bin$ are updated during local training. Consequently, the directions and positions of the hyperplanes change across local steps, preventing the attacker from maintaining the precise geometric partition used in the full-batch setting.
 
 To mitigate this effect, we adapt the malicious model so that the updates of the attacked layer remain small relative to the magnitude of its parameters. In particular, we aim to keep the gradients $\frac{\partial \loss}{\partial \Win}$ and $\frac{\partial \loss}{\partial \bin}$ sufficiently small so that the corresponding hyperplanes move only slightly during local training. From Equation~\eqref{eq:control_grad}, we observe that the magnitude of these gradients can be controlled through the classification weights. We therefore define a vector $\mathbf{v}\in\mathbb{R}^{C}$ by setting the first half of its components to $\beta=10^5$ and the second half to $\beta-\eta$, with $\eta=10^{-2}$. The vector $\mathbf{v}$ is then replicated across all columns of $\Wout$. Since the classification weights differ only by a small quantity $\eta$, the resulting gradients with respect to the attacked-layer biases and weights remain small. To reduce the risk of gradient cancellation when a minibatch contains equal numbers of samples from the two groups of classes, we additionally perturb each component of $\mathbf{v}$ with Gaussian noise $\mathcal{N}(0,10^{-4})$.
 
