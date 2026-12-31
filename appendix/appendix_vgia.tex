@@ -1,6 +1,6 @@
 \chapter{A Verifiable Gradient Inversion Attack in Federated Learning}
 
-\section{Proof of Proposition \ref{prop:sample_isolation}}
+\section{Proof of Proposition~\ref{prop:sample_isolation}}
 \label{app:proof_prop1}
 
 \begin{proposition}
@@ -42,7 +42,7 @@ For each sample $j$, define
 Every level set $\psi_j^{-1}(c)$ has one-dimensional Lebesgue
 measure zero.
 Let $\mathcal X$ denote the non-empty slice delimited at round $t$ by the hyperplanes
-$\mathbf w \x+\hat b_k^t=0$ and $\mathbf w \x+\hat b_{k+1}^t=0$. Recall that
+$\mathbf w^\top \x+\hat b_k^t=0$ and $\mathbf w^\top \x+\hat b_{k+1}^t=0$. Recall that
 \[
 \slice_k^t
 =
@@ -374,11 +374,11 @@ $q-1$ induced sub-slices, this number is at most $q-1$.
 
 \subsection{Verification Guarantees under Varying Sample Subsets}\label{app:changing_subsets}
 
-Our default full-batch FedSGD setting uses the same local records in each round. Processing an integer number of complete local epochs likewise includes the entire local dataset, even when mini-batches are reshuffled. Here we instead consider updates formed from different subsets of a client's records, while retaining the exact slice-vector model of Eq.~\eqref{eq:hp_diff}. The separate effect of parameter drift during local optimization is addressed in App.~\ref{app:fedavg_model_modifications}.
+Our default full-batch FedSGD setting uses the same local records in each round. Processing an integer number of complete local epochs likewise includes the entire local dataset, even when minibatches are reshuffled. Here we instead consider updates formed from different subsets of a client's records, while retaining the exact slice-vector model of Equation~\eqref{eq:hp_diff}. The separate effect of parameter drift during local optimization is addressed in Appendix~\ref{app:fedavg_model_modifications}.
 
 Let $B_t$ and $B_{t+1}$ denote the sets of samples contributing to the updates at rounds $t$ and $t+1$. Let $\mathcal X$ contain all client records in the parent slice, partitioned into the refined sub-slices $\{\mathcal X_r\}_{r=k}^{k+q-2}$, and write
 \[
-\mathcal =(B_t\cup B_{t+1})\cap\mathcal X,
+\tilde{\mathcal X}=(B_t\cup B_{t+1})\cap\mathcal X,
 \qquad
 \tilde{\mathcal X}_r=\tilde{\mathcal X}\cap\mathcal X_r.
 \]
@@ -398,11 +398,11 @@ Assume the conditions of Proposition~\ref{prop:sample_isolation}, applied to the
 \alpha_r=0\ \text{when }\slice_r^{t+1}=\mathbf 0.
 \label{eq:changing_subsets_span}
 \end{equation}
-Then, almost surely, every sub-slice with $\alpha_r\ne0$ contains exactly one record from $B_t\cup B_{t+1}$, namely $\tilde{\mathcal X}_r=\{\x_j\}$ for some $\x_j\in B_t\cap B_{t+1}$. This record can be reconstructed exactly from $\slice_r^{t+1}$ and the corresponding bias gradients, as in Eq.~\eqref{eq:rec_coeff}.
+Then, almost surely, every sub-slice with $\alpha_r\ne0$ contains exactly one record from $B_t\cup B_{t+1}$, namely $\tilde{\mathcal X}_r=\{\x_j\}$ for some $\x_j\in B_t\cap B_{t+1}$. This record can be reconstructed exactly from $\slice_r^{t+1}$ and the corresponding bias gradients, as in Equation~\eqref{eq:rec_coeff}.
 \end{proposition}
 
 \begin{proof}
-The preceding proof shows that the participating coefficients $\beta_j^\tau$ are nonzero almost surely and that two distinct records in the same refined sub-slice have nonproportional coefficients across rounds almost surely. Round-dependent nonzero averaging factors do not change these properties. Expanding Eq.~\eqref{eq:changing_subsets_span} and using linear independence of $\tilde{\mathcal X}$ yields, for each $\x_j\in\tilde{\mathcal X}$,
+The preceding proof shows that the participating coefficients $\beta_j^\tau$ are nonzero almost surely and that two distinct records in the same refined sub-slice have nonproportional coefficients across rounds almost surely. Round-dependent nonzero averaging factors do not change these properties. Expanding Equation~\eqref{eq:changing_subsets_span} and using linear independence of $\tilde{\mathcal X}$ yields, for each $\x_j\in\tilde{\mathcal X}$,
 \begin{equation}
 \indicator_{\{\x_j\in B_t\}}\beta_j^t
 =\alpha_{r(j)}\indicator_{\{\x_j\in B_{t+1}\}}\beta_j^{t+1},
@@ -410,47 +410,47 @@ The preceding proof shows that the participating coefficients $\beta_j^\tau$ are
 \end{equation}
 where $r(j)$ indexes the refined sub-slice containing $\x_j$. A record in $(B_t\setminus B_{t+1})\cap\mathcal X$ would give a nonzero left-hand side and a zero right-hand side, so no such record can be present when the span condition holds.
 
-Now fix $r$ with $\alpha_r\ne0$. Its slice vector is nonzero by the convention in Eq.~\eqref{eq:changing_subsets_span}, so $\tilde{\mathcal X}_r$ is nonempty. A record in $\tilde{\mathcal X}_r\cap(B_{t+1}\setminus B_t)$ would give a zero left-hand side and a nonzero right-hand side in Eq.~\eqref{eq:changing_subsets_coefficients}. Thus every record in $\tilde{\mathcal X}_r$ belongs to both participating sets. If two distinct records $\x_a,\x_b$ belonged to $\tilde{\mathcal X}_r$, their coefficient identities would imply
+Now fix $r$ with $\alpha_r\ne0$. Its slice vector is nonzero by the convention in Equation~\eqref{eq:changing_subsets_span}, so $\tilde{\mathcal X}_r$ is non-empty. A record in $\tilde{\mathcal X}_r\cap(B_{t+1}\setminus B_t)$ would give a zero left-hand side and a nonzero right-hand side in Equation~\eqref{eq:changing_subsets_coefficients}. Thus every record in $\tilde{\mathcal X}_r$ belongs to both participating sets. If two distinct records $\x_a,\x_b$ belonged to $\tilde{\mathcal X}_r$, their coefficient identities would imply
 \[
 \beta_b^t\beta_a^{t+1}-\beta_a^t\beta_b^{t+1}=0,
 \]
 an event of probability zero by the preceding proof. Taking a finite union over pairs gives the singleton conclusion simultaneously for all such sub-slices. Finally, $\slice_r^{t+1}=\beta_j^{t+1}\x_j$ with $\beta_j^{t+1}\ne0$, so the usual reconstruction formula applies.
 \end{proof}
 
-When $B_t=B_{t+1}$, Eq.~\eqref{eq:changing_subsets_coefficients} forces $\alpha_r\ne0$ for every nonzero refined slice vector. Proposition~\ref{prop:sample_isolation} is therefore recovered as a corollary for the common contributing set.
+When $B_t=B_{t+1}$, Equation~\eqref{eq:changing_subsets_coefficients} forces $\alpha_r\ne0$ for every nonzero refined slice vector. Proposition~\ref{prop:sample_isolation} is therefore recovered as a corollary for the common contributing set.
 
-\paragraph{Implications for the search procedure.}
-With changing subsets, only vectors with nonzero coefficients in Eq.~\eqref{eq:changing_subsets_span} receive the above certificate. A sub-slice with $\alpha_r=0$ may still contain multiple records observed only at round $t+1$. Moreover, even a certified sub-slice may contain other client records absent from both updates. Thus, the correctness of individual certified reconstructions does not imply that all records in a sub-slice, or in the parent slice, have been recovered. An extension of the search procedure would need to mark certified sub-slices as tentatively resolved and revisit them, along with intervals whose observed vectors are zero, in later rounds to recover records missing from the previously observed gradients.
+\paragraph{Implications for the Search Procedure}
+With changing subsets, only vectors with nonzero coefficients in Equation~\eqref{eq:changing_subsets_span} receive the above certificate. A sub-slice with $\alpha_r=0$ may still contain multiple records observed only at round $t+1$. Moreover, even a certified sub-slice may contain other client records absent from both updates. Thus, the correctness of individual certified reconstructions does not imply that all records in a sub-slice, or in the parent slice, have been recovered. An extension of the search procedure would need to mark certified sub-slices as tentatively resolved and revisit them, along with intervals whose observed vectors are zero, in later rounds to recover records missing from the previously observed gradients.
 
 
-\section{Bounding the Number of Rounds}\label{app:vgia_bound}
+% \section{Bounding the Number of Rounds}\label{app:vgia_bound}
 
-In this section, we consider theoretical bounds on the number of rounds required by our attack.
-Assume that $N/3 \geq B$, i.e., there are at least three times as many neurons in the attacked layer as there are points in the batch.
-The upper bound on the number of rounds for our attack can be derived in the same way as for the CTP attack \cite[Appendix D]{ctp_paper}, with two differences:
-\begin{enumerate}
-    \item VGIA must query the hyperplanes again in each round, whereas CTP can reuse information from previous rounds.
-    Hence our upper bound on the number of rounds has an additional factor of 3 because, in the worst case, VGIA needs three hyperplanes to refine one slice, whereas CTP needs only one.
-    If many consecutive slices contain points, this factor tends to be closer to 2.
-    \item CTP requires a stopping threshold $\eps$ for the slice width.
-    If $\eps$ is chosen too large in CTP, their approach fails to reconstruct part of the batch, as shown in Figs. \ref{fig:income_bad_epsilon}, \ref{fig:harus_bad_epsilon}, \ref {fig:king_county_bad_epsilon}, and \ref {fig:cifar_bad_epsilon}.
-    Hence, to make full reconstruction more probable, a small $\eps$ should be chosen.
-    This, in turn, leads to more rounds, as CTP's tight bound on the number of rounds is $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$.
-    On the other hand, our approach does not require a parameter $\eps$ because it can detect when a slice contains a single point and stop refining that slice.
-\end{enumerate}
+% In this section, we consider theoretical bounds on the number of rounds required by our attack.
+% Assume that $N/3 \geq B$, i.e., there are at least three times as many neurons in the attacked layer as there are points in the batch.
+% The upper bound on the number of rounds for our attack can be derived in the same way as for the CTP attack~\ref{app:bound_on_rounds}, with two differences:
+% \begin{enumerate}
+%     \item VGIA must query the hyperplanes again in each round, whereas CTP can reuse information from previous rounds.
+%     Hence our upper bound on the number of rounds has an additional factor of 3 because, in the worst case, VGIA needs three hyperplanes to refine one slice, whereas CTP needs only one.
+%     If many consecutive slices contain points, this factor tends to be closer to 2.
+%     \item CTP requires a stopping threshold $\eps$ for the slice width.
+%     If $\eps$ is chosen too large in CTP, their approach fails to reconstruct part of the batch, as shown in Figs. \ref{fig:income_bad_epsilon}, \ref{fig:harus_bad_epsilon}, \ref {fig:king_county_bad_epsilon}, and \ref {fig:cifar_bad_epsilon}.
+%     Hence, to make full reconstruction more probable, a small $\eps$ should be chosen.
+%     This, in turn, leads to more rounds, as CTP's tight bound on the number of rounds is $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$.
+%     On the other hand, our approach does not require a parameter $\eps$ because it can detect when a slice contains a single point and stop refining that slice.
+% \end{enumerate}
 
-The above implies that while CTP needs $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$ rounds in the worst case, our approach needs $3 \cdot \left(\left\lceil \log_2 \left(\frac{W}{N \cdot \eps_{\mathbf w}}\right) \right\rceil \right) + 1$ rounds in the worst case, where $\eps_{\mathbf w}$ is the minimum distance between two points after projection onto the hyperplane search direction and $W$ is the width of the initial interval.
-Thus, at the latest when $\eps \leq \frac{\eps_{\mathbf w}^3 N^2}{W^2}$, our approach takes at most as many rounds as CTP and fewer if $\eps$ is chosen even smaller.
-In particular, $\eps$ can be arbitrarily smaller than $\eps_{\mathbf w}$ because a suitable value of $\eps$ is unknown a priori and has to be estimated in CTP.
+% The above implies that while CTP needs $\left\lceil \log_2 \left(\frac{W}{N \cdot \eps}\right) \right\rceil + 1$ rounds in the worst case, our approach needs $3 \cdot \left(\left\lceil \log_2 \left(\frac{W}{N \cdot \eps_{\mathbf w}}\right) \right\rceil \right) + 1$ rounds in the worst case, where $\eps_{\mathbf w}$ is the minimum distance between two points after projection onto the hyperplane search direction and $W$ is the width of the initial interval.
+% Thus, at the latest when $\eps \leq \frac{\eps_{\mathbf w}^3 N^2}{W^2}$, our approach takes at most as many rounds as CTP and fewer if $\eps$ is chosen even smaller.
+% In particular, $\eps$ can be arbitrarily smaller than $\eps_{\mathbf w}$ because a suitable value of $\eps$ is unknown a priori and has to be estimated in CTP.
 
 \section{Limitations of CTP with Multiple Projection Directions}
 \label{app:multiple-ctp-directions}
 
-As discussed in Section~\ref{sec:vgia_vs_ctp_verifiability}, agreement between CTP reconstructions obtained along independent projection directions does not necessarily imply successful sample isolation. Under CTP equal-logit condition, the same subset of inputs produces the same weighted combination across projection directions. The corresponding ambiguity can therefore persist whenever multiple inputs remain grouped within the same slice under every direction.
+As discussed in Section~\ref{sec:vgia_vs_ctp_verifiability}, agreement between CTP reconstructions obtained along independent projection directions does not necessarily imply successful sample isolation. Under CTP's equal-logit condition, the same subset of inputs produces the same weighted combination across projection directions. The corresponding ambiguity can therefore persist whenever multiple inputs remain grouped within the same slice under every direction.
 
 In the following, we characterize the probability of such an event for a pair of inputs under a fixed hyperplane budget. 
 
-\subsection{Geometric setup and main result}
+\subsection{Geometric Setup and Main Result}
 We consider the geometric setting introduced in Proposition~\ref{prop:ctp_multidir_err}. Before deriving the probability bounds, we formalize the hyperplane construction and introduce additional notation required for the analysis.
 \label{app:multiple-ctp-directions:result}
 
@@ -740,7 +740,7 @@ above; the probability of persistent ambiguity is bounded from below
 by one minus this quantity.
 
 
-\subsection{Proof of the main result}
+\subsection{Proof of the Main Result}
 \label{app:multiple-ctp-directions:proof}
 
 We first establish a deterministic bound for sampling an even
@@ -1478,7 +1478,7 @@ position of their affine lines relative to the origin.
 \end{remark}
 
 
-\subsection{Implications for CTP-style certification}
+\subsection{Implications for CTP-Style Certification}
 \label{app:multiple-ctp-directions:implications}
 
 Theorem~\ref{thm:multiple-directions} identifies a geometric ambiguity
@@ -1525,9 +1525,9 @@ As discussed in Section~\ref{sec:vgia_vs_ctp_comm_cost}, VGIA requires additiona
 \begin{enumerate}
     \item \emph{Oracle certification.} An oracle identifies slices containing exactly one sample without requiring additional hyperplane queries to verify isolation. This provides an idealized reference for the search efficiency achievable with perfect isolation information.
 
-    \item \emph{Width-based local stopping.} Empty slices are discarded, while nonempty slices are removed from further exploration once their width falls below the minimum projected separation $\epsilon_{\mathbf{w}}$ between samples in the batch. This corresponds to the stopping criterion of CTP with oracle knowledge of $\epsilon_{\mathbf{w}}$, while retaining VGIA's observation and reconstruction mechanisms.
+    \item \emph{Width-based local stopping.} Empty slices are discarded, while non-empty slices are removed from further exploration once their width falls below the minimum projected separation $\varepsilon_{\mathbf{w}}$ between samples in the batch. This corresponds to the stopping criterion of CTP with oracle knowledge of $\varepsilon_{\mathbf{w}}$, while retaining VGIA's observation and reconstruction mechanisms.
 
-    \item \emph{Width-based global stopping.} We use the same threshold $\varepsilon = \varepsilon_{\mathbf{w}}$, but continue refining all nonempty slices until their maximum width falls below $\varepsilon$. Consequently, slices that individually satisfy the stopping criterion are still refined until the stopping condition is met for all the slices.
+    \item \emph{Width-based global stopping.} We use the same threshold $\varepsilon = \varepsilon_{\mathbf{w}}$, but continue refining all non-empty slices until their maximum width falls below $\varepsilon$. Consequently, slices that individually satisfy the stopping criterion are still refined until the stopping condition is met for all the slices.
 \end{enumerate}
 
 All experiments are conducted in double precision. Table~\ref{tab:certification_search_ablation} reports the number of communication rounds required by each approach until attack termination.
@@ -1554,20 +1554,20 @@ All experiments are conducted in double precision. Table~\ref{tab:certification_
     \end{tabular}
 \end{table}
 
-Across all datasets, VGIA requires only 1.33--2 additional communication rounds on average compared to oracle certification, indicating that the communication overhead introduced by algebraic verification is limited. Conversely, VGIA reduces the number of rounds by approximately 45--63\% compared to width-based local stopping, despite the latter having oracle knowledge of the minimum projected separation $\epsilon_{\mathbf{w}}$. The reduction reaches 71--79\% when compared to width-based global stopping.
+Across all datasets, VGIA requires only 1.33--2 additional communication rounds on average compared to oracle certification, indicating that the communication overhead introduced by algebraic verification is limited. Conversely, VGIA reduces the number of rounds by approximately 45--63\% compared to width-based local stopping, despite the latter having oracle knowledge of the minimum projected separation $\varepsilon_{\mathbf{w}}$. The reduction reaches 71--79\% when compared to width-based global stopping.
 
 The results highlight the advantage of identifying singleton slices independently of their width. Even with oracle knowledge of the minimum projected separation, width-based criteria continue refining slices that may already contain a single sample. VGIA avoids such unnecessary refinement, and the resulting communication savings outweigh the additional cost of verification across all evaluated settings.
 
 \subsection{Impact of Numerical Precision and Span Tolerance}\label{app:span_precision}
 
-We evaluate the sensitivity of VGIA to the tolerance $\tau$ in the span-membership test described in Section~\ref{sec:span_membership}. In this study, gradients are computed directly on batches rather than computed per sample and then aggregated. Each batch contains $B=2048$ samples, including for ImageNet. We compare \texttt{float64} and \texttt{float32}, applying the selected precision to both gradient computation and the span-membership test. Each setting is evaluated over three random seeds.
+We evaluate the sensitivity of VGIA to the tolerance $\tau$ in the span-membership test described in Section~\ref{sec:span_membership}. In this study, gradients are computed directly on batches rather than computed per sample and then aggregated. Each batch contains $B=2048$ samples, except for ImageNet, for which $B=1024$. We compare \texttt{float64} and \texttt{float32}, applying the selected precision to both gradient computation and the span-membership test. Each setting is evaluated over three random seeds.
 
 Table~\ref{tab:span_precision} reports the correct-certification rate and false-certification rate, with each rate averaged over the three seeds. The correct-certification rate is the number of correctly certified reconstructions divided by the batch size. The false-certification rate is the number of incorrect certifications divided by the total number of certifications. The table reports both rates as percentages with these separate denominators.
 
 \begin{table}[!htbp]
     \centering
     \captionsetup{position=top}
-    \caption{Correct-certification rate (false-certification rate) with batched gradients and $B=2048$, averaged over three seeds.}
+    \caption{Correct-certification rate (false-certification rate) with batched gradients, averaged over three seeds. Results on ImageNet are for $B=1024$, while all other datasets have $B=2048$.}
     \label{tab:span_precision}
     \footnotesize
     \setlength{\tabcolsep}{2pt}
@@ -1776,7 +1776,7 @@ rejected if $r_k>2\tau_k^{\mathrm{span}}$,
 and marked as uncertain otherwise.
 
 \subsubsection{Experimental Results}
-We evaluate the proposed extension on four datasets: ACS Income and King County Housing for regression, and HARUS and ImageNet for classification. As shown in Figure~\ref{fig:act_comparison}, VGIA successfully adapts to both smooth activations, recovering more than $97\%$ of the samples in all settings while maintaining a reconstruction error below $1\%$. In contrast, CTP fails to reconstruct any input across all datasets and activation functions. Overall, the results show that extending VGIA to SiLU and GELU leads to only a small reduction in attack performance, both in the number of recovered samples and in reconstruction accuracy. At the same time, the verification procedure remains reliable, with reconstruction errors consistently below $1\%$.
+We evaluate the proposed extension on four datasets: ACS Income and King County Housing for regression, and HARUS and ImageNet for classification. As shown in Figure~\ref{fig:act_comparison}, VGIA successfully adapts to both smooth activations, recovering more than $97\%$ of the samples in all settings while maintaining a reconstruction error below $1\%$. In contrast, CTP fails to reconstruct any input across all datasets and activation functions. Overall, the results show that extending VGIA to SiLU and GELU leads to only a small reduction in attack performance, both in the number of recovered samples and in reconstruction accuracy, while the approximate verification procedure remains reliable across all four benchmarks.
 
 \begin{figure*}[p]
     \centering
@@ -1846,12 +1846,7 @@ gradients.
 
 For multiclass classification tasks, we introduce an additional model
 modification to suppress the gradients of non-carrier neurons during
-the first local optimization step. We extend the isolated-carrier
-construction throughout the downstream hidden layers by selecting a
-carrier neuron $\kappa_\ell$ in each layer $\ell=a+1,\ldots,L-1$,
-with $\kappa_{a+1}=\kappa$, and ensuring that the carrier path is
-disconnected from the non-carrier neurons.
-
+the first local optimization step. We extend the isolated-carrier construction throughout the downstream hidden layers by selecting a carrier neuron $\kappa_\ell$ in each layer $\ell=a+1,\ldots,L-1$, with $\kappa_{a+1}=\kappa$, and removing all connections from non-carrier neurons to the carrier neuron in the next layer, i.e., setting $W_{\kappa_{\ell+1},r}^{\ell+1}=0$ for all $r\neq\kappa_\ell$ and $\ell=a+1,\ldots,L-2$.
 Let $n_{L-1}$ denote the width of the last hidden layer. For each
 non-carrier neuron $r$, the server computes the mean of its outgoing
 classification weights across classes
@@ -1884,11 +1879,7 @@ class $c$ of sample $j$, respectively. The last equality follows
 from the normalization of the softmax probabilities and the
 one-hot encoding of the target.
 
-Since non-carrier neurons are disconnected from the carrier path,
-the zero-gradient property extends to all non-carrier neurons in
-layers $a+1,\ldots,L-1$. Under standard SGD without momentum or
-weight decay, their incoming connections therefore remain unchanged
-after the first local update.
+Since no non-carrier neuron connects into a carrier neuron in the subsequent layer, the zero-gradient property propagates backward to all non-carrier neurons in layers $a+1,\ldots,L-1$. Under standard SGD without momentum or weight decay, their incoming connections therefore remain unchanged after the first local update.
 
 However, local optimization also updates the classification
 weights, generally breaking their equality across classes and
@@ -1896,6 +1887,7 @@ allowing previously removed connections to become nonzero in
 subsequent steps. The proposed modification therefore delays the
 degradation of the isolated-carrier structure without guaranteeing
 its preservation throughout local training.
+
 
 \subsubsection{Rescaling the Carrier Neuron}
 \label{app:fedavg_carrier_rescaling}
@@ -2142,7 +2134,7 @@ Tables~\ref{tab:fedavg_harus_rmse01} and~\ref{tab:fedavg_king_county_rmse01} pro
 \end{table}
 
 
-\subsection{Impact of thresholds and parameter configuration}
+\subsection{Impact of Thresholds and Parameter Configuration}
 \label{app:fedavg_span_ablation}
 
 Figure~\ref{fig:fedavg_threshold_heatmaps} illustrates the impact of the empty-slice threshold $\tau_{\mathrm{empty}}$, the span tolerance $\tau_{\mathrm{span}}$, and the carrier rescaling factor $\zeta$ under FedAvg on CIFAR-10 and ACS Income, with $n=1024$, $B=256$, and $E=2$.
@@ -2155,10 +2147,14 @@ The effect of the span tolerance is particularly evident in the reconstruction e
     \subimport{}{fedavg_threshold_heatmaps}
     \caption[FedAvg threshold ablation on CIFAR-10 and ACS Income]{FedAvg
     threshold ablation across carrier rescaling factors
-    $\zeta$. For each dataset, the top row shows unique correct
-    reconstructions as a percentage of the client dataset, averaged over
-    three seeds. The bottom row shows the percentage of spurious
-    reconstructions among unique correct and spurious reconstructions. Results are reported after 30 communication rounds. }
+    $\zeta$. For each dataset, columns correspond to different values
+    of $\zeta$: the top row reports unique correct reconstructions as a
+    percentage of the client dataset, and the bottom row reports the
+    percentage of spurious reconstructions among unique correct and spurious
+    reconstructions. Within each heatmap, rows correspond to
+    $\tau_{\mathrm{span}}$ and columns to $\tau_{\mathrm{empty}}$. Results
+    are reported after 30 communication rounds and averaged over three
+    seeds.}
     \label{fig:fedavg_threshold_heatmaps}
 \end{figure}
 \FloatBarrier
@@ -2377,7 +2373,7 @@ A first approach consists of constructing the intermediate layers, from layer $a
 
 The attacker configures the parameters so that approximately half of the neurons in each intermediate layer remain permanently active and the other half permanently inactive, independently of the input. The resulting fixed activation pattern preserves the input-independent Jacobian required by VGIA while avoiding the uniformly positive weights and biases used in the original construction. Since the attacker knows the bounds on the input features, it can verify the activation pattern by propagating bounds through the network and checking that each pre-activation maintains the desired sign over the entire input domain.
 
-We empirically validate this initialization strategy on the ACS Income dataset. Figure~\ref{fig:weight_dist} shows that the resulting malicious parameters still follow an approximately zero-mean Gaussian distribution, while Fig.~\ref{fig:vgia_gaussian_weight} shows that this initialization strategy does not affect the reconstruction performance of VGIA.
+We empirically validate this initialization strategy on the ACS Income dataset. Figure~\ref{fig:weight_dist} shows that the resulting malicious parameters still follow an approximately zero-mean Gaussian distribution, while Figure~\ref{fig:vgia_gaussian_weight} shows that this initialization strategy does not affect the reconstruction performance of VGIA.
 
 
 \begin{figure*}
@@ -2447,18 +2443,18 @@ Given a perturbation parameter $p\geq 0$, the server sets the weight vector of e
 =
 \|\w\|
 \frac{
-\widehat{\w}
+(\widehat{\w}
 +
-p \mathbf{\widehat{\boldsymbol{\xi}}^{\perp}_i}
-}{
+p \widehat{\boldsymbol{\xi}}^{\perp}_i
+)^\top}{
 \sqrt{1+p^2}
 }.
 \end{equation}
 The parameter $p$ controls the magnitude of the orthogonal perturbation relative to the reference direction. Since
-$\widehat{\boldsymbol{\xi}}^{\perp \top}_i\widehat{\w}=0$ and $\|\widehat{\boldsymbol{\xi}}^{\perp}_i\|=1$, the construction preserves the norm of the original attack direction, and its cosine similarity with $\w$ is
+$(\widehat{\boldsymbol{\xi}}^{\perp}_i)^\top\widehat{\w}=0$ and $\|\widehat{\boldsymbol{\xi}}^{\perp}_i\|=1$, the construction preserves the norm of the original attack direction, and its cosine similarity with $\w$ is
 \begin{equation*}
 \frac{
-\left(\W_i^{a}\right)^\top\w
+\W_i^{a}\w
 }{
 \left\|\W_i^{a}\right\|
 \|\w\|
@@ -2479,7 +2475,7 @@ For $p>0$, however, the hyperplanes associated with the attacked neurons are no 
 \rho_j\x_j,
 \end{equation*}
 instead of the single set difference appearing in
-Eq.~\eqref{eq:stealth_slice}. In the parallel case, nesting of the active sets guarantees that the second term vanishes, but under direction perturbation, this property is no longer guaranteed. The VGIA search continues to select the bias values with respect to the reference direction $\w$. However, the perturbed hyperplanes can induce active sets that differ from those implied by the reference search, so the regions
+Equation~\eqref{eq:stealth_slice}. In the parallel case, nesting of the active sets guarantees that the second term vanishes, but under direction perturbation, this property is no longer guaranteed. The VGIA search continues to select the bias values with respect to the reference direction $\w$. However, the perturbed hyperplanes can induce active sets that differ from those implied by the reference search, so the regions
 identified during the search do not necessarily coincide with the regions
 defined by the perturbed neurons. Since the perturbations are independently
 resampled across communication rounds, this mismatch can vary over time.
@@ -2501,7 +2497,8 @@ full-rank attacked weight matrix.
 \begin{figure}
     \centering
     \includegraphics[width=0.6\linewidth]{assets/chapter_4/iclr_version/vgia_perturbation_crr.pdf}
-\caption{Percentage of correct reconstructions for increasing values of the direction perturbation $p$. Lines show the mean over three random seeds, and shaded regions show one standard deviation. We use \(B=2048\) for all datasets except ImageNet, for which \(B=1024\). Each client computes one full-batch FedSGD gradient per communication round.}    \label{fig:perturbation_results}
+\caption{Percentage of correct reconstructions for increasing values of the direction perturbation $p$. Lines show the mean over three random seeds, and shaded regions show one standard deviation. We use $B=2048$ for all datasets except ImageNet, for which $B=1024$. Each client computes one full-batch FedSGD gradient per communication round.}
+\label{fig:perturbation_results}
 \end{figure}
 
 We next assess whether monitoring the client's training loss is sufficient to
@@ -2721,10 +2718,11 @@ The average reconstruction error also decreases as fewer neurons are attacked, f
 We conduct preliminary experiments to evaluate the robustness of our attack under common perturbation mechanisms, focusing on gradient clipping and additive Gaussian noise.
 
 \subsection{Gradient Clipping}
-Gradient clipping aims to bound the magnitude of gradient updates, potentially limiting the information available for reconstruction. However, from Eq.~\eqref{eq:hp_diff}, the effect of clipping can be written as\begin{equation}
+Gradient clipping aims to bound the magnitude of gradient updates, potentially limiting the information available for reconstruction. However, from Equation~\eqref{eq:hp_diff}, the effect of clipping can be written as
+\begin{equation}
     \frac{1}{B} \sum_{\substack{j \in \activeset_{i+1} \\ j \notin \activeset_{i}}} \gamma_j\frac{\partial \loss_j}{\partial z^{L}} \x_j  \quad \mathrm{where} \quad \gamma_j = \min(1,\; \frac{C}{\|\nabla_\theta \loss_j\|_2}).
 \end{equation}
-Thus, clipping only rescales individual sample contributions. As long as all gradients are clipped, the algebraic structure of the signal is preserved, and the verification condition in Prop.~\ref{prop:sample_isolation} remains valid without modification. In practice, an attacker can enforce this regime by increasing the magnitude of the model parameters, ensuring that all per-sample gradients are clipped. To validate this observation, we evaluate VGIA under different clipping thresholds on the ACS Income dataset with batch size $B=2048$. Results in Table~\ref{tab:clipping} show that the attack performance remains essentially unchanged across clipping levels, achieving near-perfect recovery in all settings.
+Thus, clipping only rescales individual sample contributions. As long as all gradients are clipped, the algebraic structure of the signal is preserved, and the verification condition in Proposition~\ref{prop:sample_isolation} remains valid without modification. In practice, an attacker can enforce this regime by increasing the magnitude of the model parameters, ensuring that all per-sample gradients are clipped. To validate this observation, we evaluate VGIA under different clipping thresholds on the ACS Income dataset with batch size $B=2048$. Results in Table~\ref{tab:clipping} show that the attack performance remains essentially unchanged across clipping levels, achieving near-perfect recovery in all settings.
 
 
 \begin{table}[t]
@@ -2761,8 +2759,8 @@ of the inputs. In particular, \eqref{eq:hp_diff} becomes
 \end{equation}
 
 Because of this noise, the exact span verification mechanism in
-Prop.~\ref{prop:sample_isolation} cannot be applied. We instead use
-thresholds to identify nonempty slices and to check whether a
+Proposition~\ref{prop:sample_isolation} cannot be applied. We instead use
+thresholds to identify non-empty slices and to check whether a
 previous-round slice is approximately in the span of its candidate
 child slices. The attacker estimates the standard deviation $\sigma$ in
 an initial calibration round. By placing the attack-layer hyperplanes
@@ -2773,7 +2771,7 @@ the added Gaussian noise.
 
 Let $\hat\sigma$ be the estimated per-coordinate standard deviation
 of this noise, and let $d$ be the input dimension. To identify a
-nonempty slice, the implementation compares its norm with
+non-empty slice, the implementation compares its norm with
 \begin{equation}
     \tau_{\mathrm{empty}}
     = \hat\sigma\left(\sqrt{d}+\frac{1}{\sqrt{2}}\right).
